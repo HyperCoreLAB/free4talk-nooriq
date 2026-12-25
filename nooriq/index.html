@@ -693,7 +693,7 @@ const RANKS = [{xp:0,name:'Seeker'},{xp:120,name:'Thinker'},{xp:300,name:'Analys
 
 let audioCtx = null;
 function playClick(type) {
-  if (!state.sfx) return;
+  if (!state.sfx || state.f4tDisplayMode === 'MINIMIZED') return;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -785,7 +785,7 @@ const state = {
   reviewQueue: Array.isArray(savedProf.reviewQueue) ? savedProf.reviewQueue : [],
   players: [], currentPlayer: 0, qIndex: 0, sessionTotal: 10, sessionQueue: [],
   activeQ: null, activeShuffled: [], activeTranslated: null,
-  doubleArmed: false, answered: false, timerInterval: null, timeLeft: 30, f4tPeers: []
+  doubleArmed: false, answered: false, timerInterval: null, timeLeft: 30, f4tPeers: [], f4tReadySent: false, f4tDisplayMode: 'NORMAL'
 };
 
 function getWV(id) { return WORLDVIEWS.find(w => w.id === (id || state.worldview)) || WORLDVIEWS[0]; }
@@ -797,6 +797,43 @@ function getPoolForWVAndTopic(wvId, topicId) {
   return pool;
 }
 
+let f4tParentOrigin = window.location.href.startsWith('http://localhost:3456/')
+  ? 'http://localhost:6969'
+  : 'https://www.free4talk.com';
+try {
+  if (document.referrer) {
+    const refOrigin = new URL(document.referrer).origin;
+    if (
+      refOrigin === 'https://www.free4talk.com' ||
+      refOrigin === 'https://free4talk.com' ||
+      refOrigin.startsWith('http://localhost:')
+    ) {
+      f4tParentOrigin = refOrigin;
+    }
+  }
+} catch (e) {}
+
+function sendF4T(payload) {
+  if (!window.parent || window.parent === window) return false;
+  try {
+    window.parent.postMessage(payload, f4tParentOrigin);
+    return true;
+  } catch (e) {
+    try {
+      window.parent.postMessage(payload, '*');
+      return true;
+    } catch (_e) {
+      return false;
+    }
+  }
+}
+
+function sendF4TReady() {
+  if (!window.parent || window.parent === window || state.f4tReadySent) return false;
+  state.f4tReadySent = true;
+  return sendF4T({ cmd: 'READY' });
+}
+
 function initF4T() {
   try {
     const p = new URLSearchParams(location.search);
@@ -804,10 +841,27 @@ function initF4T() {
     if (ids.length) state.f4tPeers = ids;
   } catch (e) {}
   window.addEventListener('message', ev => {
-    if (ev.data && Array.isArray(ev.data.participants)) {
-      state.f4tPeers = ev.data.participants.map(u => typeof u === 'string' ? u : (u.id || u.uid)).filter(Boolean);
+    if (!window.parent || window.parent === window || ev.source !== window.parent) return;
+    if (
+      ev.origin !== f4tParentOrigin &&
+      ev.origin !== 'https://www.free4talk.com' &&
+      ev.origin !== 'https://free4talk.com' &&
+      !ev.origin.startsWith('http://localhost:')
+    ) return;
+    const d = ev.data;
+    if (!d || typeof d !== 'object') return;
+    const list = Array.isArray(d.participants)
+      ? d.participants
+      : (d.data && Array.isArray(d.data.participants) ? d.data.participants : null);
+    if (list) {
+      state.f4tPeers = list.map(u => typeof u === 'string' ? u : (u && (u.id || u.uid))).filter(Boolean);
+    }
+    const mode = d.displayMode || (d.data && d.data.displayMode);
+    if (typeof mode === 'string') {
+      state.f4tDisplayMode = mode;
     }
   });
+  sendF4TReady();
 }
 
 function getPlayerLabelHtml(idx, compact) {
@@ -1254,14 +1308,15 @@ document.getElementById('btnExit').addEventListener('click', () => {
     showScreen('start');
     showToast(t('exitedToast'));
   } else {
-    try { window.parent.postMessage({ type: 'exit', action: 'close', app: 'nooriq' }, '*'); } catch (e) {}
+    sendF4T({ cmd: 'EXIT' });
     showToast(t('exitedToast'));
   }
 });
 
 initF4T();
 renderChrome();
-try { window.parent.postMessage({ type: 'ready', app: 'nooriq' }, '*'); } catch (e) {}
+sendF4TReady();
+window.addEventListener('load', sendF4TReady);
 </script>
 </body>
 </html>
