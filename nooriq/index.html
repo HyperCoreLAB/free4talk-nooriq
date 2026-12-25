@@ -558,6 +558,35 @@
     .user-pod-btn:hover { filter: brightness(1.14); transform: translateY(-1px); }
     .user-pod-btn:active { transform: scale(0.97); }
 
+  
+    /* === v13 LOBBY ROOM PLAYERS, HOST BADGE & LIVE SCORE STRIP === */
+    .lobby-live-box { padding: 8px 10px !important; }
+    .lobby-players-row {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+    .lobby-chip {
+      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+      padding: 4px 8px; border-radius: 99px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    }
+    .lobby-chip.is-host {
+      background: rgba(56,189,248,0.14); border-color: rgba(125,211,252,0.45);
+    }
+    .mini-host {
+      font-size: 8.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 1px 5px; border-radius: 99px; background: rgba(245,201,98,0.22); color: #fde68a;
+    }
+    .lobby-score {
+      font-size: 11px; font-weight: 800; color: var(--gold);
+      padding-left: 5px; border-left: 1px solid rgba(255,255,255,0.16);
+    }
+    .host-tag {
+      font-size: 9px; font-weight: 800; letter-spacing: 0.05em; padding: 1px 7px; border-radius: 99px;
+    }
+    .host-tag.is-host { background: rgba(56,189,248,0.22); color: #bae6fd; border: 1px solid rgba(125,211,252,0.4); }
+    .host-tag.is-guest { background: rgba(245,201,98,0.18); color: #fde68a; border: 1px solid rgba(253,230,138,0.35); }
+
   </style>
 </head>
 <body>
@@ -614,6 +643,14 @@
           <span style="color:#475569">•</span>
           <span id="homeQCount" style="color:var(--sky);font-weight:700">1,051 Verified Questions</span>
         </div>
+      </div>
+
+      <div id="lobbyLiveBox" class="ctrl-box lobby-live-box">
+        <div class="ctrl-label">
+          <span data-i18n="roomPlayers">Room Players &amp; Live Score</span>
+          <span id="lobbyHostBadge" class="host-tag">HOST</span>
+        </div>
+        <div id="lobbyPlayersRow" class="lobby-players-row"></div>
       </div>
 
       <div class="ctrl-box">
@@ -813,7 +850,7 @@ const UI = {
   en: {
     headerSub: 'Logic, Science & Philosophy', heroSub: 'Evidence, Logic & Science Arena • 1–6 Players',
     startGame: 'Start Game', players: 'Players (Solo or Group)', difficulty: 'Difficulty', thinkingTime: 'Timer',
-    easy: 'Easy', normal: 'Normal', hard: 'Hard', off: 'Off', rules: 'Rules', back: '← Back', home: 'Home', exit: 'Exit', switchedTurn: 'Active player:', playersSelected: 'Players:', exitedToast: 'Returned to Start', sfxOn: 'SFX', sfxOff: 'Mute',
+    easy: 'Easy', normal: 'Normal', hard: 'Hard', off: 'Off', rules: 'Rules', back: '← Back', home: 'Home', exit: 'Exit', switchedTurn: 'Active player:', playersSelected: 'Players:', roomPlayers: 'Room Players & Live Score', hostTag: 'HOST', waitingHost: 'Waiting for Host to start...', hostStarted: 'Host started the game!', exitedToast: 'Returned to Start', sfxOn: 'SFX', sfxOff: 'Mute',
     choosePathTag: 'Step 1 • Perspective', choosePathTitle: 'Choose Your Background',
     choosePathSub: 'Pick your perspective so questions match your curiosity with logic and science.',
     changePath: 'Change', chooseTopicTitle: 'Choose a Topic', standings: 'Standings', smartEngine: 'Smart Engine',
@@ -835,7 +872,7 @@ const UI = {
   bn: {
     headerSub: 'যুক্তি, বিজ্ঞান ও দর্শন', heroSub: 'প্রমাণ, যুক্তি ও বিজ্ঞান অ্যারেনা • ১–৬ জন',
     startGame: 'খেলা শুরু করুন', players: 'খেলোয়াড় (একক বা দল)', difficulty: 'কঠিন্য', thinkingTime: 'সময়',
-    easy: 'সহজ', normal: 'মাঝারি', hard: 'কঠিন', off: 'বন্ধ', rules: 'নিয়ম', back: '← পিছনে', home: 'হোম', exit: 'বের হন', switchedTurn: 'বর্তমান খেলোয়াড়:', playersSelected: 'খেলোয়াড়:', exitedToast: 'মূল পর্দায় ফিরে আসা হয়েছে', sfxOn: 'শব্দ', sfxOff: 'নিঃশব্দ',
+    easy: 'সহজ', normal: 'মাঝারি', hard: 'কঠিন', off: 'বন্ধ', rules: 'নিয়ম', back: '← পিছনে', home: 'হোম', exit: 'বের হন', switchedTurn: 'বর্তমান খেলোয়াড়:', playersSelected: 'খেলোয়াড়:', roomPlayers: 'রুমের খেলোয়াড় ও লাইভ স্কোর', hostTag: 'হোস্ট', waitingHost: 'হোস্ট শুরু করার অপেক্ষায়...', hostStarted: 'হোস্ট গেম শুরু করেছেন!', exitedToast: 'মূল পর্দায় ফিরে আসা হয়েছে', sfxOn: 'শব্দ', sfxOff: 'নিঃশব্দ',
     choosePathTag: 'ধাপ ১ • দৃষ্টিভঙ্গি', choosePathTitle: 'আপনার ধর্ম বা দৃষ্টিভঙ্গি বাছুন',
     choosePathSub: 'আপনার পছন্দের পথ বেছে নিন যাতে যুক্তি ও বিজ্ঞানভিত্তিক প্রশ্ন সাজানো যায়।',
     changePath: 'পরিবর্তন', chooseTopicTitle: 'একটি বিষয় নির্বাচন করুন', standings: 'অবস্থান', smartEngine: 'স্মার্ট ইঞ্জিন',
@@ -857,7 +894,7 @@ const UI = {
   ar: {
     headerSub: 'المنطق والعلم والفلسفة', heroSub: 'ساحة الدليل والمنطق والعلم • 1–6 لاعبين',
     startGame: 'ابدأ اللعبة', players: 'اللاعبون (فردي أو جماعي)', difficulty: 'الصعوبة', thinkingTime: 'الوقت',
-    easy: 'سهل', normal: 'متوسط', hard: 'صعب', off: 'بلا', rules: 'القواعد', back: '→ رجوع', home: 'الرئيسية', exit: 'خروج', switchedTurn: 'اللاعب الحالي:', playersSelected: 'اللاعبون:', exitedToast: 'تمت العودة للرئيسية', sfxOn: 'صوت', sfxOff: 'صامت',
+    easy: 'سهل', normal: 'متوسط', hard: 'صعب', off: 'بلا', rules: 'القواعد', back: '→ رجوع', home: 'الرئيسية', exit: 'خروج', switchedTurn: 'اللاعب الحالي:', playersSelected: 'اللاعبون:', roomPlayers: 'لاعبو الغرفة والنتائج المباشرة', hostTag: 'المضيف', waitingHost: 'بانتظار بدء المضيف...', hostStarted: 'بدأ المضيف اللعبة!', exitedToast: 'تمت العودة للرئيسية', sfxOn: 'صوت', sfxOff: 'صامت',
     choosePathTag: 'الخطوة 1 • الخلفية', choosePathTitle: 'اختر خلفيتك المعرفية',
     choosePathSub: 'اختر مسارك لتخصيص الأسئلة بالمنطق والعلم والأدلة.',
     changePath: 'تغيير', chooseTopicTitle: 'اختر موضوعاً', standings: 'الترتيب', smartEngine: 'المحرك الذكي',
@@ -1037,8 +1074,18 @@ try {
   }
 } catch (e) {}
 
+const f4t = {
+  isEmbedded: Boolean(window.parent && window.parent !== window),
+  ready: false,
+  readySent: false,
+  me: null,
+  participants: [],
+  scoresById: {},
+  hostId: null
+};
+
 function sendF4T(payload) {
-  if (!window.parent || window.parent === window) return false;
+  if (!f4t.isEmbedded) return false;
   try {
     window.parent.postMessage(payload, f4tParentOrigin);
     return true;
@@ -1053,97 +1100,231 @@ function sendF4T(payload) {
 }
 
 function sendF4TReady() {
-  if (!window.parent || window.parent === window || state.f4tReadySent) return false;
-  state.f4tReadySent = true;
+  if (!f4t.isEmbedded || f4t.readySent) return false;
+  f4t.readySent = true;
   return sendF4T({ cmd: 'READY' });
 }
 
-function normalizeF4TPeer(u) {
-  if (!u) return null;
-  if (typeof u === 'string') {
-    const id = u.trim();
-    return id ? { id, name: '' } : null;
-  }
-  if (typeof u === 'object') {
-    const id = String(u.id || u.uid || u.userId || u.clientId || '').trim();
-    const name = String(u.name || u.displayName || u.username || u.nick || '').trim();
-    if (id || name) return { id, name };
-  }
-  return null;
+function broadcastF4T(data) {
+  if (!f4t.isEmbedded || !f4t.ready) return false;
+  const myId = f4t.me ? f4t.me.id : null;
+  const recipients = Array.from(
+    new Set(
+      f4t.participants
+        .map(p => (p && typeof p.id === 'string' ? p.id.trim() : ''))
+        .filter(id => id.length > 0 && id !== myId)
+    )
+  );
+  if (!recipients.length) return false;
+  return sendF4T({ cmd: 'MESSAGE', protocol: 'TCP', to: recipients.join('|'), data });
+}
+
+function resolveHostId() {
+  const owner = f4t.participants.find(p => p.role === 'OWNER');
+  if (owner) return owner.id;
+  if (f4t.me && f4t.me.role === 'OWNER') return f4t.me.id;
+  const co = f4t.participants.find(p => p.role === 'CO_OWNER');
+  if (co) return co.id;
+  if (f4t.participants.length) return f4t.participants[0].id;
+  return f4t.me ? f4t.me.id : null;
+}
+
+function isLocalHost() {
+  if (!f4t.isEmbedded || !f4t.me) return true;
+  if (f4t.participants.length <= 1) return true;
+  const hid = f4t.hostId || resolveHostId();
+  return !hid || hid === f4t.me.id || f4t.me.role === 'OWNER';
+}
+
+function buildClientIframeHtml(type, id, styleOpts) {
+  const opts = Object.assign({
+    fontFamily: '', fontSize: '', fontWeight: '', fontStyle: '', lineHeight: '', letterSpacing: '',
+    color: '', textAlign: '', textDecoration: '', textDecorationColor: '', textDecorationStyle: '',
+    textDecorationThickness: '', textUnderlineOffset: '', textTransform: '', textShadow: '',
+    whiteSpace: '', wordBreak: '', overflowWrap: '', textOverflow: '',
+    width: '', height: '', minWidth: '', minHeight: '', maxWidth: '', maxHeight: '', overflow: ''
+  }, styleOpts || {});
+  const params = new URLSearchParams(Object.assign({ type, id }, opts));
+  const src = `${f4tParentOrigin}/external-app-client.html?${params.toString()}`;
+  const w = opts.width || (type === 'avatar' ? '20px' : '78px');
+  const h = opts.height || (type === 'avatar' ? '20px' : '18px');
+  const rad = type === 'avatar' ? 'border-radius:99px;' : '';
+  return `<iframe src="${src}" scrolling="no" frameborder="0" tabindex="-1" sandbox="allow-scripts allow-same-origin" style="width:${w};height:${h};${rad}border:0;overflow:hidden;pointer-events:none;flex-shrink:0;display:block;background:transparent"></iframe>`;
 }
 
 function escapeHtml(str) {
   return String(str || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 }
 
-function refreshPlayerDisplays() {
+function syncPeersFromF4T() {
+  const list = [];
+  if (f4t.participants.length) {
+    f4t.participants.forEach(p => {
+      if (p && p.id && !list.some(x => x.id === p.id)) list.push({ id: p.id, role: p.role || 'GUEST' });
+    });
+  } else if (f4t.me && f4t.me.id) {
+    list.push({ id: f4t.me.id, role: f4t.me.role || 'OWNER' });
+  }
+  state.f4tPeers = list;
+  f4t.hostId = resolveHostId();
+  if (list.length >= 1 && list.length <= 6 && state.screen === 'start') {
+    state.playerCount = Math.min(6, Math.max(1, list.length));
+  }
+  renderLobbyPlayers();
+  renderChrome();
   if (state.screen === 'arena' && state.players.length) {
     renderArenaSidebar();
     updateTurnScoreHeader();
   }
 }
 
+function renderLobbyPlayers() {
+  const row = document.getElementById('lobbyPlayersRow');
+  const hostBadge = document.getElementById('lobbyHostBadge');
+  const startBtn = document.getElementById('btnOpenWorldview');
+  if (!row) return;
+  const hostNow = isLocalHost();
+  if (hostBadge) {
+    hostBadge.textContent = hostNow ? t('hostTag') : t('waitingHost');
+    hostBadge.className = hostNow ? 'host-tag is-host' : 'host-tag is-guest';
+  }
+  if (startBtn) {
+    startBtn.disabled = !hostNow;
+    startBtn.textContent = hostNow ? t('startGame') : t('waitingHost');
+  }
+  const peers = state.f4tPeers.length ? state.f4tPeers : Array.from({ length: state.playerCount }, (_, i) => ({ id: '', role: i === 0 ? 'OWNER' : 'GUEST', idx: i }));
+  const sig = peers.map(p => (p.id || ('loc' + p.idx)) + ':' + (p.role || '')).join('|') + '|' + state.lang;
+  if (row.dataset.sig !== sig) {
+    row.dataset.sig = sig;
+    row.innerHTML = peers.slice(0, 6).map((p, i) => {
+      const isH = (p.id && p.id === f4t.hostId) || (!p.id && i === 0);
+      const scKey = p.id || `local_${i}`;
+      const sc = f4t.scoresById[scKey] || 0;
+      const labelHtml = p.id
+        ? `<span style="display:inline-flex;align-items:center;gap:5px;min-width:0">${buildClientIframeHtml('avatar', p.id, { width:'20px', height:'20px', overflow:'hidden' })}${buildClientIframeHtml('name', p.id, { color:'#f8fafc', fontSize:'11px', fontWeight:'700', lineHeight:'16px', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', width:'74px', height:'16px' })}</span>`
+        : `<span style="font-size:11px;font-weight:700;color:#e2e8f0">${state.playerCount === 1 ? t('solo') : `${t('playerPrefix')} ${i + 1}`}</span>`;
+      return `<div class="lobby-chip ${isH ? 'is-host' : ''}" data-sckey="${escapeHtml(scKey)}">
+        ${labelHtml}
+        ${isH ? `<span class="mini-host">${t('hostTag')}</span>` : ''}
+        <span class="lobby-score tabular" data-lscore="${escapeHtml(scKey)}">${sc}</span>
+      </div>`;
+    }).join('');
+  } else {
+    peers.slice(0, 6).forEach((p, i) => {
+      const scKey = p.id || `local_${i}`;
+      const el = row.querySelector(`[data-lscore="${CSS.escape ? CSS.escape(scKey) : scKey}"]`);
+      if (el) el.textContent = f4t.scoresById[scKey] || 0;
+    });
+  }
+}
+
+function handleF4TMessage(msg) {
+  if (!msg || typeof msg !== 'object' || !msg.type) return;
+  if (msg.type === 'START_SESSION') {
+    state.worldview = msg.worldview || 'universal';
+    state.topicId = msg.topicId || 'all';
+    state.difficulty = msg.difficulty || 'normal';
+    state.timerMode = String(msg.timerMode ?? '30');
+    state.playerCount = Math.max(1, Math.min(6, msg.playerCount || 1));
+    state.currentPlayer = 0;
+    state.qIndex = 0;
+    state.doubleArmed = false;
+    state.players = Array.isArray(msg.players) ? msg.players.map((pl, i) => ({
+      id: i, f4tId: pl.f4tId || '', score: pl.score || 0, streak: pl.streak || 0,
+      life: pl.life || { fifty: 1, time: 1, dbl: 1 }, palette: PLAYER_PALETTES[i % PLAYER_PALETTES.length]
+    })) : [];
+    const qMap = new Map(QUESTION_BANK.map(q => [q.id, q]));
+    state.sessionQueue = (msg.queueIds || []).map(id => qMap.get(id)).filter(Boolean);
+    state.sessionTotal = state.sessionQueue.length || 1;
+    if (msg.scoresById) Object.assign(f4t.scoresById, msg.scoresById);
+    document.getElementById('worldviewModal').classList.add('is-hidden');
+    showScreen('arena');
+    loadCurrentQuestion();
+    showToast(t('hostStarted'));
+  } else if (msg.type === 'ANSWER') {
+    if (!state.answered && state.qIndex === msg.qIndex) {
+      submitAnswer(msg.choiceIdx, true);
+    }
+  } else if (msg.type === 'NEXT_Q') {
+    if (state.screen === 'arena') {
+      state.qIndex = msg.qIndex;
+      state.currentPlayer = msg.currentPlayer || 0;
+      loadCurrentQuestion();
+    }
+  } else if (msg.type === 'SET_TURN') {
+    if (state.screen === 'arena' && typeof msg.playerIdx === 'number') {
+      selectActivePlayer(msg.playerIdx, true);
+    }
+  } else if (msg.type === 'LIFELINE') {
+    if (state.screen === 'arena' && msg.kind) {
+      useLifeline(msg.kind, true);
+    }
+  } else if (msg.type === 'SCORES' && msg.scoresById) {
+    Object.assign(f4t.scoresById, msg.scoresById);
+    renderLobbyPlayers();
+  }
+}
+
 function initF4T() {
-  try {
-    const p = new URLSearchParams(location.search);
-    const ids = (p.get('participants') || p.get('users') || '').split(',').map(x => x.trim()).filter(Boolean);
-    if (ids.length) state.f4tPeers = ids.map(id => ({ id, name: '' }));
-  } catch (e) {}
   window.addEventListener('message', ev => {
-    if (!window.parent || window.parent === window || ev.source !== window.parent) return;
+    if (!f4t.isEmbedded || ev.source !== window.parent) return;
     if (
       ev.origin !== f4tParentOrigin &&
       ev.origin !== 'https://www.free4talk.com' &&
       ev.origin !== 'https://free4talk.com' &&
       !ev.origin.startsWith('http://localhost:')
     ) return;
-    const d = ev.data;
-    if (!d || typeof d !== 'object') return;
-    const rawList =
-      (Array.isArray(d.participants) && d.participants) ||
-      (Array.isArray(d.users) && d.users) ||
-      (Array.isArray(d.members) && d.members) ||
-      (d.data && Array.isArray(d.data.participants) && d.data.participants) ||
-      (d.data && Array.isArray(d.data.users) && d.data.users) ||
-      (Array.isArray(d.data) && d.data) ||
-      null;
-    if (rawList) {
-      const normalized = rawList.map(normalizeF4TPeer).filter(Boolean);
-      if (normalized.length) {
-        state.f4tPeers = normalized;
-        refreshPlayerDisplays();
-      }
-    } else {
-      const single = normalizeF4TPeer(d.me || d.user || (d.data && (d.data.me || d.data.user)));
-      if (single) {
-        const exists = state.f4tPeers.some(x => x.id && x.id === single.id);
-        if (!exists) {
-          state.f4tPeers = [single, ...state.f4tPeers];
-          refreshPlayerDisplays();
+    f4tParentOrigin = ev.origin;
+    const payload = ev.data;
+    if (!payload || typeof payload !== 'object' || typeof payload.cmd !== 'string') return;
+    switch (payload.cmd) {
+      case 'ME':
+        if (payload.data && typeof payload.data.id === 'string') {
+          f4t.me = { id: payload.data.id, role: payload.data.role || 'GUEST' };
+          syncPeersFromF4T();
         }
-      }
-    }
-    const mode = d.displayMode || (d.data && d.data.displayMode);
-    if (typeof mode === 'string') {
-      state.f4tDisplayMode = mode;
+        break;
+      case 'PARTICIPANT_LIST':
+        if (Array.isArray(payload.data)) {
+          f4t.participants = payload.data
+            .filter(p => p && typeof p.id === 'string')
+            .map(p => ({ id: p.id, role: p.role || 'GUEST' }));
+          syncPeersFromF4T();
+        }
+        break;
+      case 'DISPLAY_MODE':
+        if (payload.data === 'NORMAL' || payload.data === 'MINIMIZED') {
+          state.f4tDisplayMode = payload.data;
+        }
+        break;
+      case 'READY':
+        f4t.ready = true;
+        break;
+      case 'MESSAGE':
+        if (payload.data) handleF4TMessage(payload.data);
+        break;
+      default:
+        break;
     }
   });
   sendF4TReady();
+  renderLobbyPlayers();
 }
 
 function getPlayerLabelHtml(idx, compact) {
   const peer = state.f4tPeers[idx];
-  if (peer && (peer.id || peer.name)) {
-    const avHtml = peer.id
-      ? `<iframe src="https://www.free4talk.com/external-app-client.html?type=avatar&id=${encodeURIComponent(peer.id)}" style="width:${compact?16:20}px;height:${compact?16:20}px;border-radius:99px;border:0;flex-shrink:0;pointer-events:none" sandbox="allow-scripts allow-same-origin"></iframe>`
-      : '';
-    const nmHtml = peer.name
-      ? `<span style="font-weight:700" class="truncate">${escapeHtml(peer.name)}</span>`
-      : `<iframe src="https://www.free4talk.com/external-app-client.html?type=name&id=${encodeURIComponent(peer.id)}" style="height:16px;width:${compact?66:82}px;border:0;pointer-events:none" sandbox="allow-scripts allow-same-origin"></iframe>`;
-    return `<span style="display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%">${avHtml}${nmHtml}</span>`;
+  const uid = peer && peer.id ? peer.id : '';
+  if (uid) {
+    const avSize = compact ? '18px' : '22px';
+    const nmW = compact ? '72px' : '96px';
+    const nmFs = compact ? '11px' : '12px';
+    return `<span style="display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%">
+      ${buildClientIframeHtml('avatar', uid, { width: avSize, height: avSize, overflow: 'hidden' })}
+      ${buildClientIframeHtml('name', uid, { color: '#f8fafc', fontSize: nmFs, fontWeight: '700', lineHeight: '18px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: nmW, height: '18px' })}
+    </span>`;
   }
   const label = state.playerCount === 1 ? t('solo') : `${t('playerPrefix')} ${idx + 1}`;
-  return `<span style="font-weight:700" class="truncate">${label}</span>`;
+  return `<span style="font-weight:700;color:#f8fafc" class="truncate">${label}</span>`;
 }
 
 function updateTurnScoreHeader() {
@@ -1151,7 +1332,7 @@ function updateTurnScoreHeader() {
   if (!el || !state.players.length) return;
   const p = state.players[state.currentPlayer];
   if (!p) return;
-  const sig = p.id + '|' + state.lang + '|' + state.f4tPeers.map(x => (x.id || '') + ':' + (x.name || '')).join(',');
+  const sig = p.id + '|' + state.lang + '|' + state.f4tPeers.map(x => x.id || '').join(',');
   if (el.dataset.sig !== sig) {
     el.dataset.sig = sig;
     el.innerHTML = `<span class="turn-pill">${getPlayerLabelHtml(p.id, true)}<span class="turn-score tabular" id="qTurnScore">${p.score} ${t('pts')}</span></span>`;
@@ -1172,10 +1353,15 @@ function showScreen(name) {
   document.getElementById('mobileFilterBar').classList.toggle('is-hidden', name === 'start');
   document.getElementById('victoryModal').classList.add('is-hidden');
   renderChrome();
+  if (name === 'start') renderLobbyPlayers();
   if (name === 'topics') renderTopicList();
 }
 
 function openWorldviewPopup() {
+  if (!isLocalHost()) {
+    showToast(t('waitingHost'));
+    return;
+  }
   playClick('tap');
   renderWorldviewGrid();
   document.getElementById('worldviewModal').classList.remove('is-hidden');
@@ -1208,6 +1394,22 @@ function startTopicSession(topicId) {
   const combined = [...reviewItems, ...shuffle(byDiff.filter(q => !rIds.has(q.id))), ...shuffle(rest.filter(q => !rIds.has(q.id)))];
   state.sessionTotal = Math.min(state.playerCount === 1 ? 10 : state.playerCount * 3, combined.length);
   state.sessionQueue = combined.slice(0, state.sessionTotal);
+  state.players.forEach((pl, i) => {
+    const peer = state.f4tPeers[i];
+    pl.f4tId = peer && peer.id ? peer.id : '';
+  });
+
+  broadcastF4T({
+    type: 'START_SESSION',
+    worldview: state.worldview,
+    topicId: state.topicId,
+    difficulty: state.difficulty,
+    timerMode: state.timerMode,
+    playerCount: state.playerCount,
+    queueIds: state.sessionQueue.map(q => q.id),
+    players: state.players.map(pl => ({ f4tId: pl.f4tId, score: pl.score, streak: pl.streak, life: pl.life })),
+    scoresById: f4t.scoresById
+  });
 
   showScreen('arena');
   loadCurrentQuestion();
@@ -1301,7 +1503,7 @@ function startTimer() {
   }, 1000);
 }
 
-function useLifeline(kind) {
+function useLifeline(kind, fromRemote) {
   if (state.answered) return;
   const p = state.players[state.currentPlayer];
   if (!p.life[kind]) return;
@@ -1325,9 +1527,10 @@ function useLifeline(kind) {
     showToast(t('usedDouble'));
   }
   renderArenaSidebar();
+  if (!fromRemote) broadcastF4T({ type: 'LIFELINE', kind });
 }
 
-function submitAnswer(choiceIdx) {
+function submitAnswer(choiceIdx, fromRemote) {
   if (state.answered || !state.activeQ) return;
   state.answered = true;
   clearInterval(state.timerInterval);
@@ -1359,7 +1562,14 @@ function submitAnswer(choiceIdx) {
     if (!state.reviewQueue.includes(q.id)) state.reviewQueue.push(q.id);
     outcomeLine = choiceIdx === -1 ? t('timeUpMsg') : t('wrongMsg');
   }
-  saveProfile(); renderChrome(); renderArenaSidebar(); updateTurnScoreHeader();
+  const scKey = (p.f4tId || (state.f4tPeers[p.id] && state.f4tPeers[p.id].id)) || `local_${p.id}`;
+  f4t.scoresById[scKey] = (f4t.scoresById[scKey] || 0) + (isCorrect ? (p.score - (p._prevScore || 0)) : 0);
+  p._prevScore = p.score;
+  saveProfile(); renderChrome(); renderLobbyPlayers(); renderArenaSidebar(); updateTurnScoreHeader();
+  if (!fromRemote) {
+    broadcastF4T({ type: 'ANSWER', qIndex: state.qIndex, choiceIdx });
+    broadcastF4T({ type: 'SCORES', scoresById: f4t.scoresById });
+  }
 
   const fbBox = document.getElementById('qFeedbackBox');
   fbBox.classList.remove('is-hidden');
@@ -1382,6 +1592,7 @@ function nextQuestion() {
   playClick('tap');
   state.qIndex++;
   state.currentPlayer = (state.currentPlayer + 1) % state.players.length;
+  broadcastF4T({ type: 'NEXT_Q', qIndex: state.qIndex, currentPlayer: state.currentPlayer });
   loadCurrentQuestion();
 }
 
@@ -1569,6 +1780,7 @@ document.querySelectorAll('#playerCountGroup button').forEach(b => b.addEventLis
   playClick('tap');
   state.playerCount = parseInt(b.dataset.players, 10);
   renderChrome();
+  renderLobbyPlayers();
   showToast(`${t('playersSelected')} ${state.playerCount}P`);
 }));
 document.querySelectorAll('#diffGroup button').forEach(b => b.addEventListener('click', () => { playClick('tap'); state.difficulty = b.dataset.diff; renderChrome(); }));
@@ -1577,14 +1789,14 @@ document.querySelectorAll('#timerGroup button').forEach(b => b.addEventListener(
 document.getElementById('btnOpenWorldview').addEventListener('click', openWorldviewPopup);
 document.getElementById('btnCloseWorldview').addEventListener('click', () => { playClick('tap'); document.getElementById('worldviewModal').classList.add('is-hidden'); });
 document.getElementById('btnSwitchPath').addEventListener('click', openWorldviewPopup);
-function selectActivePlayer(idx) {
+function selectActivePlayer(idx, fromRemote) {
   if (!state.players.length || idx < 0 || idx >= state.players.length) return;
   playClick('tap');
   state.currentPlayer = idx;
   renderArenaSidebar();
   updateTurnScoreHeader();
-  const peer = state.f4tPeers[idx];
-  const nm = (peer && peer.name) ? peer.name : (state.playerCount === 1 ? t('solo') : `${t('playerPrefix')} ${idx + 1}`);
+  if (!fromRemote) broadcastF4T({ type: 'SET_TURN', playerIdx: idx });
+  const nm = state.playerCount === 1 ? t('solo') : `${t('playerPrefix')} ${idx + 1}`;
   showToast(`${t('switchedTurn')} ${nm}`);
 }
 
