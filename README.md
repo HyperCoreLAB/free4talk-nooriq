@@ -1,5 +1,6 @@
-# NoorIQ — Fast Free4Talk Knowledge Arena
+# NoorIQ Game — Fast Free4Talk Knowledge Arena (1,051 Verified Questions)
 
 - **Endpoint (no trailing slash):** `https://hypercorelab.github.io/free4talk-nooriq/nooriq`
-- **Free4Talk Protocol:** Official `{ cmd: 'READY' }` handshake, live Free4Talk participant name/avatar + score pill inside the Question Arena & Standings, zero-clipping unified scroll on desktop & phone, unselected options auto-collapse on answer so Evidence, Logical Insight & Next Question always fit, Exit button, zero external CDNs.
+- **Question Bank:** 1,051 verified unique questions across Quran, Names of Allah, Prophets, Seerah, Fiqh, Golden Age Science, Cosmology, Biology, Chemistry, Formal Logic, and Comparative Philosophy.
+- **Free4Talk Protocol:** Official `{ cmd: 'READY' }` handshake, interactive clickable player cards with live Free4Talk names/scores, localized Back / Home / Exit buttons, zero-clipping desktop & phone layout, zero external CDNs.
 - **Credit:** Made by JAN NAT
