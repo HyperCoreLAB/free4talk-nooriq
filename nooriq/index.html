@@ -344,6 +344,175 @@
     .main-wrap { overflow-y: auto; -webkit-overflow-scrolling: touch; }
     .start-card, .topic-wrap { margin: auto; }
 
+  
+    /* === v9 RESPONSIVE & ANTI-CLIPPING FIXES (DESKTOP + MOBILE FREE4TALK) === */
+    html, body {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 100% !important;
+      overflow: hidden;
+    }
+    .main-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch;
+      justify-content: flex-start;
+      padding: 6px 10px 14px;
+    }
+    .start-card, .topic-wrap { margin: auto; flex-shrink: 0; }
+
+    /* Fix v6 glass-card overflow:hidden clipping scrollable cards & modals */
+    .q-card {
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch;
+      max-height: calc(100vh - 112px);
+    }
+    .modal-card {
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      max-height: 88vh;
+    }
+    .topic-card {
+      overflow: visible !important;
+    }
+
+    /* Header: never clip buttons on narrow mobile Free4Talk iframes */
+    .header-bar {
+      overflow: visible !important;
+      flex-wrap: wrap;
+      row-gap: 6px;
+      column-gap: 8px;
+      padding: 6px 10px;
+    }
+    .hdr-controls {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 4px;
+      max-width: 100%;
+    }
+
+    /* Mobile & Tablet (< 1024px): smooth single-page vertical scroll, zero clipped questions */
+    @media (max-width: 1023px) {
+      .arena-layout {
+        height: auto !important;
+        min-height: 100%;
+        overflow: visible !important;
+        justify-content: flex-start !important;
+        align-items: stretch !important;
+        gap: 8px;
+        padding-bottom: 10px;
+      }
+      .arena-center {
+        flex: 0 0 auto !important;
+        min-height: auto !important;
+        max-width: 100% !important;
+        justify-content: flex-start !important;
+      }
+      .q-card {
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 13px 13px;
+        gap: 9px;
+      }
+      .topic-wrap {
+        max-height: none !important;
+        margin: 0 auto;
+      }
+      .topic-list {
+        overflow: visible !important;
+      }
+      .mob-dock {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .mob-dock button {
+        font-size: 10px !important;
+        padding: 7px 4px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    /* Compact Phone Width (< 520px) */
+    @media (max-width: 520px) {
+      .top-header { padding: 6px 6px 2px; gap: 4px; }
+      .main-wrap { padding: 4px 6px 12px; }
+      .brand-icon { width: 28px; height: 28px; border-radius: 9px; }
+      .brand-title { font-size: 13px; }
+      .lang-btn { padding: 3px 6px; font-size: 10px; }
+      .pill-btn { padding: 4px 7px; font-size: 10px; }
+      .start-card { padding: 14px; border-radius: 22px; gap: 11px; }
+      .hero-logo { width: 58px; height: 58px; }
+      .hero-title { font-size: 22px; }
+      .opt-btn { padding: 9px 10px; font-size: 12.5px; }
+      #qText { font-size: 14px !important; line-height: 1.45 !important; }
+    }
+
+    /* Ultra-Narrow Embedded Mobile Frame (< 360px) */
+    @media (max-width: 360px) {
+      .mob-dock { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      .wv-grid { grid-template-columns: 1fr !important; }
+      .grid-6 { grid-template-columns: repeat(3, 1fr) !important; }
+    }
+
+  
+    /* === v10 ZERO-CLIPPING FIT FOR SHORT FREE4TALK PHONE & DESKTOP IFRAMES === */
+    .start-card { overflow: visible !important; }
+    .fb-box { padding: 9px 11px !important; gap: 7px !important; }
+    .fb-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .fb-next-btn {
+      width: auto !important; padding: 6px 14px !important; font-size: 11.5px !important;
+      border-radius: 10px !important; flex-shrink: 0; white-space: nowrap;
+    }
+    .fb-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+    @media (min-width: 560px) { .fb-grid { grid-template-columns: 0.9fr 1.4fr; gap: 8px; } }
+    .fb-sub { padding: 7px 9px !important; }
+
+    /* Tighter Arena vertical rhythm so Question + 4 Options + Feedback fit on desktop without clipping */
+    .q-card { padding: 12px 15px !important; gap: 8px !important; max-height: calc(100vh - 96px) !important; }
+    #qOptions { gap: 5px !important; }
+    .opt-btn { padding: 7px 11px !important; font-size: 12.5px !important; border-radius: 12px !important; }
+    #qText { font-size: 14px !important; line-height: 1.4 !important; }
+
+    /* Compact Start Screen on Phones OR Short Free4Talk Iframes (height <= 560px) so Start Game is ALWAYS visible above the fold */
+    @media (max-width: 640px), (max-height: 580px) {
+      .top-header { padding: 4px 6px 2px !important; }
+      .main-wrap { padding: 4px 8px 8px !important; }
+      .start-card {
+        padding: 11px 12px !important;
+        gap: 8px !important;
+        border-radius: 20px !important;
+        margin: 0 auto !important;
+      }
+      .hero-head {
+        flex-direction: row !important;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        text-align: left !important;
+        gap: 6px 10px !important;
+      }
+      .hero-logo { width: 40px !important; height: 40px !important; border-radius: 12px !important; padding: 1.5px !important; }
+      .hero-logo img { border-radius: 10px !important; }
+      .hero-title { font-size: 19px !important; line-height: 1.1; }
+      .hero-sub { display: none !important; }
+      .xp-pill { padding: 2px 9px !important; font-size: 10px !important; }
+      .ctrl-box { padding: 7px 8px !important; border-radius: 13px !important; }
+      .ctrl-label { font-size: 9px !important; margin-bottom: 4px !important; }
+      .grid-2-sm { grid-template-columns: 1fr 1fr !important; gap: 6px !important; }
+      .grid-6 { gap: 4px !important; }
+      .grid-3 { gap: 4px !important; }
+      .grid-4 { gap: 3px !important; }
+      .seg { padding: 5px 2px !important; font-size: 10px !important; border-radius: 8px !important; }
+      .cta-btn { padding: 10px 12px !important; font-size: 13.5px !important; border-radius: 13px !important; }
+      .app-footer { padding: 2px 0 3px !important; font-size: 9px !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -504,16 +673,20 @@
           <div id="qOptions" style="display:flex;flex-direction:column;gap:8px"></div>
 
           <div id="qFeedbackBox" class="fb-box is-hidden">
-            <div id="qFeedbackTitle" class="break-words" style="font-size:13px;font-weight:800"></div>
-            <div class="fb-sub">
-              <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--gold);margin-bottom:3px" data-i18n="evidenceLabel">Evidence &amp; Reference</div>
-              <div id="qEvidenceText" class="break-words" style="font-size:12px;color:#f1f5f9;line-height:1.45"></div>
+            <div class="fb-top">
+              <div id="qFeedbackTitle" class="break-words" style="font-size:12.5px;font-weight:800;min-width:0;flex:1"></div>
+              <button id="btnNextQ" type="button" class="cta-btn fb-next-btn" data-i18n="nextQuestion">Next Question</button>
             </div>
-            <div class="fb-sub">
-              <div style="font-size:10px;font-weight:800;text-transform:uppercase;color:var(--sky);margin-bottom:3px" data-i18n="logicLabel">Logical Insight</div>
-              <div id="qLogicText" class="break-words" style="font-size:12px;color:#e2e8f0;line-height:1.5"></div>
+            <div class="fb-grid">
+              <div class="fb-sub">
+                <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;color:var(--gold);margin-bottom:2px" data-i18n="evidenceLabel">Evidence &amp; Reference</div>
+                <div id="qEvidenceText" class="break-words" style="font-size:11.5px;color:#f1f5f9;line-height:1.38"></div>
+              </div>
+              <div class="fb-sub">
+                <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;color:var(--sky);margin-bottom:2px" data-i18n="logicLabel">Logical Insight</div>
+                <div id="qLogicText" class="break-words" style="font-size:11.5px;color:#e2e8f0;line-height:1.4"></div>
+              </div>
             </div>
-            <button id="btnNextQ" type="button" class="cta-btn" style="padding:10px;font-size:12px;border-radius:12px" data-i18n="nextQuestion">Next Question</button>
           </div>
         </div>
 
@@ -1079,6 +1252,7 @@ function submitAnswer(choiceIdx) {
 
   const fbBox = document.getElementById('qFeedbackBox');
   fbBox.classList.remove('is-hidden');
+  setTimeout(() => { try { fbBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }, 60);
   fbBox.style.borderColor = isCorrect ? 'rgba(56,189,248,0.5)' : 'rgba(251,113,133,0.5)';
   fbBox.style.background = isCorrect ? 'rgba(56,189,248,0.10)' : 'rgba(251,113,133,0.10)';
   const titleEl = document.getElementById('qFeedbackTitle');
