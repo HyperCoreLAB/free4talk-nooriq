@@ -925,6 +925,136 @@
       .race-racer { width: 17px !important; height: 17px !important; }
     }
 
+  
+    /* === v19 UNIFIED ZERO-CLIP MOBILE & COHESIVE ARENA UI === */
+    .q-timer-pill {
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(245, 201, 98, 0.14);
+      border: 1px solid rgba(245, 201, 98, 0.34);
+      line-height: 1.15;
+    }
+    .race-lane {
+      grid-template-columns: 88px 1fr 48px !important;
+      gap: 6px !important;
+    }
+    .race-who {
+      gap: 4px !important;
+    }
+    .race-rk {
+      min-width: 24px !important;
+      height: 15px !important;
+      font-size: 7.5px !important;
+      padding: 0 3px !important;
+      flex-shrink: 0 !important;
+    }
+    .opts-grid-2x2 {
+      align-items: stretch !important;
+    }
+    .opts-grid-2x2 .opt-btn {
+      height: 100%;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.72);
+    }
+    .opts-grid-2x2 .opt-btn:hover:not(:disabled) {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(30, 41, 59, 0.86);
+    }
+
+    /* Mobile & Short Free4Talk Iframe (~350x350px): ZERO horizontal or vertical clipping */
+    @media (max-width: 760px), (max-height: 540px) {
+      .top-header { padding: 3px 5px 1px !important; gap: 0 !important; }
+      .header-bar {
+        padding: 3px 6px !important;
+        min-height: 30px !important;
+        border-radius: 12px !important;
+        border: 1px solid rgba(148, 163, 184, 0.2) !important;
+        background: rgba(11, 16, 30, 0.92) !important;
+      }
+      .brand-icon { width: 22px !important; height: 22px !important; border-radius: 6px !important; }
+      .brand-icon img { width: 22px !important; height: 22px !important; }
+      .lang-btn { padding: 2px 5px !important; font-size: 9px !important; }
+      .pill-btn { padding: 3px 6px !important; font-size: 9px !important; border-radius: 99px !important; }
+
+      .main-wrap { padding: 3px 5px 2px !important; }
+      .arena-layout { gap: 4px !important; padding-bottom: 2px !important; }
+      .arena-center { gap: 4px !important; }
+
+      /* Hide redundant mobile player strip & duplicate turn pill; Race Track is the unified Live Scoreboard + Race */
+      #mobilePlayerStrip { display: none !important; }
+      #qTurnLabel { display: none !important; }
+
+      /* Unified Race + Scoreboard Card (matches Question Card width, border, radius) */
+      .race-box {
+        padding: 4px 8px !important;
+        gap: 3px !important;
+        border-radius: 12px !important;
+        border: 1px solid rgba(56, 189, 248, 0.24) !important;
+        background: rgba(11, 16, 30, 0.9) !important;
+      }
+      .race-hdr { gap: 4px !important; }
+      .race-title { font-size: 8.5px !important; gap: 4px !important; }
+      .race-pulse { width: 6px !important; height: 6px !important; }
+      .race-status { font-size: 8.5px !important; padding: 1px 6px !important; }
+      .race-lanes { gap: 3px !important; max-height: 46px; overflow-y: auto; scrollbar-width: none; }
+      .race-lanes::-webkit-scrollbar { display: none; }
+      .race-lane { grid-template-columns: 78px 1fr 40px !important; gap: 5px !important; }
+      .race-rk { min-width: 21px !important; height: 14px !important; font-size: 7px !important; }
+      .race-track { height: 13px !important; }
+      .race-racer { width: 16px !important; height: 16px !important; }
+      .race-meta { font-size: 9.5px !important; }
+
+      /* Compact Cohesive Question Card */
+      .q-card {
+        padding: 6px 8px !important;
+        gap: 5px !important;
+        border-radius: 12px !important;
+        border: 1px solid rgba(148, 163, 184, 0.2) !important;
+        background: rgba(11, 16, 30, 0.9) !important;
+      }
+      .q-meta-row { min-height: 20px; }
+      #qTopicBadge { font-size: 9px !important; padding: 1.5px 6px !important; max-width: 155px !important; }
+      #qProgressBadge { font-size: 9px !important; padding: 1.5px 6px !important; }
+      .q-timer-pill { font-size: 11px !important; padding: 1px 7px !important; }
+      .timer-track { height: 3.5px !important; }
+      #qText { font-size: 12px !important; line-height: 1.28 !important; }
+
+      /* Uniform 2x2 Options Grid */
+      .opts-grid-2x2 { gap: 5px !important; }
+      .opts-grid-2x2 .opt-btn {
+        padding: 5px 7px !important;
+        font-size: 11px !important;
+        line-height: 1.2 !important;
+        min-height: 34px !important;
+        border-radius: 9px !important;
+        gap: 5px !important;
+      }
+      .opts-grid-2x2 .opt-num { width: 17px !important; height: 17px !important; font-size: 9px !important; }
+
+      /* Sleek Matching Lifelines Bar (fits cleanly above footer with zero bottom clipping) */
+      .mob-dock {
+        padding: 3px 4px !important;
+        gap: 5px !important;
+        border-radius: 10px !important;
+        border: 1px solid rgba(148, 163, 184, 0.2) !important;
+        background: rgba(11, 16, 30, 0.9) !important;
+      }
+      .mob-dock button {
+        padding: 4px 6px !important;
+        font-size: 9.5px !important;
+        font-weight: 700 !important;
+        border-radius: 7px !important;
+        min-height: 22px !important;
+      }
+
+      /* Compact Feedback Box so Next button is always visible */
+      .fb-box { padding: 6px 8px !important; gap: 4px !important; border-radius: 10px !important; }
+      .fb-sub { padding: 4px 6px !important; }
+      .fb-next-btn { padding: 4px 9px !important; font-size: 10px !important; }
+
+      .app-footer { font-size: 7.5px !important; padding: 1px 0 2px !important; opacity: 0.45; }
+    }
+
   </style>
 </head>
 <body>
@@ -1084,15 +1214,15 @@
         </div>
 
         <div class="glass-card q-card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <span id="qTopicBadge" class="badge-sky" style="font-size:10px">Topic</span>
-              <span id="qProgressBadge" class="tabular" style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,0.09);color:#e2e8f0">1 / 10</span>
-              <span id="qDoubleBadge" class="badge-gold is-hidden" style="font-size:10px">2×</span>
+          <div class="q-meta-row" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap">
+            <div class="q-meta-left" style="display:flex;align-items:center;gap:5px;min-width:0;flex:1;overflow:hidden">
+              <span id="qTopicBadge" class="badge-sky truncate" style="font-size:10px;max-width:170px">Topic</span>
+              <span id="qProgressBadge" class="tabular" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;background:rgba(255,255,255,0.09);color:#e2e8f0;flex-shrink:0">1 / 10</span>
+              <span id="qDoubleBadge" class="badge-gold is-hidden" style="font-size:10px;flex-shrink:0">2×</span>
             </div>
-            <div style="display:flex;align-items:center;gap:8px">
+            <div class="q-meta-right" style="display:flex;align-items:center;gap:6px;flex-shrink:0">
               <span id="qTurnLabel" style="font-size:11px;font-weight:700;color:#c7d2fe"></span>
-              <span id="qTimerDisplay" class="tabular" style="font-size:14px;font-weight:800;color:var(--gold)">30s</span>
+              <span id="qTimerDisplay" class="tabular q-timer-pill" style="font-size:13px;font-weight:800;color:var(--gold)">30s</span>
             </div>
           </div>
 
@@ -2149,18 +2279,28 @@ function renderRaceTrack() {
         ? buildClientIframeHtml('name', uid, { color: '#f8fafc', fontSize: '10px', fontWeight: '700', lineHeight: '14px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '58px', height: '14px' })
         : `<span class="race-nm">${state.playerCount === 1 ? t('solo') : `P${pl.id + 1}`}</span>`;
       return `<div class="race-lane" id="rlane-${pl.id}">
-        <div class="race-who">${nameHtml}</div>
+        <div class="race-who"><span class="rank-dot rk-n race-rk" id="rrank-${pl.id}">${formatRank(pl.id + 1)}</span>${nameHtml}</div>
         <div class="race-track">
-          <div class="race-fill" id="rfill-${pl.id}" style="width:4%;background:linear-gradient(90deg, ${pl.palette.hex}44, ${pl.palette.hex})"></div>
-          <div class="race-racer" id="rracer-${pl.id}" style="left:4%;border-color:${pl.palette.hex}">${tokenHtml}</div>
+          <div class="race-fill" id="rfill-${pl.id}" style="width:5%;background:linear-gradient(90deg, ${pl.palette.hex}44, ${pl.palette.hex})"></div>
+          <div class="race-racer" id="rracer-${pl.id}" style="left:5%;border-color:${pl.palette.hex}">${tokenHtml}</div>
           <span class="race-flag" aria-hidden="true">🏁</span>
         </div>
-        <div class="race-meta" id="rmeta-${pl.id}">0</div>
+        <div class="race-meta tabular" id="rmeta-${pl.id}">0</div>
       </div>`;
     }).join('');
   }
 
+  const sortedRace = [...state.players].sort((a, b) => b.score - a.score || a.id - b.id);
+  const rankMap = {};
+  sortedRace.forEach((p, idx) => { rankMap[p.id] = idx + 1; });
+
   state.players.forEach(pl => {
+    const rk = rankMap[pl.id] || (pl.id + 1);
+    const rkEl = document.getElementById(`rrank-${pl.id}`);
+    if (rkEl) {
+      rkEl.textContent = formatRank(rk);
+      rkEl.className = `rank-dot race-rk ${rk === 1 ? 'rk-1' : rk === 2 ? 'rk-2' : rk === 3 ? 'rk-3' : 'rk-n'}`;
+    }
     const pct = Math.min(94, Math.max(5, Math.round((pl.score / maxNow) * 90) + 5));
     const fill = document.getElementById(`rfill-${pl.id}`);
     const racer = document.getElementById(`rracer-${pl.id}`);
