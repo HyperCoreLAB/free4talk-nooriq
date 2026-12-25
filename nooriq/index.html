@@ -773,6 +773,158 @@
       .app-footer { font-size: 8px !important; padding: 1px 0 2px !important; opacity: 0.48; }
     }
 
+  
+    /* === v18 LIVE RACE TRACK UI (DESKTOP & COMPACT PHONE) === */
+    @keyframes racePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+    .race-box {
+      padding: 7px 11px !important;
+      border-radius: 16px !important;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: linear-gradient(180deg, rgba(16,24,44,0.88), rgba(10,14,26,0.92)) !important;
+      border: 1px solid rgba(56,189,248,0.28) !important;
+    }
+    .race-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .race-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #7dd3fc;
+      text-transform: uppercase;
+    }
+    .race-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+      animation: racePulse 1.3s ease-in-out infinite;
+    }
+    .race-status {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1.5px 8px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #cbd5e1;
+    }
+    .race-status.all-locked {
+      background: rgba(56,189,248,0.22);
+      border-color: rgba(125,211,252,0.55);
+      color: #e0f2fe;
+    }
+    .race-lanes {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .race-lane {
+      display: grid;
+      grid-template-columns: 60px 1fr 48px;
+      align-items: center;
+      gap: 6px;
+    }
+    .race-who {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .race-nm {
+      font-size: 10px;
+      font-weight: 700;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .race-track {
+      position: relative;
+      height: 16px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.09);
+      overflow: visible;
+      display: flex;
+      align-items: center;
+    }
+    .race-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.55s cubic-bezier(.16,1,.3,1);
+    }
+    .race-racer {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 20px;
+      height: 20px;
+      border-radius: 99px;
+      border: 1.5px solid #38bdf8;
+      background: #0b1120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.65);
+      transition: left 0.55s cubic-bezier(.16,1,.3,1);
+      z-index: 2;
+      overflow: hidden;
+    }
+    .race-dot {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      color: #060913;
+    }
+    .race-flag {
+      position: absolute;
+      right: 4px;
+      font-size: 10px;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+    .race-meta {
+      text-align: right;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .race-fast {
+      color: #fef08a;
+      background: rgba(245,201,98,0.22);
+      border: 1px solid rgba(253,224,71,0.5);
+      padding: 1px 4px;
+      border-radius: 6px;
+      font-size: 9px;
+    }
+    .race-ok { color: #7dd3fc; font-size: 9.5px; }
+    .race-err { color: #fb7185; font-size: 10px; }
+    .race-pts { color: var(--gold); font-size: 10.5px; }
+
+    @media (max-width: 760px), (max-height: 540px) {
+      .race-box { padding: 4px 7px !important; gap: 3px !important; border-radius: 12px !important; }
+      .race-lane { grid-template-columns: 48px 1fr 42px !important; gap: 4px !important; }
+      .race-track { height: 13px !important; }
+      .race-racer { width: 17px !important; height: 17px !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -922,6 +1074,15 @@
       <div class="arena-center">
         <div id="mobilePlayerStrip" class="mob-strip mob-only"></div>
 
+        <!-- v18 LIVE RACE TRACK -->
+        <div id="raceTrackBox" class="glass-card race-box">
+          <div class="race-hdr">
+            <span class="race-title"><span class="race-pulse"></span><span data-i18n="liveRace">LIVE RACE</span></span>
+            <span id="raceStatusPill" class="race-status">0/1 Locked</span>
+          </div>
+          <div id="raceLanes" class="race-lanes"></div>
+        </div>
+
         <div class="glass-card q-card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -1044,7 +1205,7 @@ const UI = {
     evidenceLabel: 'Evidence & Reference', logicLabel: 'Logical Insight', nextQuestion: 'Next Question',
     translating: 'Translating...', howToPlay: 'How to Play NoorIQ', matchComplete: 'Session Complete', playAgain: 'Play Again',
     qsUnit: 'Qs', verifiedQs: 'Verified Questions', solo: 'Solo', playerPrefix: 'Player', pts: 'pts',
-    correctMsg: 'Correct!', streakBonus: 'Streak Bonus', wrongMsg: 'Not quite — added to Review Queue',
+    correctMsg: 'Correct!', streakBonus: 'Streak', speedBonus: 'Speed', fastestTag: 'FASTEST', liveRace: 'LIVE RACE', lockedUnit: 'Locked', nextInPrefix: 'Next in', wrongMsg: 'Not quite — added to Review Queue',
     timeUpMsg: 'Time expired — added to Review Queue', reviewPrefix: 'Review • ',
     life5050: '50/50', lifeTime: '+15s', lifeDouble: '2× Points', topicsBtn: 'Topics',
     used5050: 'Two incorrect options removed', usedTime: '+15 seconds added', usedDouble: '2× Points armed!',
@@ -1066,7 +1227,7 @@ const UI = {
     evidenceLabel: 'প্রমাণ ও রেফারেন্স', logicLabel: 'যুক্তিগত ব্যাখ্যা', nextQuestion: 'পরবর্তী প্রশ্ন',
     translating: 'অনুবাদ হচ্ছে...', howToPlay: 'নূরআইকিউ খেলার নিয়ম', matchComplete: 'পর্ব সমাপ্ত', playAgain: 'আবার খেলুন',
     qsUnit: 'প্রশ্ন', verifiedQs: 'যাচাইকৃত প্রশ্ন', solo: 'একক', playerPrefix: 'খেলোয়াড়', pts: 'পয়েন্ট',
-    correctMsg: 'সঠিক উত্তর!', streakBonus: 'ধারাবাহিক বোনাস', wrongMsg: 'সঠিক হয়নি — রিভিউ তালিকায় যুক্ত হয়েছে',
+    correctMsg: 'সঠিক উত্তর!', streakBonus: 'ধারা', speedBonus: 'দ্রুততা', fastestTag: 'দ্রুততম', liveRace: 'লাইভ রেস', lockedUnit: 'উত্তর দিয়েছে', nextInPrefix: 'পরবর্তী', wrongMsg: 'সঠিক হয়নি — রিভিউ তালিকায় যুক্ত হয়েছে',
     timeUpMsg: 'সময় শেষ — রিভিউ তালিকায় যুক্ত হয়েছে', reviewPrefix: 'রিভিউ • ',
     life5050: '৫০/৫০', lifeTime: '+১৫ সে.', lifeDouble: '২× পয়েন্ট', topicsBtn: 'বিষয়',
     used5050: 'দুটি ভুল অপশন সরানো হয়েছে', usedTime: '+১৫ সেকেন্ড যোগ করা হয়েছে', usedDouble: '২× পয়েন্ট চালু হয়েছে!',
@@ -1088,7 +1249,7 @@ const UI = {
     evidenceLabel: 'الدليل والمرجع', logicLabel: 'الخلاصة المنطقية', nextQuestion: 'السؤال التالي',
     translating: 'جارٍ الترجمة...', howToPlay: 'كيفية لعب NoorIQ', matchComplete: 'انتهت الجولة', playAgain: 'العب مجدداً',
     qsUnit: 'سؤال', verifiedQs: 'سؤال موثق', solo: 'فردي', playerPrefix: 'لاعب', pts: 'نقطة',
-    correctMsg: 'إجابة صحيحة!', streakBonus: 'مكافأة التتابع', wrongMsg: 'غير صحيح — أُضيف إلى قائمة المراجعة',
+    correctMsg: 'إجابة صحيحة!', streakBonus: 'تتابع', speedBonus: 'سرعة', fastestTag: 'الأسرع', liveRace: 'سباق مباشر', lockedUnit: 'أجاب', nextInPrefix: 'التالي خلال', wrongMsg: 'غير صحيح — أُضيف إلى قائمة المراجعة',
     timeUpMsg: 'انتهى الوقت — أُضيف إلى قائمة المراجعة', reviewPrefix: 'مراجعة • ',
     life5050: '50/50', lifeTime: '+15 ث', lifeDouble: '2× نقاط', topicsBtn: 'المواضيع',
     used5050: 'تم حذف خيارين خاطئين', usedTime: 'تمت إضافة 15 ثانية', usedDouble: 'تم تفعيل مضاعفة النقاط!',
@@ -1232,7 +1393,7 @@ const state = {
   reviewQueue: Array.isArray(savedProf.reviewQueue) ? savedProf.reviewQueue : [],
   players: [], currentPlayer: 0, qIndex: 0, sessionTotal: 10, sessionQueue: [],
   activeQ: null, activeShuffled: [], activeTranslated: null,
-  doubleArmed: false, answered: false, timerInterval: null, timeLeft: 30, f4tPeers: [], f4tReadySent: false, f4tDisplayMode: 'NORMAL'
+  doubleArmed: false, answered: false, timerInterval: null, raceAutoTimer: null, qStartTime: 0, qRaceCorrect: [], timeLeft: 30, f4tPeers: [], f4tReadySent: false, f4tDisplayMode: 'NORMAL'
 };
 
 function getWV(id) { return WORLDVIEWS.find(w => w.id === (id || state.worldview)) || WORLDVIEWS[0]; }
@@ -1536,10 +1697,18 @@ function handleF4TMessage(msg, fromId) {
         tp.score = typeof msg.score === 'number' ? msg.score : tp.score;
         tp.streak = typeof msg.streak === 'number' ? msg.streak : tp.streak;
         tp.qDone = msg.isCorrect ? 'ok' : 'err';
+        tp.lastMs = typeof msg.elapsedMs === 'number' ? msg.elapsedMs : null;
+        if (msg.isCorrect && !state.qRaceCorrect.some(r => r.id === tp.id)) {
+          state.qRaceCorrect.push({ id: tp.id, ms: tp.lastMs || 99999 });
+          state.qRaceCorrect.sort((a, b) => a.ms - b.ms);
+          state.players.forEach(x => { x.isFastest = state.qRaceCorrect.length > 0 && state.qRaceCorrect[0].id === x.id; });
+        }
         if (msg.f4tId) f4t.scoresById[msg.f4tId] = tp.score;
         renderLobbyPlayers();
         renderArenaSidebar();
+        renderRaceTrack();
         updateTurnScoreHeader();
+        checkRaceAutoAdvance();
       }
     }
     return;
@@ -1671,6 +1840,7 @@ function updateTurnScoreHeader() {
 
 function showScreen(name) {
   clearInterval(state.timerInterval);
+  clearInterval(state.raceAutoTimer);
   state.screen = name;
   document.getElementById('startScreen').classList.toggle('is-hidden', name !== 'start');
   document.getElementById('topicScreen').classList.toggle('is-hidden', name !== 'topics');
@@ -1745,8 +1915,11 @@ function startTopicSession(topicId) {
 async function loadCurrentQuestion() {
   if (state.qIndex >= state.sessionQueue.length) { showVictory(); return; }
   clearInterval(state.timerInterval);
+  clearInterval(state.raceAutoTimer);
   state.answered = false;
   state.doubleArmed = false;
+  state.qStartTime = Date.now();
+  state.qRaceCorrect = [];
 
   const q = state.sessionQueue[state.qIndex];
   state.activeQ = q;
@@ -1760,7 +1933,8 @@ async function loadCurrentQuestion() {
     [order[i], order[j]] = [order[j], order[i]];
   }
   state.activeShuffled = order.map(origIdx => ({ origIdx, text: q.options[origIdx], isCorrect: origIdx === q.ans, eliminated: false }));
-  state.players.forEach(pl => { pl.qDone = null; });
+  state.players.forEach(pl => { pl.qDone = null; pl.lastMs = null; pl.isFastest = false; });
+  renderRaceTrack();
 
   const topics = getTopicsForCurrentWV();
   const topicObj = topics.find(tp => tp.id === state.topicId) || topics[topics.length - 1];
@@ -1872,10 +2046,13 @@ function submitAnswer(choiceIdx, fromRemote) {
   state.answered = true;
   clearInterval(state.timerInterval);
 
-  const p = state.players[state.currentPlayer];
+  const myIdx = isLiveRoomMode() ? getMyPlayerIndex() : state.currentPlayer;
+  const p = state.players[myIdx] || state.players[0];
   const q = state.activeQ;
   const correctIdx = state.activeShuffled.findIndex(o => o.isCorrect);
   const isCorrect = choiceIdx === correctIdx;
+  const elapsedMs = Math.max(150, Date.now() - (state.qStartTime || Date.now()));
+  const elapsedSec = (elapsedMs / 1000).toFixed(1);
 
   document.getElementById('qOptions').classList.add('is-answered');
   document.querySelectorAll('#qOptions button').forEach((b, i) => {
@@ -1887,31 +2064,48 @@ function submitAnswer(choiceIdx, fromRemote) {
 
   state.totalAns++;
   let outcomeLine = '';
+  let speedBonus = 0;
   if (isCorrect) {
     playClick('ok'); state.totalCorrect++; p.streak++;
     state.reviewQueue = state.reviewQueue.filter(id => id !== q.id);
+    if (!state.qRaceCorrect.some(r => r.id === p.id)) {
+      state.qRaceCorrect.push({ id: p.id, ms: elapsedMs });
+      state.qRaceCorrect.sort((a, b) => a.ms - b.ms);
+    }
+    const finishPlace = state.qRaceCorrect.findIndex(r => r.id === p.id);
+    if (isLiveRoomMode()) {
+      speedBonus = finishPlace === 0 ? 3 : (finishPlace === 1 ? 2 : (finishPlace === 2 ? 1 : 0));
+    } else {
+      speedBonus = elapsedMs <= 4500 ? 3 : (elapsedMs <= 9000 ? 2 : (elapsedMs <= 15000 ? 1 : 0));
+    }
+    state.players.forEach(x => { x.isFastest = state.qRaceCorrect.length > 0 && state.qRaceCorrect[0].id === x.id; });
     const base = state.difficulty === 'hard' ? 4 : (state.difficulty === 'normal' ? 3 : 2);
     const bonus = p.streak >= 3 ? 2 : (p.streak === 2 ? 1 : 0);
-    const pts = (base + bonus) * (state.doubleArmed ? 2 : 1);
+    const pts = (base + bonus + speedBonus) * (state.doubleArmed ? 2 : 1);
     p.score += pts; state.xp += 15 + pts * 2;
-    outcomeLine = `${t('correctMsg')} +${pts} ${t('pts')}${bonus ? ` (${t('streakBonus')} +${bonus})` : ''}`;
+    const tags = [];
+    if (speedBonus) tags.push(`⚡ ${elapsedSec}s +${speedBonus} ${t('speedBonus')}`);
+    if (bonus) tags.push(`${t('streakBonus')} +${bonus}`);
+    outcomeLine = `${t('correctMsg')} +${pts} ${t('pts')}${tags.length ? ` (${tags.join(' • ')})` : ''}`;
   } else {
     playClick('err'); p.streak = 0;
     if (!state.reviewQueue.includes(q.id)) state.reviewQueue.push(q.id);
-    outcomeLine = choiceIdx === -1 ? t('timeUpMsg') : t('wrongMsg');
+    outcomeLine = choiceIdx === -1 ? t('timeUpMsg') : `${t('wrongMsg')} (${elapsedSec}s)`;
   }
   p.qDone = isCorrect ? 'ok' : 'err';
+  p.lastMs = choiceIdx === -1 ? null : elapsedMs;
   const scKey = (p.f4tId || (state.f4tPeers[p.id] && state.f4tPeers[p.id].id)) || `local_${p.id}`;
   f4t.scoresById[scKey] = p.score;
-  saveProfile(); renderChrome(); renderLobbyPlayers(); renderArenaSidebar(); updateTurnScoreHeader();
+  saveProfile(); renderChrome(); renderLobbyPlayers(); renderArenaSidebar(); renderRaceTrack(); updateTurnScoreHeader();
   if (!fromRemote) {
     if (isLiveRoomMode()) {
-      broadcastF4T({ type: 'PLAYER_ANSWER', f4tId: scKey, qIndex: state.qIndex, choiceIdx, isCorrect, score: p.score, streak: p.streak });
+      broadcastF4T({ type: 'PLAYER_ANSWER', f4tId: scKey, qIndex: state.qIndex, choiceIdx, isCorrect, elapsedMs, speedBonus, score: p.score, streak: p.streak });
     } else {
       broadcastF4T({ type: 'ANSWER', qIndex: state.qIndex, choiceIdx });
     }
     broadcastF4T({ type: 'SCORES', scoresById: f4t.scoresById });
   }
+  checkRaceAutoAdvance();
 
   const fbBox = document.getElementById('qFeedbackBox');
   fbBox.classList.remove('is-hidden');
@@ -1930,7 +2124,89 @@ function submitAnswer(choiceIdx, fromRemote) {
   lgEl.textContent = (state.activeTranslated && state.activeTranslated.logic) || q.logic;
 }
 
+function renderRaceTrack() {
+  const lanes = document.getElementById('raceLanes');
+  const statusEl = document.getElementById('raceStatusPill');
+  if (!lanes || !state.players.length) return;
+  const lockedCount = state.players.filter(pl => pl.qDone).length;
+  if (statusEl) {
+    statusEl.textContent = `${lockedCount}/${state.players.length} ${t('lockedUnit')}`;
+    statusEl.classList.toggle('all-locked', lockedCount === state.players.length);
+  }
+  const targetPts = Math.max(12, state.sessionTotal * 5);
+  const maxNow = Math.max(targetPts, ...state.players.map(pl => pl.score));
+  const sig = state.players.length + '|' + state.lang + '|' + state.players.map(pl => pl.f4tId || '').join(',') + '|' + state.f4tPeers.map(x => x.id || '').join(',');
+
+  if (lanes.dataset.sig !== sig) {
+    lanes.dataset.sig = sig;
+    lanes.innerHTML = state.players.map(pl => {
+      const peer = state.f4tPeers[pl.id];
+      const uid = pl.f4tId || (peer && peer.id) || '';
+      const tokenHtml = uid
+        ? buildClientIframeHtml('avatar', uid, { width: '18px', height: '18px', overflow: 'hidden' })
+        : `<span class="race-dot" style="background:${pl.palette.hex}">${pl.id + 1}</span>`;
+      const nameHtml = uid
+        ? buildClientIframeHtml('name', uid, { color: '#f8fafc', fontSize: '10px', fontWeight: '700', lineHeight: '14px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '58px', height: '14px' })
+        : `<span class="race-nm">${state.playerCount === 1 ? t('solo') : `P${pl.id + 1}`}</span>`;
+      return `<div class="race-lane" id="rlane-${pl.id}">
+        <div class="race-who">${nameHtml}</div>
+        <div class="race-track">
+          <div class="race-fill" id="rfill-${pl.id}" style="width:4%;background:linear-gradient(90deg, ${pl.palette.hex}44, ${pl.palette.hex})"></div>
+          <div class="race-racer" id="rracer-${pl.id}" style="left:4%;border-color:${pl.palette.hex}">${tokenHtml}</div>
+          <span class="race-flag" aria-hidden="true">🏁</span>
+        </div>
+        <div class="race-meta" id="rmeta-${pl.id}">0</div>
+      </div>`;
+    }).join('');
+  }
+
+  state.players.forEach(pl => {
+    const pct = Math.min(94, Math.max(5, Math.round((pl.score / maxNow) * 90) + 5));
+    const fill = document.getElementById(`rfill-${pl.id}`);
+    const racer = document.getElementById(`rracer-${pl.id}`);
+    const meta = document.getElementById(`rmeta-${pl.id}`);
+    if (fill) fill.style.width = `${pct}%`;
+    if (racer) racer.style.left = `${pct}%`;
+    if (meta) {
+      if (pl.qDone === 'ok') {
+        const sec = pl.lastMs ? `${(pl.lastMs / 1000).toFixed(1)}s` : '✓';
+        meta.innerHTML = pl.isFastest
+          ? `<span class="race-fast">⚡${sec}</span>`
+          : `<span class="race-ok">✓${sec}</span>`;
+      } else if (pl.qDone === 'err') {
+        meta.innerHTML = `<span class="race-err">✗</span>`;
+      } else {
+        meta.innerHTML = `<span class="race-pts tabular">${pl.score}</span>`;
+      }
+    }
+  });
+}
+
+function checkRaceAutoAdvance() {
+  if (!isLiveRoomMode() || !state.answered) return;
+  const allLocked = state.players.every(pl => pl.qDone);
+  if (!allLocked) return;
+  clearInterval(state.raceAutoTimer);
+  let secs = 3;
+  const btn = document.getElementById('btnNextQ');
+  if (btn) btn.textContent = `${t('nextInPrefix')} ${secs}s`;
+  state.raceAutoTimer = setInterval(() => {
+    secs--;
+    if (secs <= 0) {
+      clearInterval(state.raceAutoTimer);
+      if (btn) btn.textContent = t('nextQuestion');
+      if (isLocalHost() && state.screen === 'arena' && state.answered) {
+        nextQuestion();
+      }
+    } else if (btn) {
+      btn.textContent = `${t('nextInPrefix')} ${secs}s`;
+    }
+  }, 1000);
+}
+
 function nextQuestion() {
+  clearInterval(state.raceAutoTimer);
+  const btnN = document.getElementById('btnNextQ'); if (btnN) btnN.textContent = t('nextQuestion');
   playClick('tap');
   state.qIndex++;
   state.currentPlayer = (state.currentPlayer + 1) % state.players.length;
