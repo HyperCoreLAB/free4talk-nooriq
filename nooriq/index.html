@@ -1055,6 +1055,197 @@
       .app-footer { font-size: 7.5px !important; padding: 1px 0 2px !important; opacity: 0.45; }
     }
 
+  
+    /* === v20 FUN, SOCIAL & USEFUL GAMEPLAY UI === */
+    .vault-chip {
+      background: rgba(245, 201, 98, 0.14);
+      border: 1px solid rgba(245, 201, 98, 0.36);
+      color: #fde68a;
+      border-radius: 99px;
+      padding: 1px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .vault-chip:hover { background: rgba(245, 201, 98, 0.25); transform: translateY(-1px); }
+    .start-cta-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      width: 100%;
+    }
+    .daily-btn {
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fef08a;
+      background: linear-gradient(135deg, rgba(245, 201, 98, 0.22), rgba(249, 115, 22, 0.22));
+      border: 1px solid rgba(245, 201, 98, 0.45);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s, filter 0.15s;
+    }
+    .daily-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .mode-pill {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1.5px 7px;
+      border-radius: 99px;
+      background: rgba(249, 115, 22, 0.18);
+      border: 1px solid rgba(251, 146, 60, 0.48);
+      color: #fed7aa;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .mode-pill.is-hearts {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+      letter-spacing: 0.04em;
+    }
+    .mode-pill.is-blitz {
+      background: rgba(234, 179, 8, 0.18);
+      border-color: rgba(250, 204, 21, 0.5);
+      color: #fef08a;
+    }
+    .q-card.on-fire {
+      border-color: rgba(251, 146, 60, 0.65) !important;
+      box-shadow: 0 0 22px rgba(249, 115, 22, 0.22), inset 0 0 12px rgba(245, 201, 98, 0.08) !important;
+    }
+    @keyframes qShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    .q-card.shake-err { animation: qShake 0.34s ease-in-out; }
+    .save-fact-btn {
+      padding: 4px 8px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    }
+    .save-fact-btn.saved {
+      background: rgba(245, 201, 98, 0.24);
+      border-color: rgba(245, 201, 98, 0.65);
+      color: #fef08a;
+    }
+    .fb-social-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 2px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .voice-spark {
+      font-size: 10.5px;
+      color: #bae6fd;
+      font-weight: 600;
+      min-width: 0;
+      flex: 1;
+    }
+    .react-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .react-btn {
+      padding: 2.5px 6.5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .react-btn:hover { background: rgba(56, 189, 248, 0.2); transform: scale(1.08); }
+    .react-btn:active { transform: scale(0.92); }
+    .vault-item {
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 9999;
+    }
+    @keyframes floatBurst {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.75); }
+      18% { opacity: 1; transform: translate(-50%, -12px) scale(1.06); }
+      100% { opacity: 0; transform: translate(-50%, -78px) scale(0.95); }
+    }
+    .fx-pop {
+      position: fixed;
+      left: 50%;
+      top: 44%;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fef08a;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(245, 201, 98, 0.6);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      animation: floatBurst 1.05s cubic-bezier(.16, 1, .3, 1) forwards;
+      white-space: nowrap;
+    }
+    @keyframes floatReact {
+      0% { opacity: 0; transform: translateY(16px) scale(0.7); }
+      15% { opacity: 1; transform: translateY(0) scale(1.1); }
+      100% { opacity: 0; transform: translateY(-120px) scale(0.95); }
+    }
+    .fx-react {
+      position: fixed;
+      bottom: 54px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      animation: floatReact 1.5s cubic-bezier(.16, 1, .3, 1) forwards;
+      white-space: nowrap;
+    }
+    @keyframes confettiFall {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+    }
+    .fx-spark {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      animation: confettiFall 0.9s cubic-bezier(.16, 1, .3, 1) forwards;
+    }
+    @media (max-width: 760px), (max-height: 540px) {
+      .mode-box { padding: 5px 7px !important; }
+      .daily-btn { padding: 8px 10px !important; font-size: 11px !important; border-radius: 12px !important; }
+      .mode-pill { font-size: 8.5px !important; padding: 1px 5px !important; }
+      .voice-spark { font-size: 9.5px !important; }
+      .react-btn { padding: 2px 5px !important; font-size: 10px !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -1109,7 +1300,9 @@
         <div class="xp-pill">
           <span id="homeXpLabel" style="color:var(--gold);font-weight:800">0 XP • Seeker</span>
           <span style="color:#475569">•</span>
-          <span id="homeQCount" style="color:var(--sky);font-weight:700">1,051 Verified Questions</span>
+          <span id="homeQCount" style="color:var(--sky);font-weight:700">1,315 Verified Questions</span>
+          <span style="color:#475569">•</span>
+          <button id="btnOpenVault" type="button" class="vault-chip" title="Saved Knowledge Vault">⭐ <span id="vaultCountBadge">0</span></button>
         </div>
       </div>
 
@@ -1153,7 +1346,19 @@
         </div>
       </div>
 
-      <button id="btnOpenWorldview" type="button" class="cta-btn" data-i18n="startGame">Start Game</button>
+      <div class="ctrl-box mode-box">
+        <div class="ctrl-label"><span data-i18n="gameMode">Game Mode</span><span id="dailyStreakBadge" style="color:var(--gold);font-size:9.5px;font-weight:800"></span></div>
+        <div class="grid-3" id="modeGroup">
+          <button type="button" data-mode="race" class="seg on-sky" data-i18n="modeRace">⚡ Race</button>
+          <button type="button" data-mode="blitz" class="seg" data-i18n="modeBlitz">🔥 Blitz 60s</button>
+          <button type="button" data-mode="survival" class="seg" data-i18n="modeSurvival">🛡️ Survival</button>
+        </div>
+      </div>
+
+      <div class="start-cta-row">
+        <button id="btnOpenWorldview" type="button" class="cta-btn" style="flex:1" data-i18n="startGame">Start Game</button>
+        <button id="btnDailyChallenge" type="button" class="daily-btn" data-i18n="dailyBtn">📅 Daily 5Q</button>
+      </div>
     </section>
 
     <!-- 3. UNIQUE TOPIC LIST SCREEN -->
@@ -1218,6 +1423,7 @@
             <div class="q-meta-left" style="display:flex;align-items:center;gap:5px;min-width:0;flex:1;overflow:hidden">
               <span id="qTopicBadge" class="badge-sky truncate" style="font-size:10px;max-width:170px">Topic</span>
               <span id="qProgressBadge" class="tabular" style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;background:rgba(255,255,255,0.09);color:#e2e8f0;flex-shrink:0">1 / 10</span>
+              <span id="qModeBadge" class="tabular mode-pill is-hidden"></span>
               <span id="qDoubleBadge" class="badge-gold is-hidden" style="font-size:10px;flex-shrink:0">2×</span>
             </div>
             <div class="q-meta-right" style="display:flex;align-items:center;gap:6px;flex-shrink:0">
@@ -1235,6 +1441,7 @@
           <div id="qFeedbackBox" class="fb-box is-hidden">
             <div class="fb-top">
               <div id="qFeedbackTitle" class="break-words" style="font-size:12.5px;font-weight:800;min-width:0;flex:1"></div>
+              <button id="btnSaveFact" type="button" class="save-fact-btn" title="Save to Knowledge Vault">⭐</button>
               <button id="btnNextQ" type="button" class="cta-btn fb-next-btn" data-i18n="nextQuestion">Next Question</button>
             </div>
             <div class="fb-grid">
@@ -1245,6 +1452,15 @@
               <div class="fb-sub">
                 <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;color:var(--sky);margin-bottom:2px" data-i18n="logicLabel">Logical Insight</div>
                 <div id="qLogicText" class="break-words" style="font-size:11.5px;color:#e2e8f0;line-height:1.4"></div>
+              </div>
+            </div>
+            <div class="fb-social-row">
+              <div id="qVoiceSpark" class="voice-spark truncate"></div>
+              <div class="react-bar" role="group" aria-label="Room Reactions">
+                <button type="button" class="react-btn" data-react="🔥">🔥</button>
+                <button type="button" class="react-btn" data-react="👏">👏</button>
+                <button type="button" class="react-btn" data-react="🤯">🤯</button>
+                <button type="button" class="react-btn" data-react="💡">💡</button>
               </div>
             </div>
           </div>
@@ -1306,12 +1522,38 @@
         <p id="winnerSummary" style="font-size:12px;color:#cbd5e1;margin:0"></p>
       </div>
       <div id="finalStandings" style="display:flex;flex-direction:column;gap:6px;text-align:left"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:4px">
+      <div class="react-bar vic-reacts" style="justify-content:center">
+        <button type="button" class="react-btn" data-react="🔥">🔥 Fire</button>
+        <button type="button" class="react-btn" data-react="👏">👏 GG</button>
+        <button type="button" class="react-btn" data-react="🤯">🤯 Mind Blown</button>
+        <button type="button" class="react-btn" data-react="💡">💡 Learned</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:2px">
         <button id="btnPlayAgain" type="button" class="cta-btn" style="padding:10px;font-size:12px;border-radius:12px" data-i18n="playAgain">Play Again</button>
         <button id="btnVictoryTopics" type="button" class="seg" style="padding:10px;font-size:12px;border-radius:12px" data-i18n="switchTopic">Change Topic</button>
       </div>
     </div>
   </div>
+
+  
+  <!-- v20 KNOWLEDGE VAULT MODAL -->
+  <div id="vaultModal" class="modal-bg is-hidden" role="dialog" aria-modal="true">
+    <div class="glass-card modal-box" style="max-width:460px;max-height:82vh;display:flex;flex-direction:column;gap:10px;text-align:left">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <div>
+          <h3 style="font-size:15px;font-weight:800;margin:0;color:var(--gold)" data-i18n="vaultTitle">⭐ Saved Knowledge Vault</h3>
+          <p style="font-size:11px;color:var(--muted);margin:2px 0 0" data-i18n="vaultSub">Review insights you bookmarked or quiz yourself on them.</p>
+        </div>
+        <button id="btnCloseVault" type="button" class="pill-btn">✕</button>
+      </div>
+      <div id="vaultList" style="display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:52vh;padding-right:2px"></div>
+      <div style="display:flex;gap:8px">
+        <button id="btnQuizVault" type="button" class="cta-btn" style="flex:1;padding:9px;font-size:12px;border-radius:12px" data-i18n="quizVaultBtn">Quiz My Vault</button>
+        <button id="btnCloseVault2" type="button" class="seg" style="padding:9px 14px;font-size:12px;border-radius:12px" data-i18n="closeBtn">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
 
   <div id="toast" class="glass-pill toast is-hidden"></div>
 
@@ -1507,7 +1749,19 @@ async function translateQuestionBatch(q, lang) {
 
 function loadProfile() { try { return JSON.parse(localStorage.getItem('nooriq_v5_profile') || '{}'); } catch (e) { return {}; } }
 function saveProfile() {
-  try { localStorage.setItem('nooriq_v5_profile', JSON.stringify({ xp:state.xp, totalAns:state.totalAns, totalCorrect:state.totalCorrect, reviewQueue:state.reviewQueue.slice(0,25) })); } catch (e) {}
+  try {
+    localStorage.setItem('nooriq_v5_profile', JSON.stringify({
+      xp: state.xp,
+      totalAns: state.totalAns,
+      totalCorrect: state.totalCorrect,
+      reviewQueue: state.reviewQueue.slice(0, 25),
+      savedFacts: (state.savedFacts || []).slice(0, 40),
+      dailyStreak: state.dailyStreak || 0,
+      lastDailyDate: state.lastDailyDate || '',
+      bestSurvival: state.bestSurvival || 0,
+      bestBlitz: state.bestBlitz || 0
+    }));
+  } catch (e) {}
 }
 function getRankLabel(xp) {
   let k = 'Seeker'; for (const it of RANKS) if (xp >= it.xp) k = it.name;
@@ -1523,7 +1777,14 @@ const state = {
   reviewQueue: Array.isArray(savedProf.reviewQueue) ? savedProf.reviewQueue : [],
   players: [], currentPlayer: 0, qIndex: 0, sessionTotal: 10, sessionQueue: [],
   activeQ: null, activeShuffled: [], activeTranslated: null,
-  doubleArmed: false, answered: false, timerInterval: null, raceAutoTimer: null, qStartTime: 0, qRaceCorrect: [], timeLeft: 30, f4tPeers: [], f4tReadySent: false, f4tDisplayMode: 'NORMAL'
+  doubleArmed: false, answered: false, timerInterval: null, raceAutoTimer: null, blitzTimer: null, blitzLeft: 60, qStartTime: 0, qRaceCorrect: [], timeLeft: 30,
+  gameMode: 'race', hearts: 3, isDailyRun: false,
+  savedFacts: Array.isArray(savedProf.savedFacts) ? savedProf.savedFacts : [],
+  dailyStreak: savedProf.dailyStreak || 0,
+  lastDailyDate: savedProf.lastDailyDate || '',
+  bestSurvival: savedProf.bestSurvival || 0,
+  bestBlitz: savedProf.bestBlitz || 0,
+  f4tPeers: [], f4tReadySent: false, f4tDisplayMode: 'NORMAL'
 };
 
 function getWV(id) { return WORLDVIEWS.find(w => w.id === (id || state.worldview)) || WORLDVIEWS[0]; }
@@ -1837,6 +2098,7 @@ function handleF4TMessage(msg, fromId) {
         renderLobbyPlayers();
         renderArenaSidebar();
         renderRaceTrack();
+  updateModeBadge();
         updateTurnScoreHeader();
         checkRaceAutoAdvance();
       }
@@ -1885,6 +2147,8 @@ function handleF4TMessage(msg, fromId) {
   } else if (msg.type === 'SCORES' && msg.scoresById) {
     Object.assign(f4t.scoresById, msg.scoresById);
     renderLobbyPlayers();
+  } else if (msg.type === 'REACTION' && msg.emoji) {
+    spawnFloatingReaction(msg.emoji, msg.fromLabel || 'Room');
   }
 }
 
@@ -1971,6 +2235,7 @@ function updateTurnScoreHeader() {
 function showScreen(name) {
   clearInterval(state.timerInterval);
   clearInterval(state.raceAutoTimer);
+  if (name !== 'arena') { clearInterval(state.blitzTimer); state.blitzTimer = null; }
   state.screen = name;
   document.getElementById('startScreen').classList.toggle('is-hidden', name !== 'start');
   document.getElementById('topicScreen').classList.toggle('is-hidden', name !== 'topics');
@@ -2019,7 +2284,13 @@ function startTopicSession(topicId) {
   const reviewItems = state.reviewQueue.map(id => fullPool.find(q => q.id === id)).filter(Boolean).slice(0, 2).map(q => ({ ...q, isReview: true }));
   const rIds = new Set(reviewItems.map(q => q.id));
   const combined = [...reviewItems, ...shuffle(byDiff.filter(q => !rIds.has(q.id))), ...shuffle(rest.filter(q => !rIds.has(q.id)))];
-  state.sessionTotal = Math.min(state.playerCount === 1 ? 10 : state.playerCount * 3, combined.length);
+  clearInterval(state.blitzTimer);
+  state.isDailyRun = false;
+  state.hearts = 3;
+  state.blitzLeft = 60;
+  const baseLen = state.playerCount === 1 ? 10 : state.playerCount * 3;
+  const targetLen = state.gameMode === 'blitz' ? 30 : (state.gameMode === 'survival' ? 25 : baseLen);
+  state.sessionTotal = Math.min(targetLen, Math.max(1, combined.length));
   state.sessionQueue = combined.slice(0, state.sessionTotal);
   state.players.forEach((pl, i) => {
     const peer = state.f4tPeers[i];
@@ -2126,10 +2397,29 @@ function renderOptionButtons(texts, isRtl) {
 
 function startTimer() {
   clearInterval(state.timerInterval);
-  const secs = parseInt(state.timerMode, 10);
   const disp = document.getElementById('qTimerDisplay');
   const barWrap = document.getElementById('qTimerBarWrap');
   const bar = document.getElementById('qTimerBar');
+  if (state.gameMode === 'blitz') {
+    barWrap.classList.remove('is-hidden');
+    disp.textContent = `🔥 ${Math.max(0, state.blitzLeft)}s`;
+    bar.style.width = `${Math.max(0, Math.min(100, (state.blitzLeft / 60) * 100))}%`;
+    if (!state.blitzTimer) {
+      state.blitzTimer = setInterval(() => {
+        if (state.screen !== 'arena') { clearInterval(state.blitzTimer); state.blitzTimer = null; return; }
+        state.blitzLeft--;
+        disp.textContent = `🔥 ${Math.max(0, state.blitzLeft)}s`;
+        bar.style.width = `${Math.max(0, Math.min(100, (state.blitzLeft / 60) * 100))}%`;
+        if (state.blitzLeft <= 0) {
+          clearInterval(state.blitzTimer);
+          state.blitzTimer = null;
+          showVictory();
+        }
+      }, 1000);
+    }
+    return;
+  }
+  const secs = parseInt(state.timerMode, 10);
   if (!secs || secs <= 0) { disp.textContent = '∞'; barWrap.classList.add('is-hidden'); return; }
   barWrap.classList.remove('is-hidden');
   state.timeLeft = secs;
@@ -2236,6 +2526,38 @@ function submitAnswer(choiceIdx, fromRemote) {
     broadcastF4T({ type: 'SCORES', scoresById: f4t.scoresById });
   }
   checkRaceAutoAdvance();
+
+  updateModeBadge();
+  const qCardEl = document.querySelector('.q-card');
+  if (isCorrect) {
+    const multTag = p.streak >= 5 ? ' ⚡ ×3' : (p.streak >= 3 ? ' 🔥 ×2' : (p.streak === 2 ? ' 🔥' : ''));
+    spawnScorePop(`+${pts} ${t('pts')}${multTag}`);
+    if (p.streak >= 2) spawnConfetti(p.streak >= 3 ? 16 : 9);
+    if (qCardEl) qCardEl.classList.toggle('on-fire', p.streak >= 2);
+  } else {
+    if (qCardEl) {
+      qCardEl.classList.remove('on-fire');
+      qCardEl.classList.remove('shake-err');
+      void qCardEl.offsetWidth;
+      qCardEl.classList.add('shake-err');
+    }
+    if (state.gameMode === 'survival') {
+      state.hearts = Math.max(0, state.hearts - 1);
+      updateModeBadge();
+      if (state.hearts <= 0) {
+        setTimeout(() => { if (state.screen === 'arena') showVictory(); }, 1100);
+      }
+    }
+  }
+  syncSaveFactBtn();
+  updateVoiceSpark(q);
+  if (state.gameMode === 'blitz' && state.blitzLeft > 0) {
+    setTimeout(() => {
+      if (state.screen === 'arena' && state.gameMode === 'blitz' && state.answered && state.blitzLeft > 0) {
+        nextQuestion();
+      }
+    }, 750);
+  }
 
   const fbBox = document.getElementById('qFeedbackBox');
   fbBox.classList.remove('is-hidden');
@@ -2355,6 +2677,25 @@ function nextQuestion() {
 }
 
 function showVictory() {
+  clearInterval(state.blitzTimer);
+  state.blitzTimer = null;
+  spawnConfetti(28);
+  const myP = state.players[isLiveRoomMode() ? getMyPlayerIndex() : 0] || state.players[0];
+  if (state.gameMode === 'blitz' && myP && myP.score > state.bestBlitz) state.bestBlitz = myP.score;
+  if (state.gameMode === 'survival' && state.qIndex > state.bestSurvival) state.bestSurvival = state.qIndex;
+  if (state.isDailyRun) {
+    const todayKey = new Date().toISOString().slice(0, 10);
+    if (state.lastDailyDate !== todayKey) {
+      const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      state.dailyStreak = (state.lastDailyDate === yest ? (state.dailyStreak || 0) : 0) + 1;
+      state.lastDailyDate = todayKey;
+      state.xp += 50;
+      showToast(`📅 Daily Complete! +50 XP • 🔥 ${state.dailyStreak}d Streak`);
+    }
+    state.isDailyRun = false;
+  }
+  saveProfile();
+  updateVaultAndDailyBadges();
   const sorted = [...state.players].sort((a, b) => b.score - a.score);
   const top = sorted[0];
   const isTie = sorted.length > 1 && sorted[0].score === sorted[1].score;
@@ -2667,6 +3008,319 @@ initF4T();
 renderChrome();
 sendF4TReady();
 window.addEventListener('load', sendF4TReady);
+
+// === v20 FUN, SOCIAL & USEFUL GAMEPLAY ENGINE ===
+(function initNoorIQv20() {
+  // Extend UI translations for EN, BN, AR
+  const extraI18n = {
+    en: {
+      gameMode: 'Game Mode', modeRace: '⚡ Race', modeBlitz: '🔥 Blitz 60s', modeSurvival: '🛡️ Survival',
+      dailyBtn: '📅 Daily 5Q', vaultTitle: '⭐ Saved Knowledge Vault',
+      vaultSub: 'Review insights you bookmarked or quiz yourself on them.',
+      quizVaultBtn: 'Quiz My Vault', closeBtn: 'Close',
+      vaultEmpty: 'No saved facts yet. Tap ⭐ after any question to save useful insights here!',
+      savedFactToast: '⭐ Saved to Knowledge Vault', removedFactToast: 'Removed from Vault'
+    },
+    bn: {
+      gameMode: 'গেম মোড', modeRace: '⚡ রেস', modeBlitz: '🔥 ব্লিটজ ৬০সে', modeSurvival: '🛡️ সারভাইভাল',
+      dailyBtn: '📅 ডেইলি ৫টি', vaultTitle: '⭐ সংরক্ষিত জ্ঞান ভান্ডার',
+      vaultSub: 'আপনার সেভ করা তথ্যগুলো রিভিউ করুন বা আবার কুইজ খেলুন।',
+      quizVaultBtn: 'ভল্ট থেকে কুইজ', closeBtn: 'বন্ধ',
+      vaultEmpty: 'এখনো কোনো তথ্য সেভ করা হয়নি। যেকোনো উত্তরের পর ⭐ চেপে সেভ করুন!',
+      savedFactToast: '⭐ নলেজ ভল্টে সেভ হয়েছে', removedFactToast: 'ভল্ট থেকে মুছে ফেলা হয়েছে'
+    },
+    ar: {
+      gameMode: 'وضع اللعب', modeRace: '⚡ سباق', modeBlitz: '🔥 خاطف 60ث', modeSurvival: '🛡️ بقاء',
+      dailyBtn: '📅 تحدي يومي', vaultTitle: '⭐ خزينة المعرفة المحفوظة',
+      vaultSub: 'راجع الفوائد التي حفظتها أو اختبر نفسك فيها.',
+      quizVaultBtn: 'اختبار المحفوظات', closeBtn: 'إغلاق',
+      vaultEmpty: 'لا توجد معلومات محفوظة بعد. اضغط ⭐ بعد أي سؤال لحفظه!',
+      savedFactToast: '⭐ تم الحفظ في الخزينة', removedFactToast: 'تمت الإزالة من الخزينة'
+    }
+  };
+  if (typeof UI === 'object') {
+    ['en', 'bn', 'ar'].forEach(lg => {
+      if (UI[lg]) Object.assign(UI[lg], extraI18n[lg]);
+    });
+    if (typeof renderChrome === 'function') renderChrome();
+  }
+
+  window.updateVaultAndDailyBadges = function() {
+    const vc = document.getElementById('vaultCountBadge');
+    if (vc) vc.textContent = String((state.savedFacts || []).length);
+    const ds = document.getElementById('dailyStreakBadge');
+    if (ds) {
+      const parts = [];
+      if (state.dailyStreak > 0) parts.push(`🔥 ${state.dailyStreak}d`);
+      if (state.bestBlitz > 0) parts.push(`⚡ Best ${state.bestBlitz}`);
+      if (state.bestSurvival > 0) parts.push(`🛡️ ${state.bestSurvival}Q`);
+      ds.textContent = parts.join(' • ');
+    }
+  };
+
+  window.updateModeBadge = function() {
+    const el = document.getElementById('qModeBadge');
+    if (!el) return;
+    el.className = 'tabular mode-pill';
+    if (state.gameMode === 'survival') {
+      el.classList.add('is-hearts');
+      const full = '❤️'.repeat(Math.max(0, state.hearts));
+      const empty = '🖤'.repeat(Math.max(0, 3 - state.hearts));
+      el.textContent = full + empty;
+      el.classList.remove('is-hidden');
+      return;
+    }
+    const myIdx = isLiveRoomMode() ? getMyPlayerIndex() : state.currentPlayer;
+    const p = state.players[myIdx] || state.players[0];
+    const st = p ? (p.streak || 0) : 0;
+    if (st >= 5) {
+      el.textContent = `⚡ ${st}× UNSTOPPABLE`;
+      el.classList.remove('is-hidden');
+    } else if (st >= 3) {
+      el.textContent = `🔥 ${st}× ON FIRE`;
+      el.classList.remove('is-hidden');
+    } else if (st === 2) {
+      el.textContent = `🔥 2× STREAK`;
+      el.classList.remove('is-hidden');
+    } else if (state.gameMode === 'blitz') {
+      el.classList.add('is-blitz');
+      el.textContent = '🔥 BLITZ';
+      el.classList.remove('is-hidden');
+    } else if (state.isDailyRun) {
+      el.classList.add('is-blitz');
+      el.textContent = '📅 DAILY';
+      el.classList.remove('is-hidden');
+    } else {
+      el.classList.add('is-hidden');
+    }
+  };
+
+  window.spawnScorePop = function(text) {
+    const fx = document.getElementById('fxLayer');
+    if (!fx) return;
+    const div = document.createElement('div');
+    div.className = 'fx-pop';
+    div.textContent = text;
+    fx.appendChild(div);
+    setTimeout(() => div.remove(), 1100);
+  };
+
+  window.spawnFloatingReaction = function(emoji, label) {
+    const fx = document.getElementById('fxLayer');
+    if (!fx) return;
+    const div = document.createElement('div');
+    div.className = 'fx-react';
+    div.style.left = `${18 + Math.round(Math.random() * 64)}%`;
+    div.textContent = label ? `${emoji} ${label}` : emoji;
+    fx.appendChild(div);
+    setTimeout(() => div.remove(), 1550);
+  };
+
+  window.spawnConfetti = function(count) {
+    const fx = document.getElementById('fxLayer');
+    if (!fx) return;
+    const colors = ['#38bdf8', '#f5c962', '#a855f7', '#34d399', '#fb7185'];
+    for (let i = 0; i < count; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'fx-spark';
+      sp.style.left = `${35 + Math.random() * 30}%`;
+      sp.style.top = `${36 + Math.random() * 14}%`;
+      sp.style.background = colors[i % colors.length];
+      sp.style.setProperty('--dx', `${Math.round((Math.random() - 0.5) * 220)}px`);
+      sp.style.setProperty('--dy', `${Math.round(-40 - Math.random() * 110 + Math.random() * 180)}px`);
+      sp.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 420)}deg`);
+      fx.appendChild(sp);
+      setTimeout(() => sp.remove(), 950);
+    }
+  };
+
+  window.syncSaveFactBtn = function() {
+    const btn = document.getElementById('btnSaveFact');
+    if (!btn || !state.activeQ) return;
+    const isSaved = (state.savedFacts || []).some(f => f.id === state.activeQ.id);
+    btn.classList.toggle('saved', isSaved);
+    btn.textContent = isSaved ? '★' : '☆';
+  };
+
+  window.updateVoiceSpark = function(q) {
+    const el = document.getElementById('qVoiceSpark');
+    if (!el || !q) return;
+    const prompts = {
+      en: [
+        '💬 Ask the room: Did you expect this answer?',
+        '💬 Voice prompt: Share one real-world example of this!',
+        '💬 Quick debate: What convinced you most here?',
+        '💬 Room talk: Who knew this fact before today?'
+      ],
+      bn: [
+        '💬 রুমে জিজ্ঞেস করুন: আপনি কি এই উত্তরটা ভেবেছিলেন?',
+        '💬 আলোচনা: এর একটি বাস্তব উদাহরণ শেয়ার করুন!',
+        '💬 সবার মতামত: কোন যুক্তিটি সবচেয়ে শক্তিশালী লাগলো?'
+      ],
+      ar: [
+        '💬 اسأل الغرفة: هل توقعت هذه الإجابة؟',
+        '💬 نقاش سريع: ما أقوى دليل أعجبك هنا؟'
+      ]
+    };
+    const arr = prompts[state.lang] || prompts.en;
+    const idx = Math.abs(String(q.id || '').split('').reduce((a, c) => a + c.charCodeAt(0), 0)) % arr.length;
+    el.textContent = arr[idx];
+  };
+
+  function toggleSaveCurrentFact() {
+    if (!state.activeQ) return;
+    const q = state.activeQ;
+    const existsIdx = (state.savedFacts || []).findIndex(f => f.id === q.id);
+    if (existsIdx >= 0) {
+      state.savedFacts.splice(existsIdx, 1);
+      showToast(t('removedFactToast'));
+    } else {
+      state.savedFacts.unshift({
+        id: q.id,
+        q: q.q,
+        ans: q.options[q.ans],
+        evidence: q.evidence || '',
+        logic: q.logic || ''
+      });
+      state.savedFacts = state.savedFacts.slice(0, 40);
+      showToast(t('savedFactToast'));
+    }
+    saveProfile();
+    syncSaveFactBtn();
+    updateVaultAndDailyBadges();
+  }
+
+  function renderVaultModal() {
+    const list = document.getElementById('vaultList');
+    const quizBtn = document.getElementById('btnQuizVault');
+    if (!list) return;
+    const facts = state.savedFacts || [];
+    if (quizBtn) quizBtn.disabled = facts.length === 0;
+    if (!facts.length) {
+      list.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:14px;text-align:center">${t('vaultEmpty')}</div>`;
+      return;
+    }
+    list.innerHTML = facts.map((f, i) => `
+      <div class="vault-item">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+          <div style="font-size:12px;font-weight:700;color:#f8fafc">${f.q}</div>
+          <button type="button" data-del-vault="${i}" class="pill-btn" style="padding:1px 6px;font-size:10px">✕</button>
+        </div>
+        <div style="font-size:11px;font-weight:800;color:var(--sky)">✓ ${f.ans}</div>
+        ${f.evidence ? `<div style="font-size:10.5px;color:#cbd5e1">${f.evidence}</div>` : ''}
+      </div>
+    `).join('');
+    list.querySelectorAll('[data-del-vault]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-del-vault'), 10);
+        state.savedFacts.splice(idx, 1);
+        saveProfile();
+        updateVaultAndDailyBadges();
+        renderVaultModal();
+      });
+    });
+  }
+
+  function startDailyChallenge() {
+    playClick('ok');
+    const todayKey = new Date().toISOString().slice(0, 10);
+    let seed = 0;
+    for (let i = 0; i < todayKey.length; i++) seed = ((seed << 5) - seed + todayKey.charCodeAt(i)) | 0;
+    const allQ = (typeof QUESTION_BANK !== 'undefined' ? QUESTION_BANK : []).concat(typeof EXTRA_Q_PACK !== 'undefined' ? EXTRA_Q_PACK : []);
+    const picked = [];
+    const used = new Set();
+    for (let k = 0; k < 5 && allQ.length > 0; k++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
+      const idx = Math.abs(seed) % allQ.length;
+      if (!used.has(idx)) { used.add(idx); picked.push(allQ[idx]); }
+    }
+    if (!picked.length) return;
+    clearInterval(state.blitzTimer);
+    state.blitzTimer = null;
+    state.gameMode = 'race';
+    state.isDailyRun = true;
+    state.topicId = 'all';
+    state.currentPlayer = 0;
+    state.qIndex = 0;
+    state.doubleArmed = false;
+    state.players = Array.from({ length: state.playerCount }, (_, i) => ({
+      id: i, score: 0, streak: 0, life: { fifty: 1, time: 1, dbl: 1 }, palette: PLAYER_PALETTES[i % PLAYER_PALETTES.length]
+    }));
+    state.sessionTotal = picked.length;
+    state.sessionQueue = picked;
+    showScreen('arena');
+    loadCurrentQuestion();
+    showToast(`📅 Daily Challenge (${todayKey})`);
+  }
+
+  function startVaultQuiz() {
+    const ids = new Set((state.savedFacts || []).map(f => f.id));
+    const allQ = (typeof QUESTION_BANK !== 'undefined' ? QUESTION_BANK : []).concat(typeof EXTRA_Q_PACK !== 'undefined' ? EXTRA_Q_PACK : []);
+    const matched = allQ.filter(q => ids.has(q.id)).slice(0, 10);
+    if (!matched.length) return;
+    document.getElementById('vaultModal').classList.add('is-hidden');
+    clearInterval(state.blitzTimer);
+    state.blitzTimer = null;
+    state.gameMode = 'race';
+    state.isDailyRun = false;
+    state.topicId = 'all';
+    state.currentPlayer = 0;
+    state.qIndex = 0;
+    state.doubleArmed = false;
+    state.players = Array.from({ length: state.playerCount }, (_, i) => ({
+      id: i, score: 0, streak: 0, life: { fifty: 1, time: 1, dbl: 1 }, palette: PLAYER_PALETTES[i % PLAYER_PALETTES.length]
+    }));
+    state.sessionTotal = matched.length;
+    state.sessionQueue = matched;
+    showScreen('arena');
+    loadCurrentQuestion();
+  }
+
+  // Wire Mode Selector
+  const modeGroup = document.getElementById('modeGroup');
+  if (modeGroup) {
+    modeGroup.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playClick('tap');
+        state.gameMode = btn.getAttribute('data-mode') || 'race';
+        modeGroup.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('on-sky', 'on-violet', 'on-indigo'));
+        btn.classList.add(state.gameMode === 'blitz' ? 'on-violet' : (state.gameMode === 'survival' ? 'on-indigo' : 'on-sky'));
+      });
+    });
+  }
+
+  // Wire Daily, Vault, Save Fact, and Live Room Reactions
+  const btnDaily = document.getElementById('btnDailyChallenge');
+  if (btnDaily) btnDaily.addEventListener('click', startDailyChallenge);
+
+  const btnVault = document.getElementById('btnOpenVault');
+  if (btnVault) btnVault.addEventListener('click', () => { playClick('tap'); renderVaultModal(); document.getElementById('vaultModal').classList.remove('is-hidden'); });
+
+  const closeVault = () => document.getElementById('vaultModal').classList.add('is-hidden');
+  const btnCV1 = document.getElementById('btnCloseVault');
+  const btnCV2 = document.getElementById('btnCloseVault2');
+  if (btnCV1) btnCV1.addEventListener('click', closeVault);
+  if (btnCV2) btnCV2.addEventListener('click', closeVault);
+
+  const btnQV = document.getElementById('btnQuizVault');
+  if (btnQV) btnQV.addEventListener('click', startVaultQuiz);
+
+  const btnSF = document.getElementById('btnSaveFact');
+  if (btnSF) btnSF.addEventListener('click', toggleSaveCurrentFact);
+
+  document.querySelectorAll('.react-btn[data-react]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const emoji = btn.getAttribute('data-react');
+      if (!emoji) return;
+      playClick('tap');
+      spawnFloatingReaction(emoji, '');
+      broadcastF4T({ type: 'REACTION', emoji, fromLabel: '' });
+    });
+  });
+
+  updateVaultAndDailyBadges();
+})();
+
 </script>
 </body>
 </html>
