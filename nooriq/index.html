@@ -142,15 +142,15 @@
 
     /* Left-Side Floating iOS 27 Liquid Glass Live Leaderboard (Animated Position Reordering!) */
     .rank-panel {
-      position: absolute; top: 54px; left: 10px; z-index: 12;
-      width: 186px; max-height: calc(100% - 140px);
-      border-radius: 20px; padding: 8px 8px 7px;
+      position: absolute; top: 44px; left: 7px; z-index: 12;
+      width: 128px; max-height: calc(100% - 120px);
+      border-radius: 14px; padding: 5px 5px 4px;
       background: linear-gradient(155deg, rgba(255, 255, 255, 0.22), rgba(15, 28, 52, 0.44));
-      backdrop-filter: blur(26px) saturate(210%);
-      -webkit-backdrop-filter: blur(26px) saturate(210%);
+      backdrop-filter: blur(24px) saturate(210%);
+      -webkit-backdrop-filter: blur(24px) saturate(210%);
       border: 1px solid rgba(255, 255, 255, 0.34);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.46), 0 12px 32px rgba(4, 14, 34, 0.28);
-      display: flex; flex-direction: column; gap: 6px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.46), 0 8px 22px rgba(4, 14, 34, 0.24);
+      display: flex; flex-direction: column; gap: 3px;
       transition: transform 0.28s var(--spring), opacity 0.22s var(--spring);
     }
     .rank-panel.collapsed {
@@ -182,13 +182,13 @@
       position: relative; width: 100%; min-height: 34px;
     }
     .rank-row {
-      position: absolute; left: 0; right: 0; top: 0; height: 32px;
-      display: flex; align-items: center; justify-content: space-between; gap: 5px;
-      padding: 0 7px 0 5px; border-radius: 12px;
+      position: absolute; left: 0; right: 0; top: 0; height: 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 3px;
+      padding: 0 5px 0 3px; border-radius: 9px;
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.22);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
-      transition: transform 0.42s var(--spring), background 0.25s, border-color 0.25s;
+      transition: transform 0.36s var(--spring), background 0.22s, border-color 0.22s;
       will-change: transform;
     }
     .rank-row.is-first {
@@ -420,36 +420,35 @@
     }
     .overhead-layer.hidden { display: none; }
     .overhead-tag {
-      position: absolute; transform: translate(-50%, -100%);
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 2.5px 7px 2.5px 3px; border-radius: 999px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(10, 25, 48, 0.52));
-      backdrop-filter: blur(20px) saturate(200%);
-      -webkit-backdrop-filter: blur(20px) saturate(200%);
+      position: absolute; left: 0; top: 0;
+      display: inline-flex; align-items: center; gap: 3.5px;
+      padding: 1.5px 5px 1.5px 2px; border-radius: 999px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(10, 25, 48, 0.54));
+      backdrop-filter: blur(18px) saturate(200%);
+      -webkit-backdrop-filter: blur(18px) saturate(200%);
       border: 1px solid rgba(186, 230, 253, 0.52);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.58), 0 6px 18px rgba(4, 14, 34, 0.28), 0 0 12px rgba(56, 189, 248, 0.16);
-      white-space: nowrap;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.58), 0 4px 12px rgba(4, 14, 34, 0.26);
+      white-space: nowrap; will-change: transform;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .overhead-tag.is-active {
-      border-color: rgba(125, 211, 252, 0.85);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 6px 18px rgba(4, 14, 34, 0.32), 0 0 14px rgba(56, 189, 248, 0.34);
+      border-color: rgba(125, 211, 252, 0.88);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.72), 0 4px 14px rgba(56, 189, 248, 0.36);
     }
     .overhead-tag::after {
-      content: ''; position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%);
-      width: 4px; height: 4px; border-radius: 50%;
-      background: rgba(186, 230, 253, 0.9);
-      box-shadow: 0 0 6px rgba(56, 189, 248, 0.85);
+      content: ''; position: absolute; left: 50%; bottom: -3.5px; transform: translateX(-50%);
+      width: 3px; height: 3px; border-radius: 50%;
+      background: rgba(186, 230, 253, 0.92);
+      box-shadow: 0 0 5px rgba(56, 189, 248, 0.85);
     }
     .ot-av {
-      width: 17px; height: 17px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      width: 14px; height: 14px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center;
-      font-size: 7.5px; font-weight: 800; color: #04101f;
-      border: 1px solid rgba(255,255,255,0.68);
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+      font-size: 6.5px; font-weight: 800; color: #04101f;
+      border: 1px solid rgba(255,255,255,0.72);
     }
-    .ot-meta { display: flex; flex-direction: column; line-height: 1.05; text-align: left; }
-    .ot-name { font-size: 8.5px; font-weight: 700; color: #ffffff; max-width: 78px; overflow: hidden; text-overflow: ellipsis; }
+    .ot-meta { display: inline-flex; align-items: center; gap: 3px; line-height: 1; }
+    .ot-name { font-size: 7.8px; font-weight: 700; color: #ffffff; max-width: 48px; overflow: hidden; text-overflow: ellipsis; }
     .ot-act {
       display: inline-flex; align-items: center; gap: 3px;
       font-size: 7.2px; font-weight: 700; color: rgba(224, 242, 254, 0.92);
@@ -594,17 +593,26 @@
       .pill-btn { padding: 2.5px 5.5px; font-size: 8.5px; }
       .timer-chip { font-size: 8.5px; padding: 2px 6px; }
       .p-card { font-size: 9px; padding: 1.5px 6px 1.5px 3px; }
-      .rank-panel { top: 46px; left: 7px; width: 152px; padding: 6px; border-radius: 16px; }
-      .rank-row { height: 29px; border-radius: 10px; }
-      .rr-name { font-size: 9.5px; }
-      .rr-pts { font-size: 10px; }
-      .angler-fab { font-size: 10px; padding: 4px 10px; }
-      .bottom-stack { bottom: 6px; width: calc(100% - 14px); }
-      .split-dock { gap: 5px; }
-      .glass-capsule { padding: 2.5px 4px; gap: 3px; }
-      .mv-btn { width: 26px; height: 25px; }
-      .cast-btn { height: 31px; padding: 0 12px; font-size: 10px; }
-      .bucket-pill { height: 31px; padding: 0 8px; font-size: 9.5px; }
+      .ios-pill { height: 22px; font-size: 8px; }
+      .pill-circle { width: 22px; }
+      .hdr, .hdr-right { gap: 3.5px; }
+      .rank-panel { top: 36px; left: 5px; width: 106px; padding: 4px; border-radius: 12px; }
+      .rank-hdr-title { font-size: 8px; }
+      .rank-row { height: 20px; border-radius: 8px; padding: 0 4px 0 2.5px; }
+      .rr-av { width: 13px; height: 13px; font-size: 6.5px; }
+      .rr-pos { width: 14px; height: 14px; font-size: 7.5px; }
+      .rr-name { font-size: 8px; }
+      .rr-pts { font-size: 8.5px; }
+      .rr-fish { display: none; }
+      .status-pill { font-size: 8.5px; padding: 2px 8px; }
+      .angler-fab { font-size: 9px; padding: 3px 8px; }
+      .bottom-stack { bottom: 4px; width: calc(100% - 10px); gap: 3px; }
+      .split-dock { gap: 4px; }
+      .glass-capsule { padding: 2px 3.5px; gap: 2.5px; }
+      .mv-btn { width: 24px; height: 23px; }
+      .cast-btn { height: 28px; padding: 0 10px; font-size: 9.5px; }
+      .bucket-pill { height: 28px; padding: 0 7px; font-size: 8.5px; }
+      .app-footer { font-size: 7.5px; padding: 1.5px 8px; }
     }
   </style>
 </head>
@@ -1016,7 +1024,7 @@
     const track = document.getElementById('rankTrack');
     if (track) {
       const compact = window.innerWidth <= 720 || window.innerHeight <= 520;
-      const rowStep = compact ? 33 : 36;
+      const rowStep = compact ? 23 : 25;
       track.style.height = `${Math.max(rowStep, list.length * rowStep)}px`;
 
       const activeIds = new Set(list.map(p => p.id));
@@ -1043,7 +1051,7 @@
           av.className = 'rr-av';
           av.style.background = HEX_STR[p.colorIdx % HEX_STR.length];
           if (p.id !== 'local_me') {
-            av.appendChild(makeClientIframe('avatar', p.id, { width: '18px', height: '18px', overflow: 'hidden' }));
+            av.appendChild(makeClientIframe('avatar', p.id, { width: '14px', height: '14px', overflow: 'hidden' }));
           } else {
             av.textContent = getMyInitials();
           }
@@ -1599,26 +1607,74 @@
 
   function makeProceduralTexture(kind) {
     const c = document.createElement('canvas');
-    c.width = 256; c.height = 256;
+    c.width = kind === 'water' ? 512 : 256;
+    c.height = kind === 'water' ? 512 : 256;
     const g = c.getContext('2d');
     if (kind === 'road') {
-      g.fillStyle = '#3b4252'; g.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 1200; i++) {
-        g.fillStyle = i % 2 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.08)';
+      g.fillStyle = '#3a414c'; g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 2400; i++) {
+        g.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.09)';
         g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
       }
-      g.fillStyle = '#e2e8f0'; g.fillRect(0, 6, 256, 6); g.fillRect(0, 244, 256, 6);
-      g.fillStyle = '#fbbf24'; g.fillRect(24, 123, 128, 10);
+      g.fillStyle = 'rgba(226,232,240,0.65)'; g.fillRect(0, 8, 256, 4); g.fillRect(0, 244, 256, 4);
+      g.fillStyle = 'rgba(226,204,132,0.55)'; g.fillRect(28, 124, 118, 7);
+    } else if (kind === 'seawall') {
+      g.fillStyle = '#8b959e'; g.fillRect(0, 0, 256, 256);
+      for (let row = 0; row < 4; row++) {
+        const y = row * 64;
+        g.strokeStyle = 'rgba(30,41,59,0.34)'; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke();
+        const off = (row % 2) * 64;
+        for (let x = off; x < 256; x += 128) {
+          g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 64); g.stroke();
+        }
+      }
+      for (let i = 0; i < 1600; i++) {
+        g.fillStyle = i % 2 ? 'rgba(255,255,255,0.05)' : 'rgba(15,23,42,0.08)';
+        g.fillRect(Math.random() * 256, Math.random() * 256, 3, 2);
+      }
+      const damp = g.createLinearGradient(0, 170, 0, 256);
+      damp.addColorStop(0, 'rgba(15,35,52,0)'); damp.addColorStop(1, 'rgba(15,35,52,0.42)');
+      g.fillStyle = damp; g.fillRect(0, 170, 256, 86);
+    } else if (kind === 'water') {
+      const wg = g.createLinearGradient(0, 0, 0, 512);
+      wg.addColorStop(0.0, '#073558');
+      wg.addColorStop(0.45, '#0b5a82');
+      wg.addColorStop(0.82, '#137b9d');
+      wg.addColorStop(1.0, '#2296b2');
+      g.fillStyle = wg; g.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 420; i++) {
+        const x = Math.random() * 512, y = Math.random() * 512;
+        const w = 18 + Math.random() * 52, h = 1.5 + Math.random() * 3.0;
+        g.fillStyle = i % 3 === 0 ? 'rgba(224,244,255,0.14)' : 'rgba(4,28,48,0.13)';
+        g.beginPath(); g.ellipse(x, y, w, h, 0, 0, Math.PI * 2); g.fill();
+      }
+    } else if (kind === 'foam') {
+      g.clearRect(0, 0, 256, 256);
+      const fg = g.createLinearGradient(0, 0, 0, 256);
+      fg.addColorStop(0.0, 'rgba(255,255,255,0)');
+      fg.addColorStop(0.48, 'rgba(224,244,255,0.34)');
+      fg.addColorStop(0.82, 'rgba(248,252,255,0.68)');
+      fg.addColorStop(1.0, 'rgba(255,255,255,0.18)');
+      g.fillStyle = fg; g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 240; i++) {
+        g.fillStyle = 'rgba(255,255,255,0.45)';
+        g.beginPath(); g.arc(Math.random() * 256, 80 + Math.random() * 165, 2 + Math.random() * 7, 0, Math.PI * 2); g.fill();
+      }
     } else {
-      g.fillStyle = '#2d7a46'; g.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 1200; i++) {
-        g.fillStyle = i % 3 === 0 ? '#3a9155' : (i % 3 === 1 ? '#226338' : '#4ca662');
-        g.fillRect(Math.random() * 256, Math.random() * 256, 3, 5);
+      g.fillStyle = '#3f5d3e'; g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 2800; i++) {
+        const r = i % 5;
+        g.fillStyle = r === 0 ? '#4d6b47' : r === 1 ? '#324c32' : r === 2 ? '#5d744f' : r === 3 ? '#717a57' : '#2a412b';
+        g.fillRect(Math.random() * 256, Math.random() * 256, 2, 5);
       }
     }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(kind === 'road' ? 16 : 18, 1);
+    if (kind === 'water') tex.repeat.set(5, 3);
+    else if (kind === 'foam') tex.repeat.set(22, 1);
+    else if (kind === 'seawall') tex.repeat.set(26, 1);
+    else tex.repeat.set(kind === 'road' ? 16 : 20, 1);
     return tex;
   }
 
@@ -1724,7 +1780,9 @@
     camera.lookAt(0, 0.85, -3.5);
 
     renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+    renderer.setPixelRatio(Math.min(2.0, window.devicePixelRatio || 1));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
 
     scene.add(new THREE.HemisphereLight(0xe6f3ff, 0x0a3d5c, 1.15));
     const sunLight = new THREE.DirectionalLight(0xfff5e0, 1.35);
@@ -1766,52 +1824,65 @@
       seaBirds.push({ obj: sb, speed: 1.65 + b * 0.35, phase: b * 2.3, baseY: 5.2 + b * 0.85 });
     }
 
-    const seabed = new THREE.Mesh(new THREE.PlaneGeometry(90, 56), new THREE.MeshStandardMaterial({ color: 0x064e6e, roughness: 1 }));
-    seabed.rotation.x = -Math.PI / 2; seabed.position.set(0, -1.15, -24); scene.add(seabed);
+    // Distant Misty Coastal Headlands / Mountain Silhouette on Far Horizon
+    const ridgeMat = new THREE.MeshBasicMaterial({ color: 0x5c8fb5, transparent: true, opacity: 0.36 });
+    [[-34, 2.2, -46, 26, 4.6, 8], [-18, 1.5, -48, 22, 3.1, 7], [28, 1.9, -47, 28, 3.8, 8]].forEach(([mx, my, mz, sx, sy, sz]) => {
+      const hill = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 7), ridgeMat);
+      hill.position.set(mx, my - 0.6, mz); hill.scale.set(sx, sy, sz); scene.add(hill);
+    });
 
-    waterGeo = new THREE.PlaneGeometry(90, 52, 28, 16);
-    const waterMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.12, metalness: 0.45, transparent: true, opacity: 0.72 });
+    const seabed = new THREE.Mesh(new THREE.PlaneGeometry(96, 58), new THREE.MeshStandardMaterial({ color: 0x053a54, roughness: 1 }));
+    seabed.rotation.x = -Math.PI / 2; seabed.position.set(0, -1.18, -24); scene.add(seabed);
+
+    waterGeo = new THREE.PlaneGeometry(96, 54, 34, 20);
+    window._waterTex = makeProceduralTexture('water');
+    const waterMat = new THREE.MeshStandardMaterial({
+      map: window._waterTex, roughness: 0.14, metalness: 0.38, transparent: true, opacity: 0.80
+    });
     waterMesh = new THREE.Mesh(waterGeo, waterMat);
-    waterMesh.rotation.x = -Math.PI / 2; waterMesh.position.set(0, 0, -23.5); scene.add(waterMesh);
+    waterMesh.rotation.x = -Math.PI / 2; waterMesh.position.set(0, 0, -24.0); scene.add(waterMesh);
 
-    const foam = new THREE.Mesh(new THREE.PlaneGeometry(64, 0.42), new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.72 }));
-    foam.rotation.x = -Math.PI / 2; foam.position.set(0, 0.04, 1.05); scene.add(foam);
+    window._foamTex = makeProceduralTexture('foam');
+    window._foamMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(64, 0.88),
+      new THREE.MeshBasicMaterial({ map: window._foamTex, transparent: true, opacity: 0.82, depthWrite: false })
+    );
+    window._foamMesh.rotation.x = -Math.PI / 2; window._foamMesh.position.set(0, 0.045, 0.92); scene.add(window._foamMesh);
 
-    const bank = new THREE.Mesh(new THREE.BoxGeometry(64, 0.88, 2.5), new THREE.MeshStandardMaterial({ map: makeProceduralTexture('grass'), roughness: 0.92 }));
+    const bank = new THREE.Mesh(new THREE.BoxGeometry(64, 0.88, 2.5), new THREE.MeshStandardMaterial({ map: makeProceduralTexture('grass'), roughness: 0.94 }));
     bank.position.set(0, 0.14, 2.55); scene.add(bank);
-    const seaWall = new THREE.Mesh(new THREE.BoxGeometry(64, 0.72, 0.30), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 }));
+    const seaWall = new THREE.Mesh(new THREE.BoxGeometry(64, 0.74, 0.34), new THREE.MeshStandardMaterial({ map: makeProceduralTexture('seawall'), roughness: 0.88 }));
     seaWall.position.set(0, 0.16, 1.30); scene.add(seaWall);
 
-    const road = new THREE.Mesh(new THREE.BoxGeometry(64, 0.8, 3.6), new THREE.MeshStandardMaterial({ map: makeProceduralTexture('road'), roughness: 0.85 }));
+    const road = new THREE.Mesh(new THREE.BoxGeometry(64, 0.8, 3.6), new THREE.MeshStandardMaterial({ map: makeProceduralTexture('road'), roughness: 0.88 }));
     road.position.set(0, 0.16, 5.55); scene.add(road);
-    const curb = new THREE.Mesh(new THREE.BoxGeometry(64, 0.88, 0.24), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 }));
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(64, 0.88, 0.24), new THREE.MeshStandardMaterial({ color: 0xb8c0c8, roughness: 0.86 }));
     curb.position.set(0, 0.18, 3.76); scene.add(curb);
 
-    // Wooden Pier Posts + Connecting Coastal Rope + Coastal Palm Trees + Distant Sailboat!
-    const postMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
-    const ropeMat = new THREE.MeshStandardMaterial({ color: 0xd6b888, roughness: 0.9 });
-    const lampMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.55, roughness: 0.4 });
-    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
+    // Weathered Timber Pier Posts + Curved Catenary Hanging Hemp Ropes + Iron Caps
+    const postMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.88 });
+    const capMetalMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.38 });
+    const ropeMat = new THREE.MeshStandardMaterial({ color: 0xc2a373, roughness: 0.92 });
+    const lampMat = new THREE.MeshStandardMaterial({ color: 0x2d3a49, metalness: 0.58, roughness: 0.38 });
+    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4 });
     for (let x = -20; x <= 20; x += 5) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.095, 0.84, 8), postMat);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.098, 0.86, 10), postMat);
       post.position.set(x, 0.86, 1.52); scene.add(post);
+      const pCap = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.092, 0.05, 10), capMetalMat);
+      pCap.position.set(x, 1.30, 1.52); scene.add(pCap);
       if (x < 20) {
-        const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 5.0, 6), ropeMat);
-        rope.rotation.z = Math.PI / 2;
-        rope.position.set(x + 2.5, 1.08, 1.52);
+        const curve = new THREE.QuadraticBezierCurve3(
+          new THREE.Vector3(x, 1.14, 1.52),
+          new THREE.Vector3(x + 2.5, 0.90, 1.52),
+          new THREE.Vector3(x + 5.0, 1.14, 1.52)
+        );
+        const rope = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.024, 6, false), ropeMat);
         scene.add(rope);
-      }
-      // Sleek Seafront Lamp Posts along the road edge
-      if (x % 10 === 0 && x !== 0) {
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 3.2, 8), lampMat);
-        pole.position.set(x, 2.15, 3.76); scene.add(pole);
-        const lampHead = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), bulbMat);
-        lampHead.position.set(x, 3.78, 3.76); scene.add(lampHead);
       }
     }
 
     // Lush 3D Coastal Palm Trees Framing Left & Right Promenade
-    const palmLeafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.78, side: THREE.DoubleSide });
+    const palmLeafMat = new THREE.MeshStandardMaterial({ color: 0x265c34, roughness: 0.82, side: THREE.DoubleSide });
     [-11.5, -8.8, 8.8, 11.5].forEach((px, idx) => {
       const pGrp = new THREE.Group();
       const lean = px < 0 ? 0.14 : -0.14;
@@ -1910,13 +1981,32 @@
     });
   }
 
+  const camProfile = { y: 6.7, z: 11.4, lookY: 0.85, lookZ: -3.5 };
   function resize3D() {
     if (!renderer || !camera) return;
     const rect = worldBox.getBoundingClientRect();
     const w = Math.max(220, Math.floor(rect.width));
     const h = Math.max(140, Math.floor(rect.height));
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
+    const aspect = w / h;
+    camera.aspect = aspect;
+    // Dynamically widen FOV & pull camera back on portrait/square phone viewports so the full ocean & fish fit!
+    if (aspect < 1.15) {
+      const tMob = Math.max(0, Math.min(1, (1.15 - aspect) / 0.55));
+      camera.fov = 48 + tMob * 16;
+      camProfile.y = 7.0 + tMob * 1.9;
+      camProfile.z = 12.2 + tMob * 4.4;
+      camProfile.lookY = 0.72 - tMob * 0.42;
+      camProfile.lookZ = -4.0 - tMob * 1.6;
+    } else {
+      camera.fov = 46;
+      camProfile.y = 6.7;
+      camProfile.z = 11.4;
+      camProfile.lookY = 0.85;
+      camProfile.lookZ = -3.5;
+    }
+    camera.position.y = camProfile.y;
+    camera.position.z = camProfile.z;
     camera.updateProjectionMatrix();
   }
 
@@ -1958,33 +2048,28 @@
     av.className = 'ot-av';
     av.style.background = isMe ? '#38bdf8' : ['#a78bfa','#34d399','#fb923c','#f472b6','#facc15'][p.colorIdx % 5];
     if (id !== 'local_me' && f4t.isEmbedded) {
-      av.appendChild(makeClientIframe('avatar', id, { width: '17px', height: '17px', overflow: 'hidden' }));
+      av.appendChild(makeClientIframe('avatar', id, { width: '14px', height: '14px', overflow: 'hidden' }));
     } else {
       av.textContent = isMe ? getMyInitials() : (p.name ? p.name.slice(0, 2).toUpperCase() : `P${(p.colorIdx % 9) + 1}`);
     }
     const meta = document.createElement('div');
     meta.className = 'ot-meta';
+    const dot = document.createElement('span');
+    dot.className = 'ot-dot';
     const nameEl = document.createElement('div');
     nameEl.className = 'ot-name';
     if (id !== 'local_me' && f4t.isEmbedded) {
       nameEl.appendChild(makeClientIframe('name', id, {
-        color: '#ffffff', fontSize: '8.5px', fontWeight: '700', lineHeight: '11px',
-        whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '72px', height: '11px'
+        color: '#ffffff', fontSize: '7.5px', fontWeight: '700', lineHeight: '11px',
+        whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '44px', height: '11px'
       }));
     } else {
       nameEl.textContent = isMe ? getMyDisplayName() : (p.name || 'Angler');
     }
-    const actEl = document.createElement('div');
-    actEl.className = 'ot-act tabular';
-    const dot = document.createElement('span');
-    dot.className = 'ot-dot';
-    const txt = document.createElement('span');
-    txt.textContent = 'Ready • 0';
-    actEl.append(dot, txt);
-    meta.append(nameEl, actEl);
+    meta.append(nameEl, dot);
     el.append(av, meta);
     layer.appendChild(el);
-    overheadTagEls[id] = { el, dot, txt };
+    overheadTagEls[id] = { el, dot };
     return overheadTagEls[id];
   }
 
@@ -1992,15 +2077,14 @@
     if (!showOverheadTags || !anglerObj || !camera) return;
     const tag = getOrCreateOverheadTag(id, isMe);
     if (!tag) return;
-    const yOff = isMe ? 2.98 : 2.52;
+    // Place right near the angler's head so all names stay clear & non-overlapping on mobile!
+    const yOff = isMe ? 2.15 : 2.12;
     projVec.set(anglerObj.group.position.x, anglerObj.group.position.y + yOff, anglerObj.group.position.z);
     projVec.project(camera);
     const rect = worldBox.getBoundingClientRect();
-    const tx = Math.max(54, Math.min(rect.width - 54, (projVec.x * 0.5 + 0.5) * rect.width));
-    const ty = Math.max(56, Math.min(rect.height - 96, (-projVec.y * 0.5 + 0.5) * rect.height));
-    tag.el.style.left = `${tx}px`;
-    tag.el.style.top = `${ty}px`;
-    tag.txt.textContent = `${actLabel} • ${score}`;
+    const tx = Math.max(36, Math.min(rect.width - 36, (projVec.x * 0.5 + 0.5) * rect.width));
+    const ty = Math.max(44, Math.min(rect.height - 84, (-projVec.y * 0.5 + 0.5) * rect.height));
+    tag.el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) translate(-50%, -100%)`;
     tag.dot.className = 'ot-dot' + (actMode ? ' ' + actMode : '');
     tag.el.classList.toggle('is-active', actMode === 'bite' || actMode === 'cast');
   }
@@ -2582,6 +2666,14 @@
       }
       pos.needsUpdate = true;
     }
+    if (window._waterTex) {
+      window._waterTex.offset.x = (t * 0.014) % 1;
+      window._waterTex.offset.y = Math.sin(t * 0.25) * 0.04;
+    }
+    if (window._foamMesh) {
+      window._foamMesh.position.z = 0.92 + Math.sin(t * 1.4) * 0.14;
+      window._foamMesh.material.opacity = 0.66 + Math.sin(t * 1.4) * 0.18;
+    }
     if (window._oceanBoat) {
       window._oceanBoat.position.x += 0.32 * dt;
       if (window._oceanBoat.position.x > 26) window._oceanBoat.position.x = -26;
@@ -2623,7 +2715,7 @@
           myAngler.legL.rotation.x = Math.sin(t * 11) * 0.45;
           myAngler.legR.rotation.x = -Math.sin(t * 11) * 0.45;
           moveSyncAcc += dt;
-          if (moveSyncAcc > 0.14) {
+          if (moveSyncAcc > 0.06) {
             moveSyncAcc = 0;
             const me = ensurePlayer(getMyId());
             me.x = nextX; me.targetX = nextX;
@@ -2639,8 +2731,11 @@
       const aimDir = (keys.aimL ? 1 : 0) - (keys.aimR ? 1 : 0);
       if (aimDir !== 0 && fishState.phase !== 'lifting') shiftBorshiAim(aimDir * 1.65 * dt);
 
-      camera.position.x += (myAngler.group.position.x * 0.55 - camera.position.x) * Math.min(1, dt * 4.5);
-      camera.lookAt(myAngler.group.position.x * 0.35, 0.85, -3.5);
+      const camLerp = 1 - Math.exp(-8.5 * dt);
+      camera.position.x += (myAngler.group.position.x * 0.52 - camera.position.x) * camLerp;
+      camera.position.y += (camProfile.y - camera.position.y) * camLerp;
+      camera.position.z += (camProfile.z - camera.position.z) * camLerp;
+      camera.lookAt(myAngler.group.position.x * 0.32, camProfile.lookY, camProfile.lookZ);
 
       myAngler.rodPivot.rotation.y += (fishState.rodYaw - myAngler.rodPivot.rotation.y) * Math.min(1, dt * 10);
       let targetRodRot = 0;
@@ -2666,7 +2761,7 @@
       }
 
       // Project Floating Overhead Action Button directly above the fisherman!
-      projVec.set(myAngler.group.position.x, myAngler.group.position.y + 2.22, myAngler.group.position.z);
+      projVec.set(myAngler.group.position.x, myAngler.group.position.y + 2.72, myAngler.group.position.z);
       projVec.project(camera);
       const rect = worldBox.getBoundingClientRect();
       const fx = Math.max(62, Math.min(rect.width - 62, (projVec.x * 0.5 + 0.5) * rect.width));
