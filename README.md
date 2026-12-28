@@ -1,5 +1,6 @@
-# NoorIQ Game — Fast Free4Talk Knowledge Arena (1,051 Verified Questions)
+# NoorIQ 3D Ocean Fishing (v25) — Free4Talk External App
 
-- **Endpoint (no trailing slash):** `https://hypercorelab.github.io/free4talk-nooriq/nooriq`
-- **Pro Broadcast Scoreboard:** Gold/Silver/Bronze live rank badges (`#1`, `#2`, `#3`), glossy `PTS` score pills with animated score-pop, live proportional progress bars, streak multipliers, and synchronized Free4Talk multiplayer profiles.
-- **Credit:** Made by JAN NAT
+Live 3D multiplayer Ocean Fishing Derby built for Free4Talk on both phone and desktop.
+
+- **Endpoint**: `https://hypercorelab.github.io/free4talk-nooriq/nooriq`
+- **Features**: Open 3D ocean with visible sun, seafront road with forward-walking faceless passersby in caps, fishing bucket (`বাল্টি`) beside every angler, 8 distinct 3D ocean fish species, visible bait-nibbling before catch, rod-lift-to-bucket animation, PC & mobile controller + Rules modal, 4–5 minute English Salah reminder, and zero-latency Free4Talk multi-user competition scoreboard.
