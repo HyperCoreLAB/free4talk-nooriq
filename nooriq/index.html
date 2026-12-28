@@ -48,38 +48,56 @@
       pointer-events: none; z-index: 12;
     }
     .hdr {
-      pointer-events: auto;
+      pointer-events: none;
       width: fit-content; max-width: 100%;
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 2.5px 5px 2.5px 4px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-wrap: nowrap; gap: 6px;
+      padding: 0; border-radius: 0;
+      background: none; border: none; box-shadow: none;
+      backdrop-filter: none; -webkit-backdrop-filter: none;
     }
-    .brand { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .ios-pill {
+      pointer-events: auto;
+      height: 25px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      border-radius: 999px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.25), rgba(14, 30, 56, 0.50));
+      backdrop-filter: blur(26px) saturate(210%);
+      -webkit-backdrop-filter: blur(26px) saturate(210%);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52), 0 6px 18px rgba(4, 14, 34, 0.28);
+      transition: background 0.16s var(--spring), transform 0.12s var(--spring), border-color 0.16s var(--spring), box-shadow 0.16s var(--spring);
+    }
+    .brand { padding: 0 7px 0 3.5px; flex-shrink: 0; }
     .brand-logo {
       width: 17px; height: 17px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
-      border: 1px solid rgba(255,255,255,0.48);
+      border: 1px solid rgba(255,255,255,0.52);
     }
     .brand-logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
     .brand-title { font-size: 10px; font-weight: 700; letter-spacing: -0.025em; white-space: nowrap; }
     .brand-title span { color: var(--gold); font-weight: 800; }
     .live-pill {
       padding: 1px 5px; border-radius: 999px; font-size: 8px; font-weight: 700;
-      background: rgba(52, 211, 153, 0.24); border: 1px solid rgba(110, 231, 183, 0.48);
+      background: rgba(52, 211, 153, 0.26); border: 1px solid rgba(110, 231, 183, 0.52);
       color: #ecfdf5; white-space: nowrap;
     }
-    .bar-sep {
-      width: 1px; height: 12px; background: rgba(255,255,255,0.22); flex-shrink: 0;
-    }
-    .hdr-right { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+    .hdr-right { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .pill-btn {
-      padding: 2px 6px; border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.22);
-      background: rgba(255, 255, 255, 0.13); color: #f8fafc;
+      padding: 0 8.5px;
+      color: #f8fafc;
       font-size: 8.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
-      transition: background 0.16s var(--spring), transform 0.12s var(--spring);
     }
-    .pill-btn:hover { background: rgba(255, 255, 255, 0.24); }
-    .pill-btn:active { transform: scale(0.94); }
-    .pill-btn.active { background: rgba(56, 189, 248, 0.36); border-color: rgba(125, 211, 252, 0.7); }
+    .pill-btn:hover {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.34), rgba(14, 30, 56, 0.56));
+      border-color: rgba(255, 255, 255, 0.54);
+    }
+    .pill-btn:active { transform: scale(0.93); }
+    .pill-btn.active {
+      background: linear-gradient(155deg, rgba(56, 189, 248, 0.54), rgba(2, 132, 199, 0.58));
+      border-color: rgba(186, 230, 253, 0.78);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58), 0 6px 18px rgba(2, 132, 199, 0.32);
+    }
+    .pill-circle { width: 25px; padding: 0; }
     .board-scroll { display: none; }
     .board-scroll::-webkit-scrollbar { display: none; }
     .p-card {
@@ -108,11 +126,15 @@
     .p-fish { color: #bae6fd; font-size: 9px; font-weight: 700; }
     .p-pts { color: var(--gold); font-size: 10px; font-weight: 800; }
     .timer-chip {
-      flex-shrink: 0; padding: 2px 6px; border-radius: 999px;
-      background: rgba(14, 165, 233, 0.28); border: 1px solid rgba(125,211,252,0.55);
+      flex-shrink: 0; padding: 0 8px;
       font-size: 8.5px; font-weight: 800; color: #f0f9ff; white-space: nowrap;
       cursor: pointer;
     }
+    .timer-chip:hover {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.34), rgba(14, 30, 56, 0.56));
+      border-color: rgba(255, 255, 255, 0.54);
+    }
+    .timer-chip:active { transform: scale(0.93); }
     .timer-chip.urgent {
       background: rgba(244, 63, 94, 0.48); border-color: #fda4af; color: #fff1f2;
       animation: pulseBite 0.5s ease-in-out infinite alternate;
@@ -371,48 +393,88 @@
     /* Liquid Glass Modals */
     .modal-overlay {
       position: absolute; inset: 0; z-index: 30;
-      background: rgba(4, 14, 30, 0.56); backdrop-filter: blur(12px);
+      background: rgba(6, 20, 42, 0.36); backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
       display: none; align-items: center; justify-content: center; padding: 12px;
     }
     .modal-overlay.show { display: flex; }
     .modal-card {
-      width: min(355px, 94%); border-radius: 24px; padding: 16px 18px;
-      background: var(--glass-strong);
-      backdrop-filter: blur(28px) saturate(195%);
-      -webkit-backdrop-filter: blur(28px) saturate(195%);
-      border: 1.5px solid rgba(255, 255, 255, 0.3);
-      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.38);
-      text-align: center; display: flex; flex-direction: column; gap: 9px;
+      width: min(352px, 94%); border-radius: 30px; padding: 18px 18px 16px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.14));
+      backdrop-filter: blur(38px) saturate(220%);
+      -webkit-backdrop-filter: blur(38px) saturate(220%);
+      border: 1.5px solid rgba(255, 255, 255, 0.56);
+      box-shadow: 0 24px 60px rgba(4, 18, 42, 0.34), inset 0 1.5px 0 rgba(255, 255, 255, 0.74), inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+      text-align: center; display: flex; flex-direction: column; gap: 10px;
     }
-    .modal-title { font-size: 15px; font-weight: 800; color: #fef08a; letter-spacing: -0.02em; }
-    .modal-sub { font-size: 11px; color: #cbd5e1; font-weight: 600; }
+    .modal-title {
+      font-size: 16px; font-weight: 800; color: #ffffff; letter-spacing: -0.025em;
+      text-shadow: 0 1px 10px rgba(4, 18, 42, 0.24);
+    }
+    .modal-sub {
+      font-size: 11.5px; color: rgba(255, 255, 255, 0.92); font-weight: 600;
+      text-shadow: 0 1px 6px rgba(4, 18, 42, 0.18);
+    }
     .rules-list {
       text-align: left; display: flex; flex-direction: column; gap: 6px;
-      font-size: 11px; color: #f1f5f9; line-height: 1.42;
-      background: rgba(255, 255, 255, 0.08); padding: 10px 12px; border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.18);
+      font-size: 11px; color: #ffffff; line-height: 1.44;
+      background: rgba(255, 255, 255, 0.16); padding: 11px 13px; border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
     }
-    .rules-list b { color: #7dd3fc; }
+    .rules-list b { color: #ffffff; font-weight: 800; }
     .dur-row { display: flex; gap: 6px; justify-content: center; }
     .dur-btn {
-      flex: 1; height: 28px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25);
-      background: rgba(255,255,255,0.1); color: #f8fafc; font-size: 11px; font-weight: 700; cursor: pointer;
+      flex: 1; height: 29px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      background: rgba(255, 255, 255, 0.18); color: #ffffff;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+      transition: background 0.16s var(--spring), transform 0.12s var(--spring);
     }
-    .dur-btn.active { background: rgba(56,189,248,0.45); border-color: #bae6fd; color: #ffffff; }
-    .podium-list { display: flex; flex-direction: column; gap: 5px; max-height: 150px; overflow-y: auto; }
+    .dur-btn:active { transform: scale(0.95); }
+    .dur-btn.active {
+      background: rgba(255, 255, 255, 0.90); border-color: #ffffff; color: #0f172a;
+      box-shadow: 0 4px 12px rgba(4, 18, 42, 0.16);
+    }
+    .podium-list { display: flex; flex-direction: column; gap: 6px; max-height: 150px; overflow-y: auto; }
     .podium-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 6px 10px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18);
-      font-size: 11px; font-weight: 700;
+      padding: 7px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.20); border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      color: #ffffff; font-size: 11.5px; font-weight: 700;
     }
-    .podium-row.top1 { background: rgba(250, 204, 21, 0.24); border-color: rgba(254, 240, 138, 0.65); }
+    .podium-row.top1 {
+      background: rgba(255, 255, 255, 0.30); border-color: rgba(255, 255, 255, 0.76);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 6px 16px rgba(4, 18, 42, 0.16);
+    }
     .podium-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .modal-btn {
-      height: 34px; border-radius: 999px; border: none; cursor: pointer;
-      background: linear-gradient(90deg, #38bdf8, #34d399, #fde047);
-      color: #04101f; font-size: 12px; font-weight: 800;
+    .modal-actions {
+      display: flex; align-items: center; gap: 8px; margin-top: 2px;
     }
+    .modal-btn {
+      flex: 1; height: 36px; border-radius: 999px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #ffffff;
+      box-shadow: 0 8px 20px rgba(4, 18, 42, 0.18), inset 0 1px 0 #ffffff;
+      color: #0f172a; font-size: 12px; font-weight: 800; letter-spacing: -0.01em;
+      transition: transform 0.12s var(--spring), background 0.16s var(--spring);
+    }
+    .modal-btn:hover { background: #ffffff; }
+    .modal-btn:active { transform: scale(0.96); }
+    .modal-btn-ghost {
+      flex: 0.75; height: 36px; border-radius: 999px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56), 0 6px 16px rgba(4, 18, 42, 0.14);
+      color: #ffffff; font-size: 12px; font-weight: 700;
+      transition: transform 0.12s var(--spring), background 0.16s var(--spring);
+    }
+    .modal-btn-ghost:hover { background: rgba(255, 255, 255, 0.34); }
+    .modal-btn-ghost:active { transform: scale(0.96); }
 
     @media (max-width: 720px), (max-height: 520px) {
       .top-stack { top: 8px; gap: 4px; width: calc(100% - 14px); }
@@ -442,20 +504,19 @@
 
     <!-- Single Unified Compact iOS 27 / macOS Liquid Glass Bar -->
     <div class="top-stack">
-      <header class="hdr liquid-glass" aria-label="NoorIQ Ocean Bar and Live Scoreboard">
-        <div class="brand">
+      <header class="hdr" aria-label="NoorIQ Ocean Split iOS 27 Toolbar">
+        <div class="brand ios-pill">
           <div class="brand-logo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAESklEQVR42u2dvW4TQRDH91ZGAYnOoiBvQFAkl9DGokiXgjZ9gkTDA1DwADRImD4tRboUKLShjIQCbxCKKF2kgJCAas35vLe3HzOzs3szkiXHkfbj99//7MfZd0pJSEhIZIsGs/Anpz//1gLqy/xuw16AmoBTCdII+LxCNJjgzw/3qgE9WxyjCNFAw68JeqgYMSI0EODHAD1EjBAhtMBPC1v/Q+bEJhb+2MH7uMHHCVrg47nBxwla4OcVQacULpHOSfuOfoEfL4LLBVp2tzTRx1NDW0oijJuuMfVcH20Wk4p0baPOwOckQpADSs79JUDv8tW15H4bfC6CuDhWkYJcoLm7QtcMv7g5oLTVjy98DiL1rYb0WEY+V6foMcCXOYAJfI7C6bGNfG4iTEqFP795H1zG6f0X7Po1KQV+DPBumDJmCz4rPdYCmGus8xvc8nOKMeEMPked1EJoiPQACQEL/reTD9nbgLYKghABs9O+8HO4MFmA6f5lkgjYI64NP1QICjeA7gOujzaDhMDuXBv41u6B2to9YOdOEAGMC0JSUo6JlmOKRNsJu0SggN8d/T5xtrOxfFG1G0yArgs4bvuHwA99VpQD+kTgnHruPXi8fFG5l+QwzkzOVPBD0o8Z5V3o5m+bCyD7ASqALQ1JMHCARH+AnwVN9y+tky/EaaYt3jy6s/bZ8xP3/19//718//TzL3W2s6Fury5W0tDt1cXy/31zAcS50aSk0WKDCVmOgV60A1wuyAndFZ9+/FFKKfXsoV5xRrEClAK+TwhTfztVjWoSzgE/VztQBEhJP1zgU7WHzAE+F8S5wXe1C+rKmeYy+iHhf3z18v+S9O071k6QjVhNO2HX6J/uX1bzWzPIfpA4oH1GRCUCRhrCaL/GHv2+B3QUa+6UwGqfxhz1ffD7RhF0J7suiHWCaReGe1G+luIz6nOI0H7PAT6KA0KuCeQQgRN8pQDOgszoj70YYzrXvcpkOg+1/g4RgQI8mAAp8LtC2C71td2AuVPuuo5qtTbhAH/IDa7UFCOKK8VR71VYHkcPCYExX8jX0wegYHyjQn6gkQArRhCORyFFXRPmDpO1ALPF8dcIyNul151NgJhOD5XhCyVn3dkFgOj8UNl9MHLWnV0An86HNN5VXhdGzrpTY+XWujF3S+lrLIZlfUc4Zd2Bwi7fm9saJwlgaxTF5EUpOmSfbQJoqIacH+5tU60cMi9/1/qZMvdoqEapkQVUn3Xq6KeG3607p/gQda/d317uF402cNbyP1gKkiBOQRJEApT2Y+oS0s+gAFiP7JOw85UUxDEFtVWSNISz+glygIgAn/sHBZC5ADf3ezlAUhFe6omahEUEeE461DoiQhj8oVTu5QARAQe+UoGPs5WnqfqnHN9FTNAcYCt07G5IfZ6wPFEbcJIleaK2jwg1isHumfIhQoxxg0UqwBiFgDopQD1uqEkQOZqRkMCIf3uBac6mRTaUAAAAAElFTkSuQmCC" alt="NoorIQ Fish Logo" /></div>
           <div class="brand-title">Noor<span>IQ</span></div>
           <span id="onlineBadge" class="live-pill tabular">1</span>
         </div>
-        <div class="bar-sep"></div>
         <div id="boardScroll" class="board-scroll"></div>
         <div class="hdr-right">
-          <button id="timerPill" type="button" class="timer-chip tabular" title="Click to change round time">🏆 02:00</button>
-          <button id="btnRankToggle" type="button" class="pill-btn active" title="Show/Hide Live Leaderboard"><svg class="sf-ico-sm" viewBox="0 0 24 24"><path d="M8 21V11M16 21V7M12 21V3"/></svg>Ranks</button>
-          <button id="btnRules" type="button" class="pill-btn"><svg class="sf-ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>Rules</button>
-          <button id="btnSfx" type="button" class="pill-btn active"><svg class="sf-ico-sm" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>SFX</button>
-          <button id="btnReset" type="button" class="pill-btn" title="Reset Round"><svg class="sf-ico-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+          <button id="timerPill" type="button" class="timer-chip ios-pill tabular" title="Click to change round time">🏆 02:00</button>
+          <button id="btnRankToggle" type="button" class="pill-btn ios-pill active" title="Show/Hide Live Leaderboard"><svg class="sf-ico-sm" viewBox="0 0 24 24"><path d="M8 21V11M16 21V7M12 21V3"/></svg>Ranks</button>
+          <button id="btnRules" type="button" class="pill-btn ios-pill"><svg class="sf-ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>Rules</button>
+          <button id="btnSfx" type="button" class="pill-btn ios-pill active"><svg class="sf-ico-sm" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>SFX</button>
+          <button id="btnReset" type="button" class="pill-btn pill-circle ios-pill" title="Reset Round"><svg class="sf-ico-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
         </div>
       </header>
 
@@ -515,7 +576,10 @@
         <div class="modal-title">🏆 Ocean Derby Winner!</div>
         <div id="podiumSub" class="modal-sub">Most fish &amp; points wins the round</div>
         <div id="podiumList" class="podium-list"></div>
-        <button id="btnNextRound" type="button" class="modal-btn">🎣 Start Next Competition Round</button>
+        <div class="modal-actions">
+          <button id="btnClosePodium" type="button" class="modal-btn-ghost">Close</button>
+          <button id="btnNextRound" type="button" class="modal-btn"><svg class="sf-ico-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Next Round</button>
+        </div>
       </div>
     </div>
 
@@ -1556,6 +1620,7 @@
     if (broadcast) sendTcp({ type: 'NEW_ROUND', id: getMyId(), dur: roundDuration });
   }
   document.getElementById('btnNextRound').addEventListener('click', () => startNewDerbyRound(true));
+  document.getElementById('btnClosePodium').addEventListener('click', () => document.getElementById('podiumOverlay').classList.remove('show'));
   document.getElementById('btnRankToggle').addEventListener('click', () => {
     const p = document.getElementById('rankPanel');
     const b = document.getElementById('btnRankToggle');
