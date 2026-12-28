@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NoorIQ Fish Catch — Live Multiplayer Fishing</title>
+  <title>NoorIQ 3D River Fishing — Live Free4Talk</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
       --bg0: #040b18;
-      --card: rgba(8, 18, 36, 0.9);
-      --border: rgba(56, 189, 248, 0.24);
+      --card: rgba(7, 17, 35, 0.88);
+      --border: rgba(56, 189, 248, 0.28);
       --text: #f8fafc;
       --muted: #94a3b8;
       --sky: #38bdf8;
@@ -19,191 +20,190 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      background: linear-gradient(180deg, #061329 0%, #040b18 100%);
-      color: var(--text);
+      background: #040b18; color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      overflow: hidden;
-      user-select: none;
+      overflow: hidden; user-select: none;
     }
     .app-shell {
       display: flex; flex-direction: column;
-      width: 100%; height: 100%; max-width: 1040px; margin: 0 auto;
-      padding: 5px 7px 3px; gap: 5px;
+      width: 100%; height: 100%; max-width: 1120px; margin: 0 auto;
+      padding: 4px 6px 2px; gap: 4px;
     }
     .tabular { font-variant-numeric: tabular-nums; }
-    .is-hidden { display: none !important; }
 
     /* Top Header */
     .hdr {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 4px 8px; border-radius: 13px;
+      padding: 4px 8px; border-radius: 12px;
       background: var(--card); border: 1px solid var(--border);
       flex-shrink: 0;
     }
     .brand { display: flex; align-items: center; gap: 7px; min-width: 0; }
     .brand-logo {
-      width: 26px; height: 26px; border-radius: 7px; overflow: hidden;
-      border: 1px solid rgba(245, 201, 98, 0.5); flex-shrink: 0;
+      width: 26px; height: 26px; border-radius: 7px; overflow: hidden; flex-shrink: 0;
     }
     .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .brand-title { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+    .brand-title { font-size: 13px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
     .brand-title span { color: var(--gold); }
-    .online-pill {
-      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px;
-      background: rgba(52, 211, 153, 0.16); border: 1px solid rgba(52, 211, 153, 0.42);
+    .live-pill {
+      font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 99px;
+      background: rgba(52, 211, 153, 0.16); border: 1px solid rgba(52, 211, 153, 0.45);
       color: #6ee7b7; white-space: nowrap;
     }
-    .hdr-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .hdr-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .pill-btn {
-      padding: 4px 9px; border-radius: 99px; font-size: 10.5px; font-weight: 700;
+      padding: 3.5px 8px; border-radius: 99px; font-size: 10px; font-weight: 700;
       color: #e2e8f0; background: rgba(255,255,255,0.07);
-      border: 1px solid rgba(255,255,255,0.16); cursor: pointer;
-      transition: background 0.15s, transform 0.1s; white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.16); cursor: pointer; white-space: nowrap;
     }
-    .pill-btn:hover { background: rgba(56,189,248,0.2); }
-    .pill-btn:active { transform: scale(0.95); }
     .pill-btn.active { background: rgba(56,189,248,0.22); border-color: rgba(56,189,248,0.55); color: #e0f2fe; }
 
-    /* Scrollable Multi-User Leaderboard Strip */
+    /* Pro Scrollable Multi-User Scoreboard */
     .board-wrap {
       display: flex; align-items: center; gap: 6px;
-      padding: 4px 7px; border-radius: 12px;
-      background: rgba(7, 16, 34, 0.88); border: 1px solid rgba(56, 189, 248, 0.22);
-      flex-shrink: 0; min-height: 36px;
+      padding: 3px 6px; border-radius: 11px;
+      background: rgba(6, 15, 32, 0.9); border: 1px solid rgba(56, 189, 248, 0.24);
+      flex-shrink: 0; min-height: 32px;
     }
     .board-scroll {
       display: flex; align-items: center; gap: 6px;
       overflow-x: auto; overflow-y: hidden; flex: 1; min-width: 0;
-      scroll-behavior: smooth;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(56,189,248,0.4) transparent;
-      padding-bottom: 1px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+      scrollbar-color: rgba(56,189,248,0.45) transparent;
     }
-    .board-scroll::-webkit-scrollbar { height: 4px; }
+    .board-scroll::-webkit-scrollbar { height: 3px; }
     .board-scroll::-webkit-scrollbar-thumb { background: rgba(56,189,248,0.45); border-radius: 99px; }
-    .player-card {
+    .p-card {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 3px 8px 3px 5px; border-radius: 99px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      flex-shrink: 0; font-size: 11px; font-weight: 700;
-      transition: border-color 0.2s, background 0.2s;
+      padding: 2.5px 8px 2.5px 4px; border-radius: 99px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.13);
+      flex-shrink: 0; font-size: 10.5px; font-weight: 700;
     }
-    .player-card.is-first {
-      background: linear-gradient(135deg, rgba(245,201,98,0.18), rgba(56,189,248,0.1));
-      border-color: rgba(245, 201, 98, 0.6);
+    .p-card.is-first {
+      background: linear-gradient(135deg, rgba(245,201,98,0.2), rgba(56,189,248,0.12));
+      border-color: rgba(245,201,98,0.62);
     }
-    .player-card.is-me {
-      border-color: rgba(56, 189, 248, 0.65);
-    }
-    .rk-badge {
-      font-size: 8.5px; font-weight: 900; padding: 1px 5px; border-radius: 99px;
+    .p-card.is-me { border-color: rgba(56,189,248,0.7); }
+    .rk {
+      font-size: 8px; font-weight: 900; padding: 1px 5px; border-radius: 99px;
       background: rgba(255,255,255,0.12); color: #cbd5e1; text-transform: uppercase;
     }
     .rk-1 { background: linear-gradient(135deg,#fde047,#f59e0b); color: #1c1917; }
     .rk-2 { background: linear-gradient(135deg,#e2e8f0,#94a3b8); color: #0f172a; }
     .rk-3 { background: linear-gradient(135deg,#fdba74,#c2410c); color: #fff; }
     .p-av {
-      width: 19px; height: 19px; border-radius: 99px; overflow: hidden;
+      width: 18px; height: 18px; border-radius: 99px; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
-      font-size: 9px; font-weight: 800; color: #040b18; flex-shrink: 0;
+      font-size: 8.5px; font-weight: 800; color: #040b18; flex-shrink: 0;
     }
-    .p-fish { font-size: 10px; color: #7dd3fc; font-weight: 700; }
-    .p-pts { font-size: 11px; color: var(--gold); font-weight: 800; }
+    .p-fish { font-size: 9.5px; color: #7dd3fc; font-weight: 700; }
+    .p-pts { font-size: 10.5px; color: var(--gold); font-weight: 800; }
 
-    /* Interactive Lake Stage */
-    .lake-box {
+    /* 3D World Viewport */
+    .world-box {
       position: relative; flex: 1; min-height: 0; width: 100%;
-      border-radius: 15px; overflow: hidden;
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      background: linear-gradient(180deg, #0b2b52 0%, #061c3a 42%, #031024 100%);
-      box-shadow: inset 0 0 36px rgba(2, 132, 199, 0.22);
+      border-radius: 14px; overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      background: #0a2547;
       touch-action: none;
-      cursor: crosshair;
     }
-    #lakeCanvas {
-      display: block; width: 100%; height: 100%;
-    }
-    .lake-hud-top {
+    #glCanvas { display: block; width: 100%; height: 100%; }
+
+    /* Non-blocking translucent HUD overlays */
+    .hud-top {
       position: absolute; top: 6px; left: 8px; right: 8px;
       display: flex; align-items: center; justify-content: space-between;
       pointer-events: none; gap: 6px;
     }
-    .hud-tag {
-      padding: 3px 9px; border-radius: 99px; font-size: 10.5px; font-weight: 800;
-      background: rgba(4, 11, 24, 0.72); border: 1px solid rgba(125, 211, 252, 0.35);
+    .hud-pill {
+      padding: 3px 10px; border-radius: 99px; font-size: 10.5px; font-weight: 800;
+      background: rgba(4, 11, 24, 0.72); border: 1px solid rgba(125, 211, 252, 0.38);
       color: #e0f2fe; backdrop-filter: blur(4px);
     }
-    .hud-tag.gold { border-color: rgba(245, 201, 98, 0.5); color: #fef08a; }
+    .hud-pill.bite {
+      background: rgba(234, 179, 8, 0.92); border-color: #fef08a; color: #1c1917;
+      animation: pulseBite 0.45s ease-in-out infinite alternate;
+    }
+    @keyframes pulseBite { from { transform: scale(1); } to { transform: scale(1.07); } }
+    .hud-pill.gold { border-color: rgba(245, 201, 98, 0.52); color: #fef08a; }
 
-    /* Bottom Action & Control Dock */
+    .wait-bar-wrap {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      width: min(260px, 76%); pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .wait-track {
+      width: 100%; height: 6px; border-radius: 99px;
+      background: rgba(4, 11, 24, 0.72); border: 1px solid rgba(255,255,255,0.22); overflow: hidden;
+    }
+    .wait-fill {
+      height: 100%; width: 0%; border-radius: 99px;
+      background: linear-gradient(90deg, #38bdf8, #34d399, #f5c962);
+      transition: width 0.12s linear;
+    }
+    .wait-fill.bite-mode { background: linear-gradient(90deg, #fb7185, #facc15); }
+    .catch-banner {
+      position: absolute; top: 38%; left: 50%; transform: translate(-50%, -50%);
+      padding: 7px 16px; border-radius: 99px; font-size: 14px; font-weight: 900;
+      background: rgba(6, 16, 36, 0.92); border: 1.5px solid #f5c962; color: #fef08a;
+      pointer-events: none; opacity: 0; transition: opacity 0.2s, transform 0.25s;
+      white-space: nowrap; box-shadow: 0 8px 26px rgba(0,0,0,0.5);
+    }
+    .catch-banner.show { opacity: 1; transform: translate(-50%, -62%); }
+
+    /* Mobile + Desktop Control Dock */
     .dock {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 4px 7px; border-radius: 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 5px;
+      padding: 4px 6px; border-radius: 12px;
       background: var(--card); border: 1px solid var(--border);
       flex-shrink: 0;
     }
+    .move-grp { display: flex; align-items: center; gap: 4px; }
+    .mv-btn {
+      width: 38px; height: 32px; border-radius: 9px;
+      border: 1px solid rgba(148,163,184,0.28); background: rgba(30,41,59,0.9);
+      color: #f8fafc; font-size: 13px; font-weight: 900; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mv-btn:active { background: rgba(56,189,248,0.32); transform: scale(0.94); }
     .cast-btn {
-      flex: 1; max-width: 240px; padding: 7px 12px; border-radius: 10px; border: none;
+      flex: 1; height: 32px; border-radius: 9px; border: none;
       background: linear-gradient(90deg, #38bdf8, #34d399, #f5c962);
       color: #04101f; font-size: 12px; font-weight: 900; cursor: pointer;
-      letter-spacing: 0.01em; transition: transform 0.1s, filter 0.15s;
-      white-space: nowrap;
+      white-space: nowrap; padding: 0 10px;
+      transition: transform 0.1s, filter 0.15s;
     }
-    .cast-btn:hover { filter: brightness(1.07); }
+    .cast-btn.is-bite {
+      background: linear-gradient(90deg, #facc15, #fb923c, #fb7185);
+      color: #1c1917; box-shadow: 0 0 16px rgba(250, 204, 21, 0.65);
+    }
     .cast-btn:active { transform: scale(0.96); }
-    .my-stats {
-      display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: #cbd5e1;
-      white-space: nowrap;
+    .my-score-pill {
+      font-size: 10.5px; font-weight: 800; color: #cbd5e1; white-space: nowrap;
+      padding: 0 4px;
     }
-    .my-stats span { color: var(--gold); }
-    .react-row { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
-    .react-btn {
-      width: 26px; height: 26px; border-radius: 99px;
-      border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.07);
-      font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-      transition: transform 0.1s;
-    }
-    .react-btn:active { transform: scale(0.88); }
+    .my-score-pill span { color: var(--gold); }
 
-    /* Floating FX & Footer */
-    .fx-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 9999; }
-    @keyframes reactFloat {
-      0% { opacity: 0; transform: translateY(10px) scale(0.75); }
-      20% { opacity: 1; transform: translateY(0) scale(1.1); }
-      100% { opacity: 0; transform: translateY(-110px) scale(0.95); }
-    }
-    .fx-react {
-      position: fixed; bottom: 48px; padding: 3px 9px; border-radius: 99px;
-      background: rgba(6,16,34,0.9); border: 1px solid rgba(56,189,248,0.5);
-      font-size: 14px; font-weight: 800; animation: reactFloat 1.35s ease-out forwards;
-    }
     .app-footer {
-      text-align: center; font-size: 8px; font-weight: 800; letter-spacing: 0.14em;
+      text-align: center; font-size: 7.5px; font-weight: 800; letter-spacing: 0.14em;
       color: rgba(245,201,98,0.52); flex-shrink: 0;
     }
 
-    /* Ultra-Compact Phone & Free4Talk Mobile Iframe (~350x350px) */
     @media (max-width: 760px), (max-height: 540px) {
-      .app-shell { padding: 3px 5px 2px; gap: 3px; }
-      .hdr { padding: 3px 6px; border-radius: 10px; }
-      .brand-logo { width: 21px; height: 21px; border-radius: 6px; }
-      .brand-title { font-size: 11.5px; }
-      .online-pill { font-size: 8.5px; padding: 1.5px 5px; }
-      .pill-btn { padding: 3px 6.5px; font-size: 9px; }
-      .board-wrap { padding: 3px 5px; min-height: 30px; border-radius: 10px; }
-      .player-card { padding: 2px 6px 2px 4px; font-size: 9.5px; gap: 4px; }
-      .p-av { width: 16px; height: 16px; }
-      .p-fish { font-size: 9px; }
-      .p-pts { font-size: 9.5px; }
-      .lake-box { border-radius: 11px; }
-      .hud-tag { font-size: 9px; padding: 2px 7px; }
-      .dock { padding: 3px 5px; border-radius: 10px; gap: 4px; }
-      .cast-btn { padding: 6px 9px; font-size: 10.5px; border-radius: 8px; }
-      .my-stats { font-size: 9.5px; gap: 4px; }
-      .react-btn { width: 23px; height: 23px; font-size: 11px; }
-      .app-footer { font-size: 7px; }
+      .app-shell { padding: 3px 4px 2px; gap: 3px; }
+      .hdr { padding: 2.5px 6px; border-radius: 10px; }
+      .brand-logo { width: 21px; height: 21px; }
+      .brand-title { font-size: 11px; }
+      .live-pill { font-size: 8.5px; padding: 1px 5px; }
+      .pill-btn { padding: 2.5px 6px; font-size: 9px; }
+      .board-wrap { padding: 2px 5px; min-height: 27px; border-radius: 9px; }
+      .p-card { padding: 2px 6px 2px 4px; font-size: 9.5px; gap: 4px; }
+      .p-av { width: 15px; height: 15px; }
+      .hud-pill { font-size: 9px; padding: 2px 7px; }
+      .dock { padding: 3px 4px; border-radius: 10px; }
+      .mv-btn { width: 34px; height: 28px; font-size: 12px; }
+      .cast-btn { height: 28px; font-size: 10.5px; }
+      .my-score-pill { font-size: 9.5px; }
     }
   </style>
 </head>
@@ -211,9 +211,9 @@
   <div class="app-shell">
     <header class="hdr">
       <div class="brand">
-        <div class="brand-logo"><img src="data:image/webp;base64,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" alt="NoorIQ" /></div>
-        <div class="brand-title">Noor<span>IQ</span> Fish Catch</div>
-        <span id="onlineBadge" class="online-pill tabular">1 Fishing</span>
+        <div class="brand-logo"><img src="data:image/png;base64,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" alt="NoorIQ Fish Logo" /></div>
+        <div class="brand-title">Noor<span>IQ</span> 3D Fishing</div>
+        <span id="onlineBadge" class="live-pill tabular">1 Angler</span>
       </div>
       <div class="hdr-right">
         <button id="btnSfx" type="button" class="pill-btn active">SFX On</button>
@@ -221,41 +221,42 @@
       </div>
     </header>
 
-    <!-- Scrollable Multi-User Live Scoreboard -->
-    <div class="board-wrap" aria-label="Live Fish Catching Scoreboard">
+    <!-- Pro Scrollable Multi-User Leaderboard -->
+    <div class="board-wrap" aria-label="Live Fishing Scoreboard">
       <div id="boardScroll" class="board-scroll"></div>
     </div>
 
-    <!-- Interactive Multi-User Lake Canvas -->
-    <div id="lakeBox" class="lake-box">
-      <canvas id="lakeCanvas"></canvas>
-      <div class="lake-hud-top">
-        <div id="catchHint" class="hud-tag">🎣 Tap any fish to catch!</div>
-        <div id="comboTag" class="hud-tag gold tabular">🔥 0× • Best 0</div>
+    <!-- Real-Time 3D River & Riverside Road Canvas -->
+    <div id="worldBox" class="world-box">
+      <canvas id="glCanvas"></canvas>
+      <div class="hud-top">
+        <div id="statusPill" class="hud-pill">🎣 Walk road (◀ ▶) &amp; Cast Rod!</div>
+        <div id="luckPill" class="hud-pill gold tabular">🐟 0 • ⭐ 0</div>
+      </div>
+      <div id="catchBanner" class="catch-banner">🐟 Caught Golden Rui +35!</div>
+      <div id="waitBarWrap" class="wait-bar-wrap" style="opacity:0">
+        <div class="wait-track"><div id="waitFill" class="wait-fill"></div></div>
       </div>
     </div>
 
-    <!-- Easy Action Dock -->
+    <!-- Phone & Laptop Controls -->
     <div class="dock">
-      <button id="btnCast" type="button" class="cast-btn">🎣 Cast &amp; Catch</button>
-      <div class="my-stats tabular">🐟 <span id="myFishCount">0</span> • ⭐ <span id="myScoreNum">0</span></div>
-      <div class="react-row" aria-label="Room Reactions">
-        <button type="button" class="react-btn" data-react="🎣">🎣</button>
-        <button type="button" class="react-btn" data-react="🔥">🔥</button>
-        <button type="button" class="react-btn" data-react="👏">👏</button>
+      <div class="move-grp">
+        <button id="btnLeft" type="button" class="mv-btn" aria-label="Move Left">◀</button>
+        <button id="btnRight" type="button" class="mv-btn" aria-label="Move Right">▶</button>
       </div>
+      <button id="btnCast" type="button" class="cast-btn">🎣 Cast Fishing Rod</button>
+      <div class="my-score-pill tabular">🏆 <span id="bestNum">0</span></div>
     </div>
 
     <footer class="app-footer">MADE BY JAN NAT</footer>
   </div>
 
-  <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
-
 <script>
 (() => {
   'use strict';
 
-  // === HALAL WEB AUDIO FX (WATER SPLASH & POP ONLY — ZERO MUSIC/INSTRUMENTS) ===
+  // === HALAL WEB AUDIO FX (SPLASH & BITE ALERT ONLY — ZERO MUSIC/INSTRUMENTS) ===
   let audioCtx = null;
   let sfxOn = true;
   let minimized = false;
@@ -270,77 +271,71 @@
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.connect(gain); gain.connect(audioCtx.destination);
-      if (kind === 'catch') {
+      if (kind === 'bite') {
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(420, now);
-        osc.frequency.exponentialRampToValueAtTime(860, now + 0.11);
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-        osc.start(now); osc.stop(now + 0.13);
-      } else if (kind === 'rare') {
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.setValueAtTime(880, now + 0.08);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now); osc.stop(now + 0.18);
+      } else if (kind === 'catch') {
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(580, now);
-        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.16);
-        gain.gain.setValueAtTime(0.11, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
-        osc.start(now); osc.stop(now + 0.19);
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.15);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        osc.start(now); osc.stop(now + 0.17);
       } else {
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(240, now);
-        osc.frequency.exponentialRampToValueAtTime(150, now + 0.08);
-        gain.gain.setValueAtTime(0.05, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-        osc.start(now); osc.stop(now + 0.09);
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(120, now + 0.1);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.start(now); osc.stop(now + 0.11);
       }
     } catch (_) {}
   }
 
-  // === PROFILE PERSISTENCE ===
-  function loadBest() {
-    try { return Number(localStorage.getItem('nooriq_fish_best') || '0') || 0; } catch (_) { return 0; }
-  }
+  // === PERSISTED BEST SCORE ===
+  let bestScore = 0;
+  try { bestScore = Number(localStorage.getItem('nooriq_3dfish_best') || '0') || 0; } catch (_) {}
   function saveBest(v) {
-    try { localStorage.setItem('nooriq_fish_best', String(v)); } catch (_) {}
+    bestScore = v;
+    document.getElementById('bestNum').textContent = String(v);
+    try { localStorage.setItem('nooriq_3dfish_best', String(v)); } catch (_) {}
   }
-  let bestScore = loadBest();
-  let combo = 0;
+  document.getElementById('bestNum').textContent = String(bestScore);
 
-  // === FREE4TALK OFFICIAL SDK (SUPPORTS MANY JOINED USERS) ===
-  const PLAYER_COLORS = ['#38bdf8', '#f5c962', '#34d399', '#a78bfa', '#fb7185', '#fb923c', '#2dd4bf', '#f472b6'];
+  // === FREE4TALK MULTI-USER SDK ===
+  const SHIRT_COLORS = [0x38bdf8, 0xf5c962, 0x34d399, 0xa78bfa, 0xfb7185, 0xfb923c, 0x2dd4bf, 0xf472b6];
+  const HEX_STR = ['#38bdf8', '#f5c962', '#34d399', '#a78bfa', '#fb7185', '#fb923c', '#2dd4bf', '#f472b6'];
   let parentOrigin = 'https://www.free4talk.com';
   const f4t = {
     isEmbedded: Boolean(window.parent && window.parent !== window),
     ready: false,
     me: null,
     participants: [],
-    scores: {},   // id -> { score, catches }
-    colorIdx: {}  // id -> color hex
+    players: {} // id -> { score, catches, x, casting, colorIdx }
   };
 
   function getMyId() { return (f4t.me && f4t.me.id) || 'local_me'; }
-  function getColorFor(id) {
-    if (!f4t.colorIdx[id]) {
-      const idx = Object.keys(f4t.colorIdx).length % PLAYER_COLORS.length;
-      f4t.colorIdx[id] = PLAYER_COLORS[idx];
-    }
-    return f4t.colorIdx[id];
-  }
   function ensurePlayer(id) {
-    if (!f4t.scores[id]) f4t.scores[id] = { score: 0, catches: 0 };
-    getColorFor(id);
-    return f4t.scores[id];
+    if (!f4t.players[id]) {
+      const idx = Object.keys(f4t.players).length % SHIRT_COLORS.length;
+      const spreadX = ((idx % 5) - 2) * 2.2;
+      f4t.players[id] = { score: 0, catches: 0, x: id === getMyId() ? 0 : spreadX, casting: false, colorIdx: idx };
+    }
+    return f4t.players[id];
   }
-  function getAllPlayers() {
-    const map = new Map();
-    if (f4t.me && f4t.me.id) map.set(f4t.me.id, f4t.me);
-    f4t.participants.forEach(p => { if (p && p.id) map.set(p.id, p); });
-    Object.keys(f4t.scores).forEach(id => {
-      if (id !== 'local_me' && !map.has(id)) map.set(id, { id, role: 'GUEST' });
-    });
-    if (map.size === 0) map.set('local_me', { id: 'local_me', role: 'OWNER' });
-    return Array.from(map.values()).map(p => {
-      const st = ensurePlayer(p.id);
-      return { id: p.id, role: p.role || 'GUEST', score: st.score, catches: st.catches, color: getColorFor(p.id) };
+  function getAllPlayersSorted() {
+    const ids = new Set();
+    if (f4t.me && f4t.me.id) ids.add(f4t.me.id);
+    f4t.participants.forEach(p => { if (p && p.id) ids.add(p.id); });
+    Object.keys(f4t.players).forEach(id => { if (id !== 'local_me') ids.add(id); });
+    if (ids.size === 0) ids.add('local_me');
+    return Array.from(ids).map(id => {
+      const st = ensurePlayer(id);
+      return { id, score: st.score, catches: st.catches, x: st.x, colorIdx: st.colorIdx };
     }).sort((a, b) => b.score - a.score || b.catches - a.catches);
   }
 
@@ -354,58 +349,48 @@
     iframe.style.border = 'none';
     iframe.style.pointerEvents = 'none';
     iframe.style.display = 'block';
-    iframe.style.width = styleOpts.width || '56px';
-    iframe.style.height = styleOpts.height || '15px';
+    iframe.style.width = styleOpts.width || '54px';
+    iframe.style.height = styleOpts.height || '14px';
     return iframe;
   }
 
   function sendTcp(data) {
     if (!f4t.isEmbedded || !f4t.ready) return;
     const myId = getMyId();
-    const to = getAllPlayers().map(p => p.id).filter(id => id && id !== myId && id !== 'local_me');
+    const to = getAllPlayersSorted().map(p => p.id).filter(id => id && id !== myId && id !== 'local_me');
     if (!to.length) return;
-    try {
-      window.parent.postMessage({ cmd: 'MESSAGE', protocol: 'TCP', to: to.join('|'), data }, parentOrigin);
-    } catch (_) {}
+    try { window.parent.postMessage({ cmd: 'MESSAGE', protocol: 'TCP', to: to.join('|'), data }, parentOrigin); } catch (_) {}
   }
 
-  function formatRank(n) {
-    if (n === 1) return '1st';
-    if (n === 2) return '2nd';
-    if (n === 3) return '3rd';
-    return `${n}th`;
-  }
+  function rankTxt(n) { return n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`; }
 
   function renderLeaderboard() {
-    const list = getAllPlayers();
+    const list = getAllPlayersSorted();
     const myId = getMyId();
     const me = ensurePlayer(myId);
-    document.getElementById('onlineBadge').textContent = `${list.length} Fishing`;
-    document.getElementById('myFishCount').textContent = String(me.catches);
-    document.getElementById('myScoreNum').textContent = String(me.score);
-    document.getElementById('comboTag').textContent = `🔥 ${combo}× • Best ${bestScore}`;
+    document.getElementById('onlineBadge').textContent = `${list.length} ${list.length === 1 ? 'Angler' : 'Anglers'}`;
+    document.getElementById('luckPill').textContent = `🐟 ${me.catches} • ⭐ ${me.score}`;
 
-    const container = document.getElementById('boardScroll');
-    const orderSig = list.map(p => p.id).join(',');
-    if (container.dataset.sig !== orderSig) {
-      container.dataset.sig = orderSig;
-      container.innerHTML = '';
-      list.forEach((p, idx) => {
+    const box = document.getElementById('boardScroll');
+    const sig = list.map(p => p.id).join(',');
+    if (box.dataset.sig !== sig) {
+      box.dataset.sig = sig;
+      box.innerHTML = '';
+      list.forEach((p, i) => {
         const card = document.createElement('div');
-        card.className = 'player-card' + (idx === 0 && p.score > 0 ? ' is-first' : '') + (p.id === myId ? ' is-me' : '');
-        card.id = `pcard-${p.id}`;
-
+        card.className = 'p-card' + (i === 0 && p.score > 0 ? ' is-first' : '') + (p.id === myId ? ' is-me' : '');
+        card.id = `pc-${p.id}`;
         const rk = document.createElement('span');
-        rk.className = `rk-badge ${idx === 0 ? 'rk-1' : idx === 1 ? 'rk-2' : idx === 2 ? 'rk-3' : ''}`;
+        rk.className = `rk ${i === 0 ? 'rk-1' : i === 1 ? 'rk-2' : i === 2 ? 'rk-3' : ''}`;
         rk.id = `prk-${p.id}`;
-        rk.textContent = formatRank(idx + 1);
+        rk.textContent = rankTxt(i + 1);
         card.appendChild(rk);
 
         const av = document.createElement('div');
         av.className = 'p-av';
-        av.style.background = p.color;
+        av.style.background = HEX_STR[p.colorIdx % HEX_STR.length];
         if (p.id !== 'local_me') {
-          av.appendChild(makeClientIframe('avatar', p.id, { width: '19px', height: '19px', overflow: 'hidden' }));
+          av.appendChild(makeClientIframe('avatar', p.id, { width: '18px', height: '18px', overflow: 'hidden' }));
         } else {
           av.textContent = 'ME';
         }
@@ -413,8 +398,8 @@
 
         if (p.id !== 'local_me') {
           card.appendChild(makeClientIframe('name', p.id, {
-            color: '#f8fafc', fontSize: '10.5px', fontWeight: '700', lineHeight: '14px',
-            whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '58px', height: '14px'
+            color: '#f8fafc', fontSize: '10px', fontWeight: '700', lineHeight: '14px',
+            whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '54px', height: '14px'
           }));
         } else {
           const nm = document.createElement('span');
@@ -422,46 +407,541 @@
           card.appendChild(nm);
         }
 
-        const fishEl = document.createElement('span');
-        fishEl.className = 'p-fish tabular';
-        fishEl.id = `pfish-${p.id}`;
-        fishEl.textContent = `🐟${p.catches}`;
-        card.appendChild(fishEl);
+        const fEl = document.createElement('span');
+        fEl.className = 'p-fish tabular';
+        fEl.id = `pf-${p.id}`;
+        fEl.textContent = `🐟${p.catches}`;
+        card.appendChild(fEl);
 
-        const ptsEl = document.createElement('span');
-        ptsEl.className = 'p-pts tabular';
-        ptsEl.id = `ppts-${p.id}`;
-        ptsEl.textContent = `${p.score}`;
-        card.appendChild(ptsEl);
-
-        container.appendChild(card);
+        const pEl = document.createElement('span');
+        pEl.className = 'p-pts tabular';
+        pEl.id = `pp-${p.id}`;
+        pEl.textContent = `${p.score}`;
+        card.appendChild(pEl);
+        box.appendChild(card);
       });
     } else {
-      list.forEach((p, idx) => {
-        const card = document.getElementById(`pcard-${p.id}`);
+      list.forEach((p, i) => {
+        const card = document.getElementById(`pc-${p.id}`);
         if (card) {
-          card.classList.toggle('is-first', idx === 0 && p.score > 0);
+          card.classList.toggle('is-first', i === 0 && p.score > 0);
           card.classList.toggle('is-me', p.id === myId);
         }
         const rk = document.getElementById(`prk-${p.id}`);
-        if (rk) rk.textContent = formatRank(idx + 1);
-        const fEl = document.getElementById(`pfish-${p.id}`);
+        if (rk) rk.textContent = rankTxt(i + 1);
+        const fEl = document.getElementById(`pf-${p.id}`);
         if (fEl) fEl.textContent = `🐟${p.catches}`;
-        const pEl = document.getElementById(`ppts-${p.id}`);
+        const pEl = document.getElementById(`pp-${p.id}`);
         if (pEl) pEl.textContent = `${p.score}`;
       });
     }
+    syncRemoteAnglers();
   }
 
-  function floatReact(emoji) {
-    const fx = document.getElementById('fxLayer');
-    if (!fx) return;
-    const d = document.createElement('div');
-    d.className = 'fx-react';
-    d.style.left = `${15 + Math.floor(Math.random() * 70)}%`;
-    d.textContent = emoji;
-    fx.appendChild(d);
-    setTimeout(() => d.remove(), 1400);
+  let bannerTimer = null;
+  function showBanner(text) {
+    const el = document.getElementById('catchBanner');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  // === THREE.JS 3D RIVER, ROAD, WALKERS, ANGLERS & JUMPING FISH ===
+  const worldBox = document.getElementById('worldBox');
+  const glCanvas = document.getElementById('glCanvas');
+  let scene, camera, renderer, waterMesh, waterGeo;
+  let myAngler = null;
+  const remoteAnglers = {}; // id -> { group, bobber, line }
+  const roadWalkers = [];   // people walking along the riverside road!
+  const underFish = [];     // fish swimming visibly under the clear river!
+  const jumpFish = [];      // fish leaping out of the water every 30s!
+  const splashRings = [];
+
+  // Fishing State Machine: 'idle' | 'waiting' (5..15s luck-based) | 'bite' (5s easy reel window)
+  const fishState = {
+    phase: 'idle',
+    waitTarget: 8,
+    waitElapsed: 0,
+    biteLeft: 5,
+    pendingCatch: null,
+    nextJumpIn: 8 // first jump soon so players see it, then every 30s!
+  };
+
+  const CATCH_TABLE = [
+    { name: 'Silver Puti',  pts: 10, kg: '0.6kg', color: 0xbae6fd, weight: 30 },
+    { name: 'River Tengra', pts: 15, kg: '1.1kg', color: 0x38bdf8, weight: 26 },
+    { name: 'Emerald Katla',pts: 25, kg: '2.4kg', color: 0x34d399, weight: 20 },
+    { name: 'Silver Hilsa', pts: 35, kg: '1.9kg', color: 0xe2e8f0, weight: 14 },
+    { name: 'Golden Rui',   pts: 50, kg: '4.5kg', color: 0xf5c962, weight: 8 },
+    { name: 'Royal Boal',   pts: 75, kg: '6.8kg', color: 0xfb923c, weight: 2 }
+  ];
+  const CATCH_W = CATCH_TABLE.reduce((s, c) => s + c.weight, 0);
+  function rollLuckyFish() {
+    let r = Math.random() * CATCH_W;
+    for (const c of CATCH_TABLE) { r -= c.weight; if (r <= 0) return c; }
+    return CATCH_TABLE[0];
+  }
+
+  function create3DFishMesh(colorHex, scale) {
+    const g = new THREE.Group();
+    const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.25, metalness: 0.35 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.32 * scale, 10, 8), mat);
+    body.scale.set(1.65, 0.72, 0.45);
+    g.add(body);
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.22 * scale, 0.42 * scale, 4), mat);
+    tail.rotation.z = -Math.PI / 2;
+    tail.position.x = -0.58 * scale;
+    g.add(tail);
+    return g;
+  }
+
+  function createAnglerMesh(shirtColor, withRod) {
+    const group = new THREE.Group();
+    const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+    const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.55 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.65 });
+    const hatMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.7 });
+
+    // Legs
+    const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.72, 8), legMat);
+    legL.position.set(-0.14, 0.36, 0); group.add(legL);
+    const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.72, 8), legMat);
+    legR.position.set(0.14, 0.36, 0); group.add(legR);
+
+    // Torso
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.72, 10), shirtMat);
+    torso.position.set(0, 1.05, 0); group.add(torso);
+
+    // Head & Sun Hat
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 10), skinMat);
+    head.position.set(0, 1.62, 0); group.add(head);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.36, 0.05, 12), hatMat);
+    brim.position.set(0, 1.78, 0); group.add(brim);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.14, 10), hatMat);
+    crown.position.set(0, 1.86, 0); group.add(crown);
+
+    // Arms
+    const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.07, 0.56, 8), shirtMat);
+    armR.position.set(0.28, 1.12, -0.18);
+    armR.rotation.x = Math.PI * 0.35;
+    group.add(armR);
+
+    let rodPivot = null, lineObj = null, bobber = null;
+    if (withRod) {
+      rodPivot = new THREE.Group();
+      rodPivot.position.set(0.28, 1.15, -0.35);
+      // Realistic tapered fishing rod ("ছিপ")
+      const rodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.5, metalness: 0.2 });
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.045, 3.3, 8), rodMat);
+      rod.position.set(0, 1.2, -1.05);
+      rod.rotation.x = -Math.PI * 0.26;
+      rodPivot.add(rod);
+      group.add(rodPivot);
+
+      // Fishing line
+      const lineGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0, -1, -2)
+      ]);
+      const lineMat = new THREE.LineBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.85 });
+      lineObj = new THREE.Line(lineGeo, lineMat);
+      lineObj.visible = false;
+      scene.add(lineObj);
+
+      // Red & White Floating Bobber
+      bobber = new THREE.Group();
+      const bTop = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d }));
+      const bBot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+      bBot.position.y = -0.06;
+      bobber.add(bTop, bBot);
+      bobber.visible = false;
+      scene.add(bobber);
+    }
+
+    return { group, legL, legR, rodPivot, lineObj, bobber };
+  }
+
+  function spawnSplashRing(x, z, colorHex) {
+    const geo = new THREE.RingGeometry(0.15, 0.26, 20);
+    const mat = new THREE.MeshBasicMaterial({ color: colorHex || 0xe0f2fe, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
+    const ring = new THREE.Mesh(geo, mat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(x, 0.05, z);
+    scene.add(ring);
+    splashRings.push({ mesh: ring, age: 0 });
+  }
+
+  function spawnJumpingFish(count) {
+    for (let k = 0; k < count; k++) {
+      const col = [0x38bdf8, 0xf5c962, 0x34d399, 0xe2e8f0][Math.floor(Math.random() * 4)];
+      const mesh = create3DFishMesh(col, 1.25);
+      const sx = -8 + Math.random() * 16;
+      const sz = -2.2 - Math.random() * 6.5;
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      mesh.position.set(sx, -0.4, sz);
+      scene.add(mesh);
+      spawnSplashRing(sx, sz, 0xbae6fd);
+      jumpFish.push({ mesh, sx, sz, dir, t: 0, dur: 1.35 + Math.random() * 0.35, peak: 2.1 + Math.random() * 0.9 });
+    }
+    playFx('splash');
+  }
+
+  function makeProceduralTexture(kind) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    if (kind === 'road') {
+      g.fillStyle = '#3b4252';
+      g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 1600; i++) {
+        g.fillStyle = i % 2 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.08)';
+        g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+      }
+      g.fillStyle = '#cbd5e1';
+      g.fillRect(0, 6, 256, 6);
+      g.fillRect(0, 244, 256, 6);
+      g.fillStyle = '#fbbf24';
+      g.fillRect(24, 123, 128, 10);
+    } else {
+      g.fillStyle = '#2d7a46';
+      g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 1800; i++) {
+        g.fillStyle = i % 3 === 0 ? '#3a9155' : (i % 3 === 1 ? '#226338' : '#4ca662');
+        g.fillRect(Math.random() * 256, Math.random() * 256, 3, 5);
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(kind === 'road' ? 14 : 16, 1);
+    return tex;
+  }
+
+  function init3D() {
+    if (typeof THREE === 'undefined') return;
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x69b8eb);
+    scene.fog = new THREE.FogExp2(0x9bd7f5, 0.0155);
+
+    camera = new THREE.PerspectiveCamera(46, 16 / 9, 0.1, 130);
+    camera.position.set(0, 7.1, 11.4);
+    camera.lookAt(0, 0.45, -1.6);
+
+    renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
+
+    // Bright Realistic Daylight + Warm Sunlight
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e4d2b, 1.05));
+    const sun = new THREE.DirectionalLight(0xfff7e6, 1.25);
+    sun.position.set(14, 22, 10);
+    scene.add(sun);
+
+    // Glowing Sun & Soft 3D Clouds in Sky
+    const sunDisc = new THREE.Mesh(
+      new THREE.SphereGeometry(2.1, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a })
+    );
+    sunDisc.position.set(16, 12.5, -34);
+    scene.add(sunDisc);
+    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
+    for (let c = -2; c <= 2; c++) {
+      const cg = new THREE.Group();
+      const b1 = new THREE.Mesh(new THREE.SphereGeometry(1.4, 10, 8), cloudMat);
+      const b2 = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 8), cloudMat);
+      b2.position.set(1.2, -0.2, 0.1);
+      const b3 = new THREE.Mesh(new THREE.SphereGeometry(1.0, 10, 8), cloudMat);
+      b3.position.set(-1.1, -0.25, 0.1);
+      cg.add(b1, b2, b3);
+      cg.position.set(c * 9.5 + (c % 2) * 2, 10.5 + (Math.abs(c) % 2) * 1.4, -30);
+      cg.scale.set(1.6, 0.72, 0.8);
+      scene.add(cg);
+    }
+
+    // 1. Sunlit Riverbed (visible beneath translucent 3D river)
+    const bed = new THREE.Mesh(
+      new THREE.PlaneGeometry(56, 36),
+      new THREE.MeshStandardMaterial({ color: 0x0b4b66, roughness: 1 })
+    );
+    bed.rotation.x = -Math.PI / 2;
+    bed.position.set(0, -1.05, -12);
+    scene.add(bed);
+
+    // 2. Animated Sparkling 3D River Surface
+    waterGeo = new THREE.PlaneGeometry(56, 32, 34, 20);
+    const waterMat = new THREE.MeshStandardMaterial({
+      color: 0x0e84c2, roughness: 0.14, metalness: 0.42, transparent: true, opacity: 0.72
+    });
+    waterMesh = new THREE.Mesh(waterGeo, waterMat);
+    waterMesh.rotation.x = -Math.PI / 2;
+    waterMesh.position.set(0, 0, -11.5);
+    scene.add(waterMesh);
+
+    // 3. Textured Green Riverbank + Stone Embankment Wall
+    const bank = new THREE.Mesh(
+      new THREE.BoxGeometry(56, 0.88, 2.5),
+      new THREE.MeshStandardMaterial({ map: makeProceduralTexture('grass'), roughness: 0.92 })
+    );
+    bank.position.set(0, 0.14, 2.55);
+    scene.add(bank);
+    const stoneWall = new THREE.Mesh(
+      new THREE.BoxGeometry(56, 0.65, 0.28),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.9 })
+    );
+    stoneWall.position.set(0, 0.12, 1.32);
+    scene.add(stoneWall);
+
+    // 4. Textured Paved Riverside Road ("রাস্তা দিয়ে মানুষ যাওয়া আসা করবে")
+    const road = new THREE.Mesh(
+      new THREE.BoxGeometry(56, 0.8, 3.6),
+      new THREE.MeshStandardMaterial({ map: makeProceduralTexture('road'), roughness: 0.85 })
+    );
+    road.position.set(0, 0.16, 5.55);
+    scene.add(road);
+
+    // Concrete Sidewalk Curb between Bank and Road
+    const curb = new THREE.Mesh(
+      new THREE.BoxGeometry(56, 0.88, 0.24),
+      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 })
+    );
+    curb.position.set(0, 0.18, 3.76);
+    scene.add(curb);
+
+    // Wooden Riverbank Posts + Far-Shore Greenery & Lush Rolling Hills
+    const postMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.82 });
+    const darkLeafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85 });
+    for (let x = -18; x <= 18; x += 4.5) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.82, 8), postMat);
+      post.position.set(x, 0.86, 1.52);
+      scene.add(post);
+      // Trees on far riverbank
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 1.6, 7), postMat);
+      trunk.position.set(x + 1.4, 0.8, -19.5);
+      scene.add(trunk);
+      const canopy = new THREE.Mesh(new THREE.SphereGeometry(1.25, 10, 8), (Math.abs(x) % 9 < 4.5) ? leafMat : darkLeafMat);
+      canopy.position.set(x + 1.4, 2.2, -19.5);
+      canopy.scale.set(1.15, 0.95, 1.0);
+      scene.add(canopy);
+    }
+
+    // Lush Green Rolling Hills across the River
+    const hillMat = new THREE.MeshStandardMaterial({ color: 0x2f855a, roughness: 0.92 });
+    const farHillMat = new THREE.MeshStandardMaterial({ color: 0x3b7a6c, roughness: 0.95 });
+    for (let i = -3; i <= 3; i++) {
+      const hill = new THREE.Mesh(new THREE.SphereGeometry(7.2, 14, 10), i % 2 === 0 ? hillMat : farHillMat);
+      hill.scale.set(1.35, 0.55 + (Math.abs(i) % 2) * 0.15, 0.85);
+      hill.position.set(i * 7.8, -0.4, -24.5);
+      scene.add(hill);
+    }
+
+    // 5. People Walking Back & Forth along the Riverside Road
+    for (let i = 0; i < 4; i++) {
+      const w = createAnglerMesh(SHIRT_COLORS[(i + 2) % SHIRT_COLORS.length], false);
+      const dir = i % 2 === 0 ? 1 : -1;
+      w.group.position.set(-10 + i * 6.5, 0.55, 4.7 + (i % 2) * 1.25);
+      w.group.rotation.y = dir === 1 ? Math.PI / 2 : -Math.PI / 2;
+      scene.add(w.group);
+      roadWalkers.push({ obj: w, dir, speed: 1.15 + Math.random() * 0.65, phase: i * 1.4 });
+    }
+
+    // 6. Underwater Swimming Fish (visible beneath the river surface!)
+    for (let i = 0; i < 10; i++) {
+      const col = CATCH_TABLE[i % CATCH_TABLE.length].color;
+      const mesh = create3DFishMesh(col, 0.85 + Math.random() * 0.45);
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      mesh.position.set(-10 + Math.random() * 20, -0.35 - Math.random() * 0.35, -1.6 - Math.random() * 8.5);
+      if (dir < 0) mesh.rotation.y = Math.PI;
+      scene.add(mesh);
+      underFish.push({ mesh, dir, speed: 1.3 + Math.random() * 1.4, baseZ: mesh.position.z, phase: Math.random() * 6 });
+    }
+
+    // 7. Player's Own 3D Angler with Fishing Rod ("ছিপ")
+    myAngler = createAnglerMesh(0x38bdf8, true);
+    myAngler.group.position.set(0, 0.58, 2.35);
+    scene.add(myAngler.group);
+
+    resize3D();
+  }
+
+  function syncRemoteAnglers() {
+    if (!scene) return;
+    const myId = getMyId();
+    const list = getAllPlayersSorted();
+    list.forEach(p => {
+      if (p.id === myId || p.id === 'local_me') return;
+      if (!remoteAnglers[p.id]) {
+        const ang = createAnglerMesh(SHIRT_COLORS[p.colorIdx % SHIRT_COLORS.length], true);
+        ang.group.position.set(p.x, 0.58, 2.35);
+        scene.add(ang.group);
+        remoteAnglers[p.id] = ang;
+      }
+      const ra = remoteAnglers[p.id];
+      ra.group.position.x = p.x;
+    });
+  }
+
+  function resize3D() {
+    if (!renderer || !camera) return;
+    const rect = worldBox.getBoundingClientRect();
+    const w = Math.max(220, Math.floor(rect.width));
+    const h = Math.max(140, Math.floor(rect.height));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+
+  // === FISHING MECHANICS (5s–15s LUCK WAIT + 5s EASY REEL WINDOW) ===
+  function updateFishingUI() {
+    const status = document.getElementById('statusPill');
+    const btn = document.getElementById('btnCast');
+    const wrap = document.getElementById('waitBarWrap');
+    const fill = document.getElementById('waitFill');
+
+    if (fishState.phase === 'idle') {
+      status.className = 'hud-pill';
+      status.textContent = '🎣 Walk road (◀ ▶) & Cast Rod!';
+      btn.className = 'cast-btn';
+      btn.textContent = '🎣 Cast Fishing Rod';
+      wrap.style.opacity = '0';
+    } else if (fishState.phase === 'waiting') {
+      const rem = Math.max(1, Math.ceil(fishState.waitTarget - fishState.waitElapsed));
+      status.className = 'hud-pill';
+      status.textContent = `⏳ Waiting for fish... (${rem}s)`;
+      btn.className = 'cast-btn';
+      btn.textContent = `⏳ Waiting... (${rem}s)`;
+      wrap.style.opacity = '1';
+      fill.className = 'wait-fill';
+      fill.style.width = `${Math.min(100, (fishState.waitElapsed / fishState.waitTarget) * 100)}%`;
+    } else if (fishState.phase === 'bite') {
+      const rem = Math.max(0.1, fishState.biteLeft).toFixed(1);
+      status.className = 'hud-pill bite';
+      status.textContent = `⚡ FISH BITE! REEL NOW (${rem}s)`;
+      btn.className = 'cast-btn is-bite';
+      btn.textContent = `⚡ REEL IN FISH! (${rem}s)`;
+      wrap.style.opacity = '1';
+      fill.className = 'wait-fill bite-mode';
+      fill.style.width = `${Math.max(0, (fishState.biteLeft / 5) * 100)}%`;
+    }
+  }
+
+  function startCast() {
+    if (!myAngler) return;
+    // Luck-based wait: between 5s and 15s (sabar bhaggo ek hobe na!)
+    fishState.phase = 'waiting';
+    fishState.waitTarget = 5 + Math.random() * 10;
+    fishState.waitElapsed = 0;
+    fishState.pendingCatch = rollLuckyFish();
+
+    const bx = myAngler.group.position.x;
+    const bz = -3.2 - Math.random() * 2.2;
+    myAngler.bobber.position.set(bx, 0.04, bz);
+    myAngler.bobber.visible = true;
+    myAngler.lineObj.visible = true;
+    spawnSplashRing(bx, bz, 0x38bdf8);
+    playFx('splash');
+    updateFishingUI();
+    sendTcp({ type: 'CAST', id: getMyId(), x: +bx.toFixed(2), bz: +bz.toFixed(2) });
+  }
+
+  function reelInFish() {
+    const caught = fishState.pendingCatch || rollLuckyFish();
+    fishState.phase = 'idle';
+    if (myAngler) {
+      myAngler.bobber.visible = false;
+      myAngler.lineObj.visible = false;
+      spawnSplashRing(myAngler.bobber.position.x, myAngler.bobber.position.z, 0xf5c962);
+    }
+    const myId = getMyId();
+    const me = ensurePlayer(myId);
+    me.score += caught.pts;
+    me.catches += 1;
+    if (me.score > bestScore) saveBest(me.score);
+
+    playFx('catch');
+    showBanner(`🐟 ${caught.name} (${caught.kg}) +${caught.pts} pts!`);
+    renderLeaderboard();
+    updateFishingUI();
+    sendTcp({ type: 'CATCH', id: myId, score: me.score, catches: me.catches, x: +(myAngler ? myAngler.group.position.x : 0).toFixed(2), name: caught.name, pts: caught.pts });
+  }
+
+  function onCastOrReelClick() {
+    if (fishState.phase === 'idle') startCast();
+    else if (fishState.phase === 'bite') reelInFish();
+    else {
+      // Gently remind player to wait for the bite
+      showBanner('⏳ Hold on—wait for the bobber bite!');
+    }
+  }
+
+  // === MOVEMENT INPUT (MOBILE BUTTONS + DESKTOP KEYS) ===
+  const keys = { left: false, right: false };
+  let moveSyncAcc = 0;
+
+  function bindHold(btn, dirKey) {
+    btn.addEventListener('pointerdown', e => { e.preventDefault(); keys[dirKey] = true; });
+    const stop = () => { keys[dirKey] = false; };
+    btn.addEventListener('pointerup', stop);
+    btn.addEventListener('pointerleave', stop);
+    btn.addEventListener('pointercancel', stop);
+  }
+  bindHold(document.getElementById('btnLeft'), 'left');
+  bindHold(document.getElementById('btnRight'), 'right');
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+    if (e.code === 'Space') { e.preventDefault(); onCastOrReelClick(); }
+  });
+  window.addEventListener('keyup', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+  });
+
+  document.getElementById('btnCast').addEventListener('click', onCastOrReelClick);
+  glCanvas.addEventListener('pointerdown', () => {
+    if (fishState.phase === 'idle' || fishState.phase === 'bite') onCastOrReelClick();
+  });
+
+  document.getElementById('btnSfx').addEventListener('click', () => {
+    sfxOn = !sfxOn;
+    const b = document.getElementById('btnSfx');
+    b.textContent = sfxOn ? 'SFX On' : 'SFX Off';
+    b.classList.toggle('active', sfxOn);
+    if (sfxOn) playFx('bite');
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    const myId = getMyId();
+    const me = ensurePlayer(myId);
+    me.score = 0; me.catches = 0;
+    fishState.phase = 'idle';
+    if (myAngler) { myAngler.bobber.visible = false; myAngler.lineObj.visible = false; }
+    renderLeaderboard();
+    updateFishingUI();
+    sendTcp({ type: 'SYNC', id: myId, score: 0, catches: 0, x: +(myAngler ? myAngler.group.position.x : 0).toFixed(2) });
+  });
+
+  // === PEER SYNC ===
+  function handlePeerMsg(data) {
+    if (!data || !data.type || !data.id) return;
+    const st = ensurePlayer(data.id);
+    if (typeof data.x === 'number') st.x = data.x;
+    if (typeof data.score === 'number') st.score = Math.max(st.score, data.score);
+    if (typeof data.catches === 'number') st.catches = Math.max(st.catches, data.catches);
+    syncRemoteAnglers();
+    const ra = remoteAnglers[data.id];
+    if (data.type === 'CAST' && ra) {
+      ra.bobber.position.set(st.x, 0.04, data.bz || -3.6);
+      ra.bobber.visible = true;
+      ra.lineObj.visible = true;
+      spawnSplashRing(st.x, data.bz || -3.6, 0x7dd3fc);
+    } else if (data.type === 'CATCH' && ra) {
+      ra.bobber.visible = false;
+      ra.lineObj.visible = false;
+      spawnSplashRing(st.x, -3.5, 0xf5c962);
+    }
+    renderLeaderboard();
   }
 
   function initF4T() {
@@ -485,7 +965,7 @@
         f4t.participants.forEach(p => ensurePlayer(p.id));
         renderLeaderboard();
         const me = ensurePlayer(getMyId());
-        sendTcp({ type: 'SYNC_SCORE', id: getMyId(), score: me.score, catches: me.catches });
+        sendTcp({ type: 'SYNC', id: getMyId(), score: me.score, catches: me.catches, x: +(myAngler ? myAngler.group.position.x : 0).toFixed(2) });
       } else if (msg.cmd === 'DISPLAY_MODE') {
         minimized = msg.data === 'MINIMIZED';
       } else if (msg.cmd === 'READY') {
@@ -501,423 +981,152 @@
     }
   }
 
-  // === MULTIPLAYER CANVAS FISHING ENGINE ===
-  const canvas = document.getElementById('lakeCanvas');
-  const ctx = canvas.getContext('2d');
-  const lakeBox = document.getElementById('lakeBox');
-  let W = 600, H = 320, DPR = 1;
-
-  const FISH_TYPES = [
-    { name: 'Minnow', pts: 5,  r: 15, speed: 46, body: '#38bdf8', fin: '#bae6fd', weight: 32 },
-    { name: 'Coral',  pts: 10, r: 18, speed: 58, body: '#fb923c', fin: '#fed7aa', weight: 28 },
-    { name: 'Emerald',pts: 15, r: 20, speed: 68, body: '#34d399', fin: '#a7f3d0', weight: 20 },
-    { name: 'Royal',  pts: 20, r: 22, speed: 78, body: '#a78bfa', fin: '#ddd6fe', weight: 11 },
-    { name: 'Golden', pts: 30, r: 21, speed: 92, body: '#f5c962', fin: '#fef08a', weight: 7, glow: true },
-    { name: 'Chest',  pts: 50, r: 20, speed: 34, body: '#facc15', fin: '#fde047', weight: 2, chest: true, glow: true }
-  ];
-  const TOTAL_WEIGHT = FISH_TYPES.reduce((s, t) => s + t.weight, 0);
-
-  let fishes = [];
-  let bubbles = [];
-  let casts = [];    // active fishing lines (local + remote players!)
-  let ripples = [];  // expanding water rings
-  let popups = [];   // floating +PTS labels
+  // === MAIN 60 FPS RENDER LOOP ===
   let lastTs = 0;
-
-  function pickFishType() {
-    let r = Math.random() * TOTAL_WEIGHT;
-    for (const ft of FISH_TYPES) {
-      r -= ft.weight;
-      if (r <= 0) return ft;
-    }
-    return FISH_TYPES[0];
-  }
-
-  function spawnFish(initial) {
-    const ft = pickFishType();
-    const dir = Math.random() < 0.5 ? 1 : -1;
-    const minY = Math.max(46, H * 0.18);
-    const maxY = Math.max(minY + 30, H - 28);
-    const y = ft.chest ? (H - 26) : (minY + Math.random() * (maxY - minY));
-    const x = initial ? (30 + Math.random() * Math.max(40, W - 60)) : (dir === 1 ? -34 : W + 34);
-    fishes.push({
-      id: Math.random().toString(36).slice(2),
-      type: ft,
-      x, y, baseY: y,
-      dir,
-      speed: ft.speed * (0.85 + Math.random() * 0.3),
-      phase: Math.random() * Math.PI * 2,
-      r: ft.r
-    });
-  }
-
-  function resizeCanvas() {
-    const rect = lakeBox.getBoundingClientRect();
-    W = Math.max(240, Math.floor(rect.width));
-    H = Math.max(160, Math.floor(rect.height));
-    DPR = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.floor(W * DPR);
-    canvas.height = Math.floor(H * DPR);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const targetCount = W < 460 ? 11 : 16;
-    while (fishes.length < targetCount) spawnFish(true);
-    if (bubbles.length === 0) {
-      for (let i = 0; i < 16; i++) {
-        bubbles.push({ x: Math.random() * W, y: Math.random() * H, r: 1.5 + Math.random() * 2.5, vy: 14 + Math.random() * 22 });
-      }
-    }
-  }
-
-  function addCastVisual(tx, ty, color, label, caughtFish) {
-    const startX = Math.max(24, Math.min(W - 24, tx + (Math.random() - 0.5) * 40));
-    casts.push({
-      sx: startX, sy: 0, tx, ty, color,
-      t: 0, dur: 0.42,
-      fish: caughtFish || null
-    });
-    ripples.push({ x: tx, y: ty, r: 6, maxR: caughtFish ? 42 : 24, color, alpha: 0.9 });
-    if (label) {
-      popups.push({ x: tx, y: ty - 8, text: label, color, alpha: 1, vy: -38 });
-    }
-  }
-
-  function catchAt(x, y) {
-    // Generous hitbox so catching is super easy on phone & desktop!
-    let best = null;
-    let bestDist = Infinity;
-    for (const f of fishes) {
-      const d = Math.hypot(f.x - x, f.y - y);
-      const hitRadius = f.r + (W < 480 ? 30 : 24);
-      if (d <= hitRadius && d < bestDist) {
-        best = f;
-        bestDist = d;
-      }
-    }
-
-    const myId = getMyId();
-    const myColor = getColorFor(myId);
-    const me = ensurePlayer(myId);
-
-    if (best) {
-      fishes = fishes.filter(f => f.id !== best.id);
-      spawnFish(false);
-      combo++;
-      const bonus = combo >= 5 ? 5 : (combo >= 3 ? 2 : 0);
-      const pts = best.type.pts + bonus;
-      me.score += pts;
-      me.catches += 1;
-      if (me.score > bestScore) { bestScore = me.score; saveBest(bestScore); }
-
-      const label = bonus ? `+${pts} 🔥` : `+${pts}`;
-      addCastVisual(best.x, best.y, myColor, label, best);
-      playFx(best.type.glow ? 'rare' : 'catch');
-      document.getElementById('catchHint').textContent = best.type.glow
-        ? `✨ Caught ${best.type.name}! +${pts} pts`
-        : `🐟 Caught ${best.type.name}! +${pts}`;
-
-      renderLeaderboard();
-      sendTcp({
-        type: 'CATCH',
-        id: myId,
-        score: me.score,
-        catches: me.catches,
-        nx: +(best.x / W).toFixed(3),
-        ny: +(best.y / H).toFixed(3),
-        pts,
-        color: myColor,
-        name: best.type.name
-      });
-    } else {
-      combo = 0;
-      addCastVisual(x, y, myColor, '💧 Splash', null);
-      playFx('splash');
-      renderLeaderboard();
-    }
-  }
-
-  function autoCastNearest() {
-    if (!fishes.length) return;
-    // Pick the highest-value visible fish inside the viewport so the Cast button always feels rewarding!
-    const visible = fishes.filter(f => f.x > 16 && f.x < W - 16);
-    const pool = visible.length ? visible : fishes;
-    pool.sort((a, b) => b.type.pts - a.type.pts);
-    const target = pool[0];
-    catchAt(target.x, target.y);
-  }
-
-  function handlePeerMsg(data) {
-    if (!data || !data.type) return;
-    if (data.type === 'CATCH' && data.id) {
-      const st = ensurePlayer(data.id);
-      st.score = Math.max(st.score, Number(data.score) || 0);
-      st.catches = Math.max(st.catches, Number(data.catches) || 0);
-      const rx = (Number(data.nx) || 0.5) * W;
-      const ry = (Number(data.ny) || 0.5) * H;
-      addCastVisual(rx, ry, data.color || getColorFor(data.id), `+${data.pts || 5}`, null);
-      renderLeaderboard();
-    } else if (data.type === 'SYNC_SCORE' && data.id) {
-      const st = ensurePlayer(data.id);
-      st.score = Math.max(st.score, Number(data.score) || 0);
-      st.catches = Math.max(st.catches, Number(data.catches) || 0);
-      renderLeaderboard();
-    } else if (data.type === 'REACT' && data.emoji) {
-      floatReact(data.emoji);
-    }
-  }
-
-  // === DRAWING ===
-  function drawFish(f, timeSec) {
-    ctx.save();
-    ctx.translate(f.x, f.y);
-    if (f.type.chest) {
-      // Glowing treasure chest
-      ctx.shadowColor = '#facc15';
-      ctx.shadowBlur = 14;
-      ctx.fillStyle = '#b45309';
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(-15, -11, 30, 22, 5);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(-15, -2, 30, 4);
-      ctx.fillRect(-3, -4, 6, 8);
-      ctx.restore();
-      return;
-    }
-
-    if (f.dir < 0) ctx.scale(-1, 1);
-    const wag = Math.sin(timeSec * 8 + f.phase) * 3.5;
-    if (f.type.glow) {
-      ctx.shadowColor = '#f5c962';
-      ctx.shadowBlur = 15;
-    }
-    const r = f.r;
-    // Tail fin
-    ctx.fillStyle = f.type.fin;
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.7, 0);
-    ctx.lineTo(-r * 1.45, -r * 0.55 + wag);
-    ctx.lineTo(-r * 1.45, r * 0.55 + wag);
-    ctx.closePath();
-    ctx.fill();
-
-    // Top dorsal fin
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.2, -r * 0.52);
-    ctx.quadraticCurveTo(r * 0.15, -r * 0.95, r * 0.4, -r * 0.45);
-    ctx.fill();
-
-    // Sleek fish body
-    ctx.fillStyle = f.type.body;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, r, r * 0.58, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Soft belly highlight
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
-    ctx.beginPath();
-    ctx.ellipse(r * 0.1, -r * 0.14, r * 0.62, r * 0.22, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Crisp eye
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(r * 0.52, -r * 0.1, Math.max(2.6, r * 0.16), 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#040b18';
-    ctx.beginPath();
-    ctx.arc(r * 0.57, -r * 0.1, Math.max(1.3, r * 0.08), 0, Math.PI * 2);
-    ctx.fill();
-
-    // Value label pill on rare fish
-    if (f.type.glow) {
-      ctx.scale(f.dir < 0 ? -1 : 1, 1);
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = '#fef08a';
-      ctx.font = '800 9.5px Inter, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`+${f.type.pts}`, 0, -r * 0.78);
-    }
-    ctx.restore();
-  }
-
-  function tick(ts) {
+  function animate(ts) {
+    requestAnimationFrame(animate);
+    if (!renderer || !scene || !camera) return;
     if (!lastTs) lastTs = ts;
     const dt = Math.min(0.05, (ts - lastTs) / 1000);
     lastTs = ts;
-    const tSec = ts / 1000;
+    const t = ts / 1000;
 
-    // Background water gradient
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#0d3b66');
-    bg.addColorStop(0.45, '#072447');
-    bg.addColorStop(1, '#031126');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    // Subtle sunlit shafts
-    ctx.save();
-    for (let i = 0; i < 4; i++) {
-      const sx = ((i + 0.5) / 4) * W + Math.sin(tSec * 0.6 + i) * 18;
-      const g = ctx.createLinearGradient(sx, 0, sx + 28, H * 0.75);
-      g.addColorStop(0, 'rgba(125,211,252,0.11)');
-      g.addColorStop(1, 'rgba(125,211,252,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.moveTo(sx - 18, 0); ctx.lineTo(sx + 18, 0);
-      ctx.lineTo(sx + 54, H * 0.78); ctx.lineTo(sx - 6, H * 0.78);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.restore();
-
-    // Gentle swaying kelp silhouettes on seabed
-    ctx.save();
-    ctx.strokeStyle = 'rgba(16, 185, 129, 0.24)';
-    ctx.lineWidth = 4;
-    ctx.lineCap = 'round';
-    const kelpCount = Math.max(5, Math.floor(W / 85));
-    for (let i = 0; i < kelpCount; i++) {
-      const kx = ((i + 0.5) / kelpCount) * W;
-      const kh = 28 + (i % 3) * 12;
-      const sway = Math.sin(tSec * 1.6 + i) * 7;
-      ctx.beginPath();
-      ctx.moveTo(kx, H);
-      ctx.quadraticCurveTo(kx + sway, H - kh * 0.5, kx + sway * 1.2, H - kh);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // Rising bubbles
-    ctx.fillStyle = 'rgba(186, 230, 253, 0.24)';
-    for (const b of bubbles) {
-      b.y -= b.vy * dt;
-      if (b.y < -6) { b.y = H + 6; b.x = Math.random() * W; }
-      ctx.beginPath();
-      ctx.arc(b.x + Math.sin(tSec * 2 + b.y * 0.05) * 2, b.y, b.r, 0, Math.PI * 2);
-      ctx.fill();
+    // 1. Animate 3D river waves
+    if (waterGeo) {
+      const pos = waterGeo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i);
+        const vy = pos.getY(i);
+        pos.setZ(i, Math.sin(vx * 0.45 + t * 2.1) * 0.08 + Math.cos(vy * 0.55 + t * 1.7) * 0.06);
+      }
+      pos.needsUpdate = true;
     }
 
-    // Update & draw fish
-    const targetCount = W < 460 ? 11 : 16;
-    while (fishes.length < targetCount) spawnFish(false);
-    for (let i = fishes.length - 1; i >= 0; i--) {
-      const f = fishes[i];
-      f.x += f.dir * f.speed * dt;
-      f.y = f.baseY + Math.sin(tSec * 2.2 + f.phase) * 5;
-      if ((f.dir === 1 && f.x > W + 45) || (f.dir === -1 && f.x < -45)) {
-        fishes.splice(i, 1);
-        spawnFish(false);
+    // 2. Move Player Left / Right along Riverbank Road
+    if (myAngler) {
+      const moveDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+      if (moveDir !== 0 && fishState.phase === 'idle') {
+        myAngler.group.position.x = Math.max(-9.5, Math.min(9.5, myAngler.group.position.x + moveDir * 4.8 * dt));
+        myAngler.legL.rotation.x = Math.sin(t * 11) * 0.45;
+        myAngler.legR.rotation.x = -Math.sin(t * 11) * 0.45;
+        moveSyncAcc += dt;
+        if (moveSyncAcc > 0.18) {
+          moveSyncAcc = 0;
+          ensurePlayer(getMyId()).x = myAngler.group.position.x;
+          sendTcp({ type: 'MOVE', id: getMyId(), x: +myAngler.group.position.x.toFixed(2) });
+        }
+      } else {
+        myAngler.legL.rotation.x *= 0.85;
+        myAngler.legR.rotation.x *= 0.85;
+      }
+
+      // Smooth camera follow
+      camera.position.x += (myAngler.group.position.x * 0.55 - camera.position.x) * Math.min(1, dt * 4);
+      camera.lookAt(myAngler.group.position.x * 0.35, 0.5, -2.5);
+
+      // Update fishing line geometry from rod tip to bobber
+      if (myAngler.lineObj.visible) {
+        const tipX = myAngler.group.position.x + 0.28;
+        const tipY = fishState.phase === 'bite' ? (2.95 + Math.sin(t * 28) * 0.12) : 3.05;
+        const tipZ = myAngler.group.position.z - 2.25;
+        myAngler.bobber.position.y = fishState.phase === 'bite' ? (-0.12 + Math.sin(t * 24) * 0.12) : (0.04 + Math.sin(t * 3.5) * 0.05);
+        const pts = myAngler.lineObj.geometry.attributes.position;
+        pts.setXYZ(0, tipX, tipY, tipZ);
+        pts.setXYZ(1, myAngler.bobber.position.x, myAngler.bobber.position.y, myAngler.bobber.position.z);
+        pts.needsUpdate = true;
+      }
+    }
+
+    // Update remote anglers' fishing lines
+    Object.values(remoteAnglers).forEach(ra => {
+      if (ra.lineObj.visible) {
+        ra.bobber.position.y = 0.04 + Math.sin(t * 3.2) * 0.05;
+        const pts = ra.lineObj.geometry.attributes.position;
+        pts.setXYZ(0, ra.group.position.x + 0.28, 3.05, ra.group.position.z - 2.25);
+        pts.setXYZ(1, ra.bobber.position.x, ra.bobber.position.y, ra.bobber.position.z);
+        pts.needsUpdate = true;
+      }
+    });
+
+    // 3. Fishing Timers (5–15s luck wait -> 5s easy bite window)
+    if (fishState.phase === 'waiting') {
+      fishState.waitElapsed += dt;
+      if (fishState.waitElapsed >= fishState.waitTarget) {
+        fishState.phase = 'bite';
+        fishState.biteLeft = 5.0;
+        playFx('bite');
+        if (myAngler) spawnSplashRing(myAngler.bobber.position.x, myAngler.bobber.position.z, 0xfacc15);
+      }
+      updateFishingUI();
+    } else if (fishState.phase === 'bite') {
+      fishState.biteLeft -= dt;
+      if (fishState.biteLeft <= 0) {
+        fishState.phase = 'idle';
+        if (myAngler) { myAngler.bobber.visible = false; myAngler.lineObj.visible = false; }
+        showBanner('💨 Fish slipped away! Cast again!');
+      }
+      updateFishingUI();
+    }
+
+    // 4. Road Walkers ("রাস্তা দিয়ে মানুষ যাওয়া আসা করবে")
+    for (const w of roadWalkers) {
+      w.obj.group.position.x += w.dir * w.speed * dt;
+      w.obj.legL.rotation.x = Math.sin(t * 7 + w.phase) * 0.45;
+      w.obj.legR.rotation.x = -Math.sin(t * 7 + w.phase) * 0.45;
+      if (w.dir === 1 && w.obj.group.position.x > 16) { w.dir = -1; w.obj.group.rotation.y = -Math.PI / 2; }
+      if (w.dir === -1 && w.obj.group.position.x < -16) { w.dir = 1; w.obj.group.rotation.y = Math.PI / 2; }
+    }
+
+    // 5. Underwater Swimming Fish
+    for (const uf of underFish) {
+      uf.mesh.position.x += uf.dir * uf.speed * dt;
+      uf.mesh.position.z = uf.baseZ + Math.sin(t * 1.4 + uf.phase) * 0.35;
+      if (uf.dir === 1 && uf.mesh.position.x > 14) uf.mesh.position.x = -14;
+      if (uf.dir === -1 && uf.mesh.position.x < -14) uf.mesh.position.x = 14;
+    }
+
+    // 6. Periodic Fish Jumps (1–2 fish jump out every 30 seconds!)
+    fishState.nextJumpIn -= dt;
+    if (fishState.nextJumpIn <= 0) {
+      fishState.nextJumpIn = 30;
+      spawnJumpingFish(Math.random() < 0.5 ? 1 : 2);
+    }
+    for (let i = jumpFish.length - 1; i >= 0; i--) {
+      const jf = jumpFish[i];
+      jf.t += dt;
+      const p = jf.t / jf.dur;
+      if (p >= 1) {
+        spawnSplashRing(jf.mesh.position.x, jf.sz, 0xbae6fd);
+        scene.remove(jf.mesh);
+        jumpFish.splice(i, 1);
         continue;
       }
-      drawFish(f, tSec);
+      jf.mesh.position.x = jf.sx + jf.dir * p * 3.4;
+      jf.mesh.position.y = Math.sin(p * Math.PI) * jf.peak - 0.3;
+      jf.mesh.rotation.z = jf.dir * (0.7 - p * 1.4);
+      jf.mesh.rotation.y = jf.dir < 0 ? Math.PI : 0;
     }
 
-    // Active fishing lines (local + multiplayer!)
-    for (let i = casts.length - 1; i >= 0; i--) {
-      const c = casts[i];
-      c.t += dt;
-      const p = Math.min(1, c.t / c.dur);
-      const curX = c.sx + (c.tx - c.sx) * (1 - p * 0.35);
-      const curY = c.ty * (1 - p * 0.72);
-      ctx.save();
-      ctx.strokeStyle = c.color;
-      ctx.lineWidth = 2;
-      ctx.globalAlpha = 1 - p * 0.85;
-      ctx.beginPath();
-      ctx.moveTo(c.sx, 0);
-      ctx.lineTo(curX, curY);
-      ctx.stroke();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(curX, curY, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      if (c.t >= c.dur) casts.splice(i, 1);
+    // 7. Expanding Water Splash Rings
+    for (let i = splashRings.length - 1; i >= 0; i--) {
+      const sr = splashRings[i];
+      sr.age += dt;
+      const s = 1 + sr.age * 4.5;
+      sr.mesh.scale.set(s, s, 1);
+      sr.mesh.material.opacity = Math.max(0, 0.85 - sr.age * 1.1);
+      if (sr.age > 0.8) { scene.remove(sr.mesh); splashRings.splice(i, 1); }
     }
 
-    // Water ripples
-    for (let i = ripples.length - 1; i >= 0; i--) {
-      const r = ripples[i];
-      r.r += 70 * dt;
-      r.alpha -= 1.6 * dt;
-      if (r.alpha <= 0 || r.r >= r.maxR) { ripples.splice(i, 1); continue; }
-      ctx.save();
-      ctx.strokeStyle = r.color;
-      ctx.globalAlpha = Math.max(0, r.alpha);
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Floating score popups
-    for (let i = popups.length - 1; i >= 0; i--) {
-      const p = popups[i];
-      p.y += p.vy * dt;
-      p.alpha -= 1.05 * dt;
-      if (p.alpha <= 0) { popups.splice(i, 1); continue; }
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, p.alpha);
-      ctx.font = '900 15px Inter, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#040b18';
-      ctx.fillText(p.text, p.x + 1, p.y + 1);
-      ctx.fillStyle = p.color;
-      ctx.fillText(p.text, p.x, p.y);
-      ctx.restore();
-    }
-
-    requestAnimationFrame(tick);
+    renderer.render(scene, camera);
   }
 
-  // === POINTER, TOUCH, BUTTON & KEYBOARD CONTROLS ===
-  canvas.addEventListener('pointerdown', e => {
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    catchAt(x, y);
-  });
-
-  document.getElementById('btnCast').addEventListener('click', autoCastNearest);
-  window.addEventListener('keydown', e => {
-    if (e.code === 'Space') { e.preventDefault(); autoCastNearest(); }
-  });
-
-  document.getElementById('btnSfx').addEventListener('click', () => {
-    sfxOn = !sfxOn;
-    const b = document.getElementById('btnSfx');
-    b.textContent = sfxOn ? 'SFX On' : 'SFX Off';
-    b.classList.toggle('active', sfxOn);
-    if (sfxOn) playFx('catch');
-  });
-
-  document.getElementById('btnReset').addEventListener('click', () => {
-    const myId = getMyId();
-    f4t.scores[myId] = { score: 0, catches: 0 };
-    combo = 0;
-    document.getElementById('catchHint').textContent = '🎣 Tap any fish to catch!';
-    renderLeaderboard();
-    sendTcp({ type: 'SYNC_SCORE', id: myId, score: 0, catches: 0 });
-  });
-
-  document.querySelectorAll('.react-btn[data-react]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const emoji = btn.getAttribute('data-react');
-      playFx('splash');
-      floatReact(emoji);
-      sendTcp({ type: 'REACT', emoji });
-    });
-  });
-
-  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('resize', resize3D);
   window.onload = () => {
     initF4T();
-    resizeCanvas();
+    init3D();
     renderLeaderboard();
-    requestAnimationFrame(tick);
+    updateFishingUI();
+    requestAnimationFrame(animate);
   };
 })();
 </script>
