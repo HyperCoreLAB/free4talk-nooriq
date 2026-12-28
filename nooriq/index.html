@@ -42,48 +42,45 @@
 
     /* Floating Compact Rounded Top Stack */
     .top-stack {
-      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-      width: min(760px, calc(100% - 16px));
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+      max-width: calc(100% - 14px);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
       pointer-events: none; z-index: 12;
     }
     .hdr {
       pointer-events: auto;
-      width: 100%; display: flex; align-items: center; gap: 7px;
-      padding: 4px 7px 4px 5px; border-radius: 999px;
+      width: fit-content; max-width: 100%;
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2.5px 5px 2.5px 4px; border-radius: 999px;
     }
-    .brand { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .brand { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .brand-logo {
-      width: 22px; height: 22px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      width: 17px; height: 17px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
       border: 1px solid rgba(255,255,255,0.48);
     }
     .brand-logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
-    .brand-title { font-size: 11.5px; font-weight: 700; letter-spacing: -0.025em; white-space: nowrap; }
+    .brand-title { font-size: 10px; font-weight: 700; letter-spacing: -0.025em; white-space: nowrap; }
     .brand-title span { color: var(--gold); font-weight: 800; }
     .live-pill {
-      padding: 1.5px 6px; border-radius: 999px; font-size: 8.5px; font-weight: 700;
+      padding: 1px 5px; border-radius: 999px; font-size: 8px; font-weight: 700;
       background: rgba(52, 211, 153, 0.24); border: 1px solid rgba(110, 231, 183, 0.48);
       color: #ecfdf5; white-space: nowrap;
     }
     .bar-sep {
-      width: 1px; height: 16px; background: rgba(255,255,255,0.22); flex-shrink: 0;
+      width: 1px; height: 12px; background: rgba(255,255,255,0.22); flex-shrink: 0;
     }
-    .hdr-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .hdr-right { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
     .pill-btn {
-      padding: 3px 7px; border-radius: 999px;
+      padding: 2px 6px; border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.22);
       background: rgba(255, 255, 255, 0.13); color: #f8fafc;
-      font-size: 9px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      font-size: 8.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
       transition: background 0.16s var(--spring), transform 0.12s var(--spring);
     }
     .pill-btn:hover { background: rgba(255, 255, 255, 0.24); }
     .pill-btn:active { transform: scale(0.94); }
     .pill-btn.active { background: rgba(56, 189, 248, 0.36); border-color: rgba(125, 211, 252, 0.7); }
-    .board-scroll {
-      display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0;
-      overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-    }
+    .board-scroll { display: none; }
     .board-scroll::-webkit-scrollbar { display: none; }
     .p-card {
       flex-shrink: 0; display: flex; align-items: center; gap: 4px;
@@ -111,9 +108,9 @@
     .p-fish { color: #bae6fd; font-size: 9px; font-weight: 700; }
     .p-pts { color: var(--gold); font-size: 10px; font-weight: 800; }
     .timer-chip {
-      flex-shrink: 0; padding: 2px 8px; border-radius: 999px;
+      flex-shrink: 0; padding: 2px 6px; border-radius: 999px;
       background: rgba(14, 165, 233, 0.28); border: 1px solid rgba(125,211,252,0.55);
-      font-size: 10px; font-weight: 800; color: #f0f9ff; white-space: nowrap;
+      font-size: 8.5px; font-weight: 800; color: #f0f9ff; white-space: nowrap;
       cursor: pointer;
     }
     .timer-chip.urgent {
@@ -121,10 +118,97 @@
       animation: pulseBite 0.5s ease-in-out infinite alternate;
     }
 
+    /* Left-Side Floating iOS 27 Liquid Glass Live Leaderboard (Animated Position Reordering!) */
+    .rank-panel {
+      position: absolute; top: 54px; left: 10px; z-index: 12;
+      width: 186px; max-height: calc(100% - 140px);
+      border-radius: 20px; padding: 8px 8px 7px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.22), rgba(15, 28, 52, 0.44));
+      backdrop-filter: blur(26px) saturate(210%);
+      -webkit-backdrop-filter: blur(26px) saturate(210%);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.46), 0 12px 32px rgba(4, 14, 34, 0.28);
+      display: flex; flex-direction: column; gap: 6px;
+      transition: transform 0.28s var(--spring), opacity 0.22s var(--spring);
+    }
+    .rank-panel.collapsed {
+      opacity: 0; pointer-events: none; transform: translateX(-18px) scale(0.96);
+    }
+    .rank-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 3px;
+    }
+    .rank-hdr-title {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 10.5px; font-weight: 700; color: #ffffff; letter-spacing: -0.02em;
+    }
+    .ios-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #30d158; box-shadow: 0 0 8px #30d158;
+    }
+    .rank-count {
+      font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.82);
+      padding: 1px 6px; border-radius: 999px;
+      background: rgba(255,255,255,0.16);
+    }
+    .rank-list-scroll {
+      overflow-y: auto; overflow-x: hidden; max-height: 210px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .rank-list-scroll::-webkit-scrollbar { display: none; }
+    .rank-track {
+      position: relative; width: 100%; min-height: 34px;
+    }
+    .rank-row {
+      position: absolute; left: 0; right: 0; top: 0; height: 32px;
+      display: flex; align-items: center; justify-content: space-between; gap: 5px;
+      padding: 0 7px 0 5px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      transition: transform 0.42s var(--spring), background 0.25s, border-color 0.25s;
+      will-change: transform;
+    }
+    .rank-row.is-first {
+      background: linear-gradient(135deg, rgba(255, 214, 10, 0.34), rgba(50, 173, 230, 0.22));
+      border-color: rgba(255, 214, 10, 0.72);
+    }
+    .rank-row.is-me {
+      background: linear-gradient(135deg, rgba(10, 132, 255, 0.34), rgba(50, 173, 230, 0.24));
+      border-color: rgba(100, 210, 255, 0.85);
+    }
+    .rank-row.is-first.is-me {
+      background: linear-gradient(135deg, rgba(255, 214, 10, 0.38), rgba(10, 132, 255, 0.32));
+      border-color: rgba(255, 214, 10, 0.86);
+    }
+    .rr-left { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1; }
+    .rr-pos {
+      min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 800; flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.38); color: #f8fafc;
+    }
+    .rr-pos.p1 { background: #ffd60a; color: #1c1c1e; }
+    .rr-pos.p2 { background: #e5e5ea; color: #1c1c1e; }
+    .rr-pos.p3 { background: #ff9f0a; color: #1c1c1e; }
+    .rr-av {
+      width: 18px; height: 18px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8px; font-weight: 800; color: #04101f;
+      border: 1px solid rgba(255,255,255,0.45);
+    }
+    .rr-name {
+      font-size: 10.5px; font-weight: 700; color: #ffffff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .rr-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .rr-fish { font-size: 9px; font-weight: 700; color: #bae6fd; }
+    .rr-pts { font-size: 11px; font-weight: 800; color: #ffd60a; min-width: 22px; text-align: right; }
+
     /* Subtle iOS Status Pill */
     .status-pill {
       pointer-events: none;
-      padding: 3px 11px; border-radius: 999px; font-size: 10px; font-weight: 600;
+      padding: 2px 9px; border-radius: 999px; font-size: 9px; font-weight: 600;
       color: #f8fafc; white-space: nowrap;
     }
     .status-pill.bite {
@@ -319,6 +403,10 @@
       .pill-btn { padding: 2.5px 5.5px; font-size: 8.5px; }
       .timer-chip { font-size: 8.5px; padding: 2px 6px; }
       .p-card { font-size: 9px; padding: 1.5px 6px 1.5px 3px; }
+      .rank-panel { top: 46px; left: 7px; width: 152px; padding: 6px; border-radius: 16px; }
+      .rank-row { height: 29px; border-radius: 10px; }
+      .rr-name { font-size: 9.5px; }
+      .rr-pts { font-size: 10px; }
       .angler-fab { font-size: 10px; padding: 4px 10px; }
       .bottom-stack { bottom: 6px; width: calc(100% - 14px); }
       .dock { padding: 3px 5px; gap: 4px; }
@@ -344,6 +432,7 @@
         <div id="boardScroll" class="board-scroll"></div>
         <div class="hdr-right">
           <button id="timerPill" type="button" class="timer-chip tabular" title="Click to change round time">🏆 02:00</button>
+          <button id="btnRankToggle" type="button" class="pill-btn active" title="Show/Hide Live Leaderboard">Ranks</button>
           <button id="btnRules" type="button" class="pill-btn">Rules</button>
           <button id="btnSfx" type="button" class="pill-btn active">SFX</button>
           <button id="btnReset" type="button" class="pill-btn" title="Reset Round">↻</button>
@@ -352,6 +441,17 @@
 
       <div id="statusPill" class="status-pill liquid-glass">Cast near a fish for an instant bite!</div>
     </div>
+
+    <!-- Left-Side Floating iOS 27 Liquid Glass Animated Live Leaderboard -->
+    <aside id="rankPanel" class="rank-panel" aria-label="Live Player Rankings">
+      <div class="rank-hdr">
+        <div class="rank-hdr-title"><span class="ios-dot"></span>Leaderboard</div>
+        <span id="rankCount" class="rank-count tabular">1</span>
+      </div>
+      <div class="rank-list-scroll">
+        <div id="rankTrack" class="rank-track"></div>
+      </div>
+    </aside>
 
     <!-- Floating Action Button Hovering Directly Above the Fisherman -->
     <button id="anglerFab" type="button" class="angler-fab">🎣 Cast Rod</button>
@@ -608,6 +708,88 @@
         if (pEl) pEl.textContent = `${p.score}`;
       });
     }
+    // Update Left-Side iOS 27 Animated Vertical Leaderboard (smoothly slides rows up/down by score!)
+    const rCount = document.getElementById('rankCount');
+    if (rCount) rCount.textContent = `${list.length}`;
+    const track = document.getElementById('rankTrack');
+    if (track) {
+      const compact = window.innerWidth <= 720 || window.innerHeight <= 520;
+      const rowStep = compact ? 33 : 36;
+      track.style.height = `${Math.max(rowStep, list.length * rowStep)}px`;
+
+      const activeIds = new Set(list.map(p => p.id));
+      Array.from(track.children).forEach(el => {
+        if (!activeIds.has(el.dataset.pid)) el.remove();
+      });
+
+      list.forEach((p, idx) => {
+        let row = document.getElementById(`rr-${p.id}`);
+        if (!row) {
+          row = document.createElement('div');
+          row.className = 'rank-row';
+          row.id = `rr-${p.id}`;
+          row.dataset.pid = p.id;
+
+          const left = document.createElement('div');
+          left.className = 'rr-left';
+          const pos = document.createElement('span');
+          pos.className = 'rr-pos tabular';
+          pos.id = `rrp-${p.id}`;
+          left.appendChild(pos);
+
+          const av = document.createElement('div');
+          av.className = 'rr-av';
+          av.style.background = HEX_STR[p.colorIdx % HEX_STR.length];
+          if (p.id !== 'local_me') {
+            av.appendChild(makeClientIframe('avatar', p.id, { width: '18px', height: '18px', overflow: 'hidden' }));
+          } else {
+            av.textContent = 'ME';
+          }
+          left.appendChild(av);
+
+          if (p.id !== 'local_me') {
+            left.appendChild(makeClientIframe('name', p.id, {
+              color: '#ffffff', fontSize: '10px', fontWeight: '700', lineHeight: '15px',
+              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '64px', height: '15px'
+            }));
+          } else {
+            const nm = document.createElement('span');
+            nm.className = 'rr-name';
+            nm.textContent = 'You';
+            left.appendChild(nm);
+          }
+
+          const right = document.createElement('div');
+          right.className = 'rr-right tabular';
+          const fEl = document.createElement('span');
+          fEl.className = 'rr-fish';
+          fEl.id = `rrf-${p.id}`;
+          const ptsEl = document.createElement('span');
+          ptsEl.className = 'rr-pts';
+          ptsEl.id = `rrs-${p.id}`;
+          right.append(fEl, ptsEl);
+
+          row.append(left, right);
+          track.appendChild(row);
+        }
+
+        // Smoothly slide row to its exact rank slot based on live score!
+        row.style.transform = `translateY(${idx * rowStep}px)`;
+        row.classList.toggle('is-first', idx === 0 && p.score > 0);
+        row.classList.toggle('is-me', p.id === myId);
+
+        const posEl = document.getElementById(`rrp-${p.id}`);
+        if (posEl) {
+          posEl.textContent = idx === 0 ? '👑' : `${idx + 1}`;
+          posEl.className = `rr-pos tabular ${idx === 0 ? 'p1' : idx === 1 ? 'p2' : idx === 2 ? 'p3' : ''}`;
+        }
+        const fEl = document.getElementById(`rrf-${p.id}`);
+        if (fEl) fEl.textContent = `🐟${p.catches}`;
+        const ptsEl = document.getElementById(`rrs-${p.id}`);
+        if (ptsEl) ptsEl.textContent = `${p.score}`;
+      });
+    }
+
     syncRemoteAnglers();
   }
 
@@ -1211,6 +1393,12 @@
     if (broadcast) sendTcp({ type: 'NEW_ROUND', id: getMyId(), dur: roundDuration });
   }
   document.getElementById('btnNextRound').addEventListener('click', () => startNewDerbyRound(true));
+  document.getElementById('btnRankToggle').addEventListener('click', () => {
+    const p = document.getElementById('rankPanel');
+    const b = document.getElementById('btnRankToggle');
+    const isHidden = p.classList.toggle('collapsed');
+    b.classList.toggle('active', !isHidden);
+  });
   document.getElementById('btnRules').addEventListener('click', () => document.getElementById('rulesOverlay').classList.add('show'));
   document.getElementById('btnCloseRules').addEventListener('click', () => document.getElementById('rulesOverlay').classList.remove('show'));
 
