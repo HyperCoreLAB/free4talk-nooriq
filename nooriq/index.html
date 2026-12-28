@@ -422,53 +422,97 @@
     .overhead-layer.hidden { display: none; }
     .overhead-tag {
       position: absolute; left: 0; top: 0;
-      display: inline-flex; align-items: center; gap: 3.5px;
-      padding: 1.5px 5px 1.5px 2px; border-radius: 999px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(10, 25, 48, 0.54));
-      backdrop-filter: blur(18px) saturate(200%);
-      -webkit-backdrop-filter: blur(18px) saturate(200%);
-      border: 1px solid rgba(186, 230, 253, 0.52);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.58), 0 4px 12px rgba(4, 14, 34, 0.26);
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 1px 3.5px 1px 1.5px; border-radius: 999px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(10, 25, 48, 0.58));
+      backdrop-filter: blur(14px) saturate(190%);
+      -webkit-backdrop-filter: blur(14px) saturate(190%);
+      border: 0.75px solid rgba(255, 255, 255, 0.44);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.48), 0 2px 8px rgba(4, 14, 34, 0.28);
       white-space: nowrap; will-change: transform;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .overhead-tag.is-active {
-      border-color: rgba(125, 211, 252, 0.88);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.72), 0 4px 14px rgba(56, 189, 248, 0.36);
-    }
-    .overhead-tag::after {
-      content: ''; position: absolute; left: 50%; bottom: -3.5px; transform: translateX(-50%);
-      width: 3px; height: 3px; border-radius: 50%;
-      background: rgba(186, 230, 253, 0.92);
-      box-shadow: 0 0 5px rgba(56, 189, 248, 0.85);
+      border-color: rgba(125, 211, 252, 0.90);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.72), 0 2px 10px rgba(56, 189, 248, 0.38);
     }
     .ot-av {
-      width: 14px; height: 14px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      width: 11px; height: 11px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center;
-      font-size: 6.5px; font-weight: 800; color: #04101f;
-      border: 1px solid rgba(255,255,255,0.72);
+      font-size: 5.5px; font-weight: 800; color: #04101f;
+      border: 0.75px solid rgba(255,255,255,0.75);
     }
-    .ot-meta { display: inline-flex; align-items: center; gap: 3px; line-height: 1; }
-    .ot-name { font-size: 7.8px; font-weight: 700; color: #ffffff; max-width: 48px; overflow: hidden; text-overflow: ellipsis; }
+    .ot-meta { display: inline-flex; align-items: center; gap: 2px; line-height: 1; }
+    .ot-name { font-size: 6.5px; font-weight: 700; color: #ffffff; max-width: 34px; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+
+    /* iOS 27 Liquid Glass Side-Middle Floating Controls (Left Middle & Right Middle) */
+    .side-ctrl-dock {
+      position: absolute; top: 50%; z-index: 15;
+      transform: translateY(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 6px 5px; border-radius: 999px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.14));
+      backdrop-filter: blur(26px) saturate(215%);
+      -webkit-backdrop-filter: blur(26px) saturate(215%);
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.80), 0 10px 26px rgba(4, 14, 34, 0.24);
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    .side-ctrl-dock.left-mid { left: 8px; }
+    .side-ctrl-dock.right-mid { right: 8px; }
+    .side-sep {
+      width: 18px; height: 1px;
+      background: rgba(255, 255, 255, 0.34);
+    }
+    .side-mv-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.58);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.44), rgba(255, 255, 255, 0.18));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.84), 0 4px 12px rgba(4, 14, 34, 0.18);
+      color: #ffffff; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s ease, box-shadow 0.14s ease;
+    }
+    .side-mv-btn.aim-sm {
+      width: 30px; height: 30px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.08));
+      border-color: rgba(255, 255, 255, 0.40);
+    }
+    .side-mv-btn:hover {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.26));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 6px 16px rgba(4, 14, 34, 0.24);
+    }
+    .side-mv-btn:active {
+      transform: scale(0.88);
+      background: rgba(255, 255, 255, 0.68);
+      color: #0f172a;
+    }
+    @media (max-width: 520px) {
+      .side-ctrl-dock { padding: 5px 4px; gap: 5px; }
+      .side-ctrl-dock.left-mid { left: 6px; }
+      .side-ctrl-dock.right-mid { right: 6px; }
+      .side-mv-btn { width: 38px; height: 38px; }
+      .side-mv-btn.aim-sm { width: 30px; height: 30px; }
+    }
     .ot-act {
       display: inline-flex; align-items: center; gap: 3px;
       font-size: 7.2px; font-weight: 700; color: rgba(224, 242, 254, 0.92);
       letter-spacing: 0.01em;
     }
     .ot-gen {
-      font-size: 7px; font-weight: 800; line-height: 1; padding: 1px 3.5px;
+      font-size: 6px; font-weight: 800; line-height: 1; padding: 0.5px 2px;
       border-radius: 999px; flex-shrink: 0; letter-spacing: 0;
     }
     .ot-gen.male {
-      background: rgba(56, 189, 248, 0.30); color: #bae6fd;
-      border: 0.5px solid rgba(125, 211, 252, 0.58);
+      background: rgba(56, 189, 248, 0.32); color: #bae6fd;
+      border: 0.5px solid rgba(125, 211, 252, 0.62);
     }
     .ot-gen.female {
-      background: rgba(244, 114, 182, 0.32); color: #fbcfe8;
-      border: 0.5px solid rgba(249, 168, 212, 0.62);
+      background: rgba(244, 114, 182, 0.34); color: #fbcfe8;
+      border: 0.5px solid rgba(249, 168, 212, 0.66);
     }
     .ot-dot {
-      width: 4.5px; height: 4.5px; border-radius: 50%; background: #34d399;
+      width: 3.5px; height: 3.5px; border-radius: 50%; background: #34d399;
       box-shadow: 0 0 6px #34d399; flex-shrink: 0;
     }
     .ot-dot.bite { background: #facc15; box-shadow: 0 0 7px #facc15; }
@@ -681,18 +725,21 @@
       <div class="wait-track"><div id="waitFill" class="wait-fill"></div></div>
     </div>
 
+    <!-- iOS 27 Liquid Glass Left-Middle & Right-Middle Floating Controls -->
+    <div class="side-ctrl-dock left-mid" title="Move &amp; Aim Left">
+      <button id="btnLeft" type="button" class="side-mv-btn" aria-label="Move Left"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <div class="side-sep"></div>
+      <button id="btnAimL" type="button" class="side-mv-btn aim-sm" aria-label="Aim Rod Left"><svg class="sf-ico-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+    </div>
+    <div class="side-ctrl-dock right-mid" title="Move &amp; Aim Right">
+      <button id="btnRight" type="button" class="side-mv-btn" aria-label="Move Right"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+      <div class="side-sep"></div>
+      <button id="btnAimR" type="button" class="side-mv-btn aim-sm" aria-label="Aim Rod Right"><svg class="sf-ico-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+    </div>
+
     <!-- Split iOS 27 Liquid Glass Bottom Control Capsules -->
     <div class="bottom-stack">
       <div class="split-dock">
-        <!-- Left Split Capsule: Walk + Borshi Aim -->
-        <div class="glass-capsule" title="Walk &amp; Aim Borshi">
-          <button id="btnLeft" type="button" class="mv-btn" aria-label="Move Left"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-          <button id="btnRight" type="button" class="mv-btn" aria-label="Move Right"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
-          <div class="cap-sep"></div>
-          <button id="btnAimL" type="button" class="mv-btn" aria-label="Aim Rod Left"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
-          <button id="btnAimR" type="button" class="mv-btn" aria-label="Aim Rod Right"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
-        </div>
-
         <!-- Center Split Capsule: Primary iOS 27 Cast / Lift Action -->
         <button id="btnCast" type="button" class="cast-btn"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M12 2v12a4 4 0 0 0 8 0v-2"/><path d="M18 14l2-2 2 2"/></svg><span id="castLabel">Cast Rod</span></button>
 
@@ -777,19 +824,45 @@
   let minimized = false;
 
   let cachedEnglishVoice = null;
+  let cachedVoiceIsMale = false;
+  let mobileSpeechUnlocked = false;
+  function unlockMobileSpeech() {
+    if (mobileSpeechUnlocked) return;
+    try {
+      if (!('speechSynthesis' in window)) return;
+      const synth = window.speechSynthesis;
+      synth.getVoices();
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      u.rate = 10;
+      synth.speak(u);
+      mobileSpeechUnlocked = true;
+    } catch (_) {}
+  }
+  window.addEventListener('pointerdown', unlockMobileSpeech, { passive: true, once: true });
+  window.addEventListener('click', unlockMobileSpeech, { passive: true, once: true });
+
   function pickEnglishVoice() {
     try {
       if (!('speechSynthesis' in window)) return null;
       const voices = window.speechSynthesis.getVoices() || [];
       if (!voices.length) return null;
       const isEn = v => /^en([-_]|$)/i.test(v.lang || '');
-      const isFemale = v => /Female|Samantha|Victoria|Karen|Moira|Tessa|Fiona|Zira|Aria|Jenny|Michelle|Sara|Ana|Susan|Hazel|Catherine|Libby|Sonia|Maisie|Natasha|Clara|Emily|Neerja|Ava|Nicky|Allison|Martha|Serena|Shelley|Sandy/i.test(v.name || '');
-      const isNaturalMale = v => /Google UK English Male|Google US English.*Male|Microsoft Guy|Microsoft Ryan|Microsoft Andrew|Microsoft Brian|Microsoft Christopher|Microsoft Eric|Microsoft Steffan|Microsoft Davis|Microsoft Tony|Microsoft George|Microsoft David|Daniel|Arthur|Alex|Aaron|Oliver|Tom|Matthew|Joey|Liam|Nathan|Mark|James|Gordon|Rishi|Male/i.test(v.name || '');
+      // Include Android Google TTS male voice IDs (gbb, gbd, rjs, iom, tpd, aub, aud, end) & exclude female IDs (sfg, tpf, iob, gba, gbc, tpc, iol)
+      const isFemale = v => /Female|Samantha|Victoria|Karen|Moira|Tessa|Fiona|Zira|Aria|Jenny|Michelle|Sara|Ana|Susan|Hazel|Catherine|Libby|Sonia|Maisie|Natasha|Clara|Emily|Neerja|Ava|Nicky|Allison|Martha|Serena|Shelley|Sandy|^Google US English$|en-us-x-(sfg|tpf|iob|tpc|iol)|en-gb-x-(gba|gbc|fis)|en-au-x-(aua|auc)/i.test((v.name || '') + ' ' + (v.voiceURI || ''));
+      const isNaturalMale = v => /Google UK English Male|Google US English.*Male|Microsoft Guy|Microsoft Ryan|Microsoft Andrew|Microsoft Brian|Microsoft Christopher|Microsoft Eric|Microsoft Steffan|Microsoft Davis|Microsoft Tony|Microsoft George|Microsoft David|Daniel|Arthur|Alex|Aaron|Oliver|Tom|Matthew|Joey|Liam|Nathan|Mark|James|Gordon|Rishi|Male|en-gb-x-(gbb|gbd|rjs)|en-us-x-(iom|tpd)|en-au-x-(aub|aud)|en-in-x-(end|ene)/i.test((v.name || '') + ' ' + (v.voiceURI || ''));
       const enVoices = voices.filter(isEn);
+      const maleMatch =
+        enVoices.find(v => isNaturalMale(v) && /Natural|Neural|Online|Enhanced|Premium|Google|local|network/i.test((v.name || '') + ' ' + (v.voiceURI || ''))) ||
+        enVoices.find(v => isNaturalMale(v) && !isFemale(v));
+      if (maleMatch) {
+        cachedEnglishVoice = maleMatch;
+        cachedVoiceIsMale = true;
+        return cachedEnglishVoice;
+      }
+      cachedVoiceIsMale = false;
       cachedEnglishVoice =
-        enVoices.find(v => isNaturalMale(v) && /Natural|Neural|Online|Enhanced|Premium|Google/i.test(v.name || '')) ||
-        enVoices.find(v => isNaturalMale(v) && !isFemale(v)) ||
-        enVoices.find(v => /^en[-_](US|GB)$/i.test(v.lang || '') && !isFemale(v)) ||
+        enVoices.find(v => /^en[-_](GB|US)$/i.test(v.lang || '') && !isFemale(v)) ||
         enVoices.find(v => !isFemale(v)) ||
         enVoices[0] ||
         null;
@@ -802,24 +875,33 @@
     }
   } catch (_) {}
 
+  let speechDelayTimer = null;
   function speakEnglishVoice(text) {
     if (!sfxOn || minimized || !text) return;
     try {
       if (!('speechSynthesis' in window)) return;
       const synth = window.speechSynthesis;
-      synth.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      const voice = cachedEnglishVoice || pickEnglishVoice();
-      if (voice) {
-        utter.voice = voice;
-        utter.lang = voice.lang || 'en-US';
-      } else {
-        utter.lang = 'en-US';
-      }
-      utter.rate = 0.93;
-      utter.pitch = 0.84;
-      utter.volume = 0.96;
-      synth.speak(utter);
+      if (speechDelayTimer) clearTimeout(speechDelayTimer);
+      try { synth.cancel(); } catch (_) {}
+      try { if (synth.paused) synth.resume(); } catch (_) {}
+      speechDelayTimer = setTimeout(() => {
+        try {
+          const utter = new SpeechSynthesisUtterance(text);
+          const voice = cachedEnglishVoice || pickEnglishVoice();
+          if (voice) {
+            utter.voice = voice;
+            utter.lang = voice.lang || 'en-GB';
+          } else {
+            utter.lang = 'en-GB';
+          }
+          utter.rate = 0.92;
+          // Confirmed male voice uses natural 0.88 pitch; fallback generic voice drops to deep 0.68 male pitch
+          utter.pitch = cachedVoiceIsMale ? 0.88 : 0.68;
+          utter.volume = 1.0;
+          if (synth.paused) synth.resume();
+          synth.speak(utter);
+        } catch (_) {}
+      }, 45);
     } catch (_) {}
   }
 
@@ -985,7 +1067,7 @@
     if (ids.size === 0) ids.add('local_me');
     return Array.from(ids).map(id => {
       const st = ensurePlayer(id);
-      return { id, score: st.score, catches: st.catches, x: st.x, colorIdx: st.colorIdx };
+      return { id, score: st.score, catches: st.catches, x: st.x, colorIdx: st.colorIdx, gender: st.gender || 'male' };
     }).sort((a, b) => b.score - a.score || b.catches - a.catches);
   }
 
@@ -2142,7 +2224,7 @@
     av.className = 'ot-av';
     av.style.background = isMe ? '#38bdf8' : ['#a78bfa','#34d399','#fb923c','#f472b6','#facc15'][p.colorIdx % 5];
     if (id !== 'local_me' && f4t.isEmbedded) {
-      av.appendChild(makeClientIframe('avatar', id, { width: '14px', height: '14px', overflow: 'hidden' }));
+      av.appendChild(makeClientIframe('avatar', id, { width: '11px', height: '11px', overflow: 'hidden' }));
     } else {
       av.textContent = isMe ? getMyInitials() : (p.name ? p.name.slice(0, 2).toUpperCase() : `P${(p.colorIdx % 9) + 1}`);
     }
@@ -2154,8 +2236,8 @@
     nameEl.className = 'ot-name';
     if (id !== 'local_me' && f4t.isEmbedded) {
       nameEl.appendChild(makeClientIframe('name', id, {
-        color: '#ffffff', fontSize: '7.5px', fontWeight: '700', lineHeight: '11px',
-        whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '44px', height: '11px'
+        color: '#ffffff', fontSize: '6.5px', fontWeight: '700', lineHeight: '9px',
+        whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '32px', height: '9px'
       }));
     } else {
       nameEl.textContent = isMe ? getMyDisplayName() : (p.name || 'Angler');
@@ -2175,14 +2257,14 @@
     if (!showOverheadTags || !anglerObj || !camera) return;
     const tag = getOrCreateOverheadTag(id, isMe);
     if (!tag) return;
-    // Place right near the angler's head so all names stay clear & non-overlapping on mobile!
-    const yOff = isMe ? 2.15 : 2.12;
-    projVec.set(anglerObj.group.position.x, anglerObj.group.position.y + yOff, anglerObj.group.position.z);
+    // Place compact head-sized tag directly on the angler's shirt/abaya back (not above head)
+    const yOff = 1.06;
+    projVec.set(anglerObj.group.position.x, anglerObj.group.position.y + yOff, anglerObj.group.position.z + 0.14);
     projVec.project(camera);
     const rect = worldBox.getBoundingClientRect();
-    const tx = Math.max(36, Math.min(rect.width - 36, (projVec.x * 0.5 + 0.5) * rect.width));
-    const ty = Math.max(44, Math.min(rect.height - 84, (-projVec.y * 0.5 + 0.5) * rect.height));
-    tag.el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) translate(-50%, -100%)`;
+    const tx = Math.max(28, Math.min(rect.width - 28, (projVec.x * 0.5 + 0.5) * rect.width));
+    const ty = Math.max(44, Math.min(rect.height - 56, (-projVec.y * 0.5 + 0.5) * rect.height));
+    tag.el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) translate(-50%, -50%)`;
     const pGen = isMe ? myGender : ((f4t.players[id] && f4t.players[id].gender === 'female') ? 'female' : 'male');
     if (tag.gen) {
       tag.gen.className = 'ot-gen ' + pGen;
@@ -2258,6 +2340,7 @@
       scene.add(myAngler.group);
       for (let i = 0; i < Math.min(oldBucketCount, 12); i++) addFishToBucket(myAngler, rollLuckyFish());
     }
+    unlockMobileSpeech();
     document.getElementById('genderOverlay').classList.remove('show');
     broadcastMySync();
   }
