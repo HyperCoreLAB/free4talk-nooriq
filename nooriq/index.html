@@ -1021,12 +1021,26 @@
   // === PERSISTED BEST SCORE ===
   let bestScore = 0;
   try { bestScore = Number(localStorage.getItem('nooriq_3dfish_best') || '0') || 0; } catch (_) {}
+  let savedScore = 0;
+  let savedCatches = 0;
+  try {
+    savedScore = Math.max(0, parseInt(localStorage.getItem('nooriq_3dfish_score') || '0', 10) || 0);
+    savedCatches = Math.max(0, parseInt(localStorage.getItem('nooriq_3dfish_catches') || '0', 10) || 0);
+  } catch (_) {}
+  function saveProgress(score, catches) {
+    savedScore = Math.max(0, score | 0);
+    savedCatches = Math.max(0, catches | 0);
+    try {
+      localStorage.setItem('nooriq_3dfish_score', String(savedScore));
+      localStorage.setItem('nooriq_3dfish_catches', String(savedCatches));
+    } catch (_) {}
+  }
   function saveBest(v) {
     bestScore = v;
     document.getElementById('bestNum').textContent = String(v);
     try { localStorage.setItem('nooriq_3dfish_best', String(v)); } catch (_) {}
   }
-  document.getElementById('bestNum').textContent = String(bestScore);
+  document.getElementById('bestNum').textContent = String(Math.max(bestScore, savedScore));
 
   // === FREE4TALK REAL-TIME MULTI-USER SDK (ZERO OVERLAP SPAWNING) ===
   const SHIRT_COLORS = [0x0284c7, 0xd97706, 0x059669, 0x7c3aed, 0xe11d48, 0xea580c, 0x0d9488, 0x2563eb];
@@ -1057,7 +1071,8 @@
     if (!f4t.players[id]) {
       const idx = Object.keys(f4t.players).length;
       const sx = id === getMyId() ? 0 : findFreeAnglerX(id);
-      f4t.players[id] = { score: 0, catches: 0, x: sx, targetX: sx, colorIdx: idx % SHIRT_COLORS.length, gender: id === getMyId() ? myGender : 'male' };
+      const isLocalInit = id === getMyId() || id === 'local_me';
+      f4t.players[id] = { score: isLocalInit ? savedScore : 0, catches: isLocalInit ? savedCatches : 0, x: sx, targetX: sx, colorIdx: idx % SHIRT_COLORS.length, gender: isLocalInit ? myGender : 'male' };
     }
     return f4t.players[id];
   }
@@ -1335,6 +1350,8 @@
   const roadWalkers = [];   // occasional calm passersby on distinct non-overlapping lanes
   const seaFish = [];       // ONLY 5 selective realistic ocean fish (curved organic swimming + surfacing/diving!)
   const jumpFish = [];
+  const seaSnakes = [];
+  let nextSnakeIn = 15;
   const splashRings = [];
   const seaBirds = [];
   const raycaster = new THREE.Raycaster();
@@ -1621,93 +1638,180 @@
 
   const ABAYA_COLORS = [0x172554, 0x1e293b, 0x14532d, 0x3b0764, 0x312e81];
   const HIJAB_COLORS = [0x0f172a, 0x334155, 0x475569, 0x1e3a5f, 0x3f3f46];
+  const FABRIC_TEX_CACHE = {};
+  function getFabricTexture(hexColor, style) {
+    const key = hexColor + '_' + style;
+    if (FABRIC_TEX_CACHE[key]) return FABRIC_TEX_CACHE[key];
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const ctx = c.getContext('2d');
+    const col = new THREE.Color(hexColor);
+    const r = Math.round(col.r * 255), g = Math.round(col.g * 255), b = Math.round(col.b * 255);
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.fillRect(0, 0, 128, 128);
+    // Subtle natural fabric weave & vertical cloth folds
+    if (style === 'pleat') {
+      for (let x = 0; x < 128; x += 16) {
+        const grad = ctx.createLinearGradient(x, 0, x + 16, 0);
+        grad.addColorStop(0, 'rgba(0,0,0,0.18)');
+        grad.addColorStop(0.45, 'rgba(255,255,255,0.08)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.18)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, 0, 16, 128);
+      }
+    } else if (style === 'denim') {
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      for (let i = -128; i < 256; i += 4) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + 128, 128); ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.045)';
+      for (let y = 0; y < 128; y += 4) ctx.fillRect(0, y, 128, 1);
+      ctx.fillStyle = 'rgba(0,0,0,0.05)';
+      for (let x = 0; x < 128; x += 6) ctx.fillRect(x, 0, 1, 128);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 2);
+    FABRIC_TEX_CACHE[key] = tex;
+    return tex;
+  }
+
   function createAnglerMesh(shirtColor, withRod, gender) {
     const isFemale = gender === 'female';
     const group = new THREE.Group();
     const vIdx = humanVariantIdx++;
-    const pantMat = new THREE.MeshStandardMaterial({ color: PANT_COLORS[vIdx % PANT_COLORS.length], roughness: 0.85 });
-    const shoeMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.7 });
-    const soleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9 });
-    const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.62 });
-    const beltMat = new THREE.MeshStandardMaterial({ color: 0x3f2305, roughness: 0.6 });
-    const skinMat = new THREE.MeshStandardMaterial({ color: SKIN_TONES[vIdx % SKIN_TONES.length], roughness: 0.68 });
-    const capMat = new THREE.MeshStandardMaterial({ color: CAP_COLORS[vIdx % CAP_COLORS.length], roughness: 0.55 });
+    const pantHex = PANT_COLORS[vIdx % PANT_COLORS.length];
+    const pantMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: getFabricTexture(pantHex, 'denim'), roughness: 0.88, metalness: 0.02 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: 0x181c24, roughness: 0.62, metalness: 0.08 });
+    const soleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 });
+    const shirtMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: getFabricTexture(shirtColor, 'cotton'), roughness: 0.72, metalness: 0.02 });
+    const collarMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(shirtColor).multiplyScalar(0.82), roughness: 0.76 });
+    const beltMat = new THREE.MeshStandardMaterial({ color: 0x2c1a0e, roughness: 0.48, metalness: 0.12 });
+    const buckleMat = new THREE.MeshStandardMaterial({ color: 0xd4d4d8, roughness: 0.25, metalness: 0.85 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: SKIN_TONES[vIdx % SKIN_TONES.length], roughness: 0.62, metalness: 0.02 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x1a1512, roughness: 0.82 });
+    const capMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: getFabricTexture(CAP_COLORS[vIdx % CAP_COLORS.length], 'cotton'), roughness: 0.64 });
 
     function buildLeg(sideX) {
       const hip = new THREE.Group();
       hip.position.set(sideX, 0.88, 0);
-      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.088, 0.44, 8), pantMat);
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.086, 0.44, 12), pantMat);
       thigh.position.y = -0.22; hip.add(thigh);
-      const knee = new THREE.Mesh(new THREE.SphereGeometry(0.086, 8, 6), pantMat);
+      const knee = new THREE.Mesh(new THREE.SphereGeometry(0.086, 10, 8), pantMat);
       knee.position.y = -0.44; hip.add(knee);
-      const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.084, 0.068, 0.38, 8), pantMat);
+      const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.084, 0.066, 0.38, 12), pantMat);
       calf.position.y = -0.63; hip.add(calf);
-      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.25), shoeMat);
+      // Realistic sneaker with rounded toe box & midsole
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.082, 0.24), shoeMat);
       shoe.position.set(0, -0.83, -0.04); hip.add(shoe);
-      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.025, 0.26), soleMat);
-      sole.position.set(0, -0.87, -0.04); hip.add(sole);
+      const toe = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), shoeMat);
+      toe.scale.set(1.0, 0.62, 1.15); toe.position.set(0, -0.84, -0.15); hip.add(toe);
+      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.028, 0.27), soleMat);
+      sole.position.set(0, -0.875, -0.05); hip.add(sole);
       return hip;
     }
-    const legL = buildLeg(-0.13);
-    const legR = buildLeg(0.13);
+    const legL = buildLeg(-0.125);
+    const legR = buildLeg(0.125);
     group.add(legL, legR);
 
     const headGrp = new THREE.Group();
     headGrp.position.y = 1.79;
+    let abayaMatRef = null;
     if (isFemale) {
-      const abayaMat = new THREE.MeshStandardMaterial({ color: ABAYA_COLORS[vIdx % ABAYA_COLORS.length], roughness: 0.84 });
-      const hijabMat = new THREE.MeshStandardMaterial({ color: HIJAB_COLORS[vIdx % HIJAB_COLORS.length], roughness: 0.78 });
-      shirtMat.color.copy(abayaMat.color);
-      pantMat.color.copy(abayaMat.color);
-      const abaya = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.44, 1.48, 16), abayaMat);
-      abaya.scale.set(1.06, 1, 0.92); abaya.position.y = 0.82; group.add(abaya);
-      const khimar = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.36, 0.64, 16), hijabMat);
-      khimar.scale.set(1.06, 1, 0.96); khimar.position.y = 1.38; group.add(khimar);
-      const neckWrap = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 0.20, 12), hijabMat);
-      neckWrap.position.y = 1.66; group.add(neckWrap);
-      const hijabHead = new THREE.Mesh(new THREE.SphereGeometry(0.205, 14, 12), hijabMat);
-      hijabHead.scale.set(0.98, 1.06, 1.04); headGrp.add(hijabHead);
-      const hijabBack = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.36, 12), hijabMat);
-      hijabBack.position.set(0, -0.16, 0.05); headGrp.add(hijabBack);
+      const abayaHex = ABAYA_COLORS[vIdx % ABAYA_COLORS.length];
+      const hijabHex = HIJAB_COLORS[vIdx % HIJAB_COLORS.length];
+      const abayaMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: getFabricTexture(abayaHex, 'pleat'), roughness: 0.86, metalness: 0.01 });
+      const hijabMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: getFabricTexture(hijabHex, 'pleat'), roughness: 0.80, metalness: 0.01 });
+      abayaMatRef = abayaMat;
+      // Graceful flowing pleated floor-length Abaya (LatheGeometry silhouette)
+      const abayaPts = [
+        new THREE.Vector2(0.47, 0.02),
+        new THREE.Vector2(0.43, 0.35),
+        new THREE.Vector2(0.36, 0.78),
+        new THREE.Vector2(0.28, 1.18),
+        new THREE.Vector2(0.25, 1.48),
+        new THREE.Vector2(0.17, 1.58)
+      ];
+      const abaya = new THREE.Mesh(new THREE.LatheGeometry(abayaPts, 20), abayaMat);
+      abaya.scale.set(1.06, 1, 0.90);
+      group.add(abaya);
+      // Draped Khimar covering shoulders, chest, and upper back modestly
+      const khimarPts = [
+        new THREE.Vector2(0.38, 1.05),
+        new THREE.Vector2(0.33, 1.32),
+        new THREE.Vector2(0.24, 1.56),
+        new THREE.Vector2(0.15, 1.70)
+      ];
+      const khimar = new THREE.Mesh(new THREE.LatheGeometry(khimarPts, 20), hijabMat);
+      khimar.scale.set(1.06, 1, 0.94);
+      group.add(khimar);
+      const hijabHead = new THREE.Mesh(new THREE.SphereGeometry(0.212, 16, 14), hijabMat);
+      hijabHead.scale.set(0.98, 1.07, 1.05); headGrp.add(hijabHead);
+      const hijabBack = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.26, 0.40, 14), hijabMat);
+      hijabBack.position.set(0, -0.17, 0.055); headGrp.add(hijabBack);
+      const hijabTrim = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.014, 8, 18), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.65 }));
+      hijabTrim.rotation.x = Math.PI / 2; hijabTrim.position.set(0, -0.14, 0.02); headGrp.add(hijabTrim);
       group.add(headGrp);
     } else {
-      const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.22, 0.16, 10), pantMat);
+      const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.22, 0.16, 14), pantMat);
       hips.scale.set(1.08, 1, 0.78); hips.position.y = 0.92; group.add(hips);
-      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.215, 0.055, 10), beltMat);
-      belt.scale.set(1.09, 1, 0.8); belt.position.y = 1.0; group.add(belt);
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.218, 0.218, 0.052, 14), beltMat);
+      belt.scale.set(1.09, 1, 0.80); belt.position.y = 1.00; group.add(belt);
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.048, 0.02), buckleMat);
+      buckle.position.set(0, 1.00, -0.18); group.add(buckle);
 
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.20, 0.56, 12), shirtMat);
-      torso.scale.set(1.12, 1, 0.76); torso.position.y = 1.29; group.add(torso);
-      const shL = new THREE.Mesh(new THREE.SphereGeometry(0.105, 8, 6), shirtMat);
-      shL.position.set(-0.27, 1.50, 0); group.add(shL);
-      const shR = new THREE.Mesh(new THREE.SphereGeometry(0.105, 8, 6), shirtMat);
-      shR.position.set(0.27, 1.50, 0); group.add(shR);
+      // Realistic tapered male torso with polo collar & shoulder seam
+      const torsoPts = [
+        new THREE.Vector2(0.205, 1.01),
+        new THREE.Vector2(0.225, 1.24),
+        new THREE.Vector2(0.275, 1.48),
+        new THREE.Vector2(0.23, 1.56),
+        new THREE.Vector2(0.10, 1.59)
+      ];
+      const torso = new THREE.Mesh(new THREE.LatheGeometry(torsoPts, 18), shirtMat);
+      torso.scale.set(1.12, 1, 0.74); group.add(torso);
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.098, 0.022, 8, 16), collarMat);
+      collar.rotation.x = Math.PI / 2; collar.position.y = 1.575; group.add(collar);
+      const shL = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 8), shirtMat);
+      shL.position.set(-0.275, 1.49, 0); group.add(shL);
+      const shR = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 8), shirtMat);
+      shR.position.set(0.275, 1.49, 0); group.add(shR);
 
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.082, 0.14, 8), skinMat);
-      neck.position.y = 1.62; group.add(neck);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.080, 0.15, 12), skinMat);
+      neck.position.y = 1.63; group.add(neck);
 
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.175, 12, 10), skinMat);
-      head.scale.set(0.92, 1.06, 0.94); headGrp.add(head);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.172, 16, 14), skinMat);
+      head.scale.set(0.91, 1.06, 0.94); headGrp.add(head);
+      // Natural rear hair nape beneath the cap
+      const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.170, 12, 10, 0, Math.PI * 2, Math.PI * 0.25, Math.PI * 0.55), hairMat);
+      hairBack.scale.set(0.92, 1.02, 0.96); hairBack.position.set(0, -0.01, 0.015); headGrp.add(hairBack);
 
-      const capDome = new THREE.Mesh(new THREE.SphereGeometry(0.186, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.54), capMat);
+      const capDome = new THREE.Mesh(new THREE.SphereGeometry(0.186, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), capMat);
       capDome.scale.set(0.95, 1.04, 0.98); capDome.position.y = 0.025; headGrp.add(capDome);
-      const capBand = new THREE.Mesh(new THREE.TorusGeometry(0.176, 0.016, 6, 14), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 }));
+      const capBtn = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), capMat);
+      capBtn.position.set(0, 0.218, 0); headGrp.add(capBtn);
+      const capBand = new THREE.Mesh(new THREE.TorusGeometry(0.176, 0.014, 8, 18), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.65 }));
       capBand.rotation.x = Math.PI / 2; capBand.position.y = 0.032; headGrp.add(capBand);
-      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.024, 0.18), capMat);
-      visor.position.set(0, 0.035, -0.18); visor.rotation.x = 0.12; headGrp.add(visor);
+      const visor = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.16, 0.02, 14, 1, false, -Math.PI * 0.42, Math.PI * 0.84), capMat);
+      visor.scale.set(1.0, 1.0, 1.25); visor.position.set(0, 0.032, -0.14); visor.rotation.x = 0.14; headGrp.add(visor);
       group.add(headGrp);
     }
 
     function buildArm(sideX, poseForRod) {
       const sh = new THREE.Group();
       sh.position.set(sideX, 1.48, 0);
-      const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.062, 0.28, 8), shirtMat);
+      const upperMat = isFemale ? abayaMatRef : shirtMat;
+      const lowerMat = isFemale ? abayaMatRef : skinMat;
+      const upper = new THREE.Mesh(new THREE.CylinderGeometry(isFemale ? 0.084 : 0.072, isFemale ? 0.078 : 0.062, 0.28, 10), upperMat);
       upper.position.y = -0.14; sh.add(upper);
-      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.048, 0.28, 8), skinMat);
+      const elbow = new THREE.Mesh(new THREE.SphereGeometry(isFemale ? 0.074 : 0.056, 8, 8), lowerMat);
+      elbow.position.y = -0.28; sh.add(elbow);
+      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(isFemale ? 0.074 : 0.056, isFemale ? 0.068 : 0.045, 0.28, 10), lowerMat);
       forearm.position.set(0, -0.36, poseForRod ? -0.1 : 0);
       if (poseForRod) forearm.rotation.x = 0.65;
       sh.add(forearm);
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.052, 6, 6), skinMat);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), isFemale ? abayaMatRef : skinMat);
       hand.position.set(0, poseForRod ? -0.45 : -0.52, poseForRod ? -0.22 : 0);
       sh.add(hand);
       return sh;
@@ -1752,6 +1856,65 @@
     }
 
     return { group, legL, legR, armL, armR, rodPivot, lineObj, bobber, bucket, bucketFishHolder, liftAnim: null };
+  }
+
+  function createSeaSnakeMesh() {
+    const group = new THREE.Group();
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x1c2824, roughness: 0.26, metalness: 0.08 });
+    const bandMat = new THREE.MeshStandardMaterial({ color: 0xc2b886, roughness: 0.30, metalness: 0.06 });
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x090d0b });
+    const segs = [];
+    const total = 15;
+    for (let i = 0; i < total; i++) {
+      const f = i / (total - 1);
+      const isHead = i === 0;
+      const isTail = i === total - 1;
+      const seg = new THREE.Group();
+      if (isHead) {
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), darkMat);
+        head.scale.set(1.65, 0.68, 0.92);
+        seg.add(head);
+        [-1, 1].forEach(side => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 6), eyeMat);
+          eye.position.set(0.055, 0.025, side * 0.056);
+          seg.add(eye);
+        });
+      } else if (isTail) {
+        // Real sea snakes have a vertically flattened paddle tail
+        const paddle = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 6), darkMat);
+        paddle.scale.set(2.2, 1.05, 0.32);
+        seg.add(paddle);
+      } else {
+        const rad = 0.078 * (1 - f * 0.56);
+        const mat = (i % 2 === 0) ? darkMat : bandMat;
+        const body = new THREE.Mesh(new THREE.SphereGeometry(rad, 9, 7), mat);
+        body.scale.set(1.75, 0.86, 0.96);
+        seg.add(body);
+      }
+      group.add(seg);
+      segs.push(seg);
+    }
+    return { group, segs };
+  }
+
+  function spawnSeaSnake() {
+    if (!scene || seaSnakes.length >= 1) return;
+    const obj = createSeaSnakeMesh();
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const startX = dir === 1 ? -13.2 : 13.2;
+    const z = -2.3 - Math.random() * 5.0;
+    obj.group.position.set(startX, 0.04, z);
+    scene.add(obj.group);
+    seaSnakes.push({
+      group: obj.group,
+      segs: obj.segs,
+      dir,
+      x: startX,
+      z,
+      speed: 1.55 + Math.random() * 0.65,
+      phase: Math.random() * Math.PI * 2,
+      rippleCd: 0.4
+    });
   }
 
   function spawnSplashRing(x, z, colorHex) {
@@ -2135,6 +2298,7 @@
     myAngler = createAnglerMesh(0x0284c7, true, myGender);
     myAngler.group.position.set(0, 0.58, 2.35);
     scene.add(myAngler.group);
+    for (let bi = 0; bi < Math.min(savedCatches, 6); bi++) addFishToBucket(myAngler, rollLuckyFish());
 
     syncRemoteAnglers();
     resize3D();
@@ -2459,6 +2623,7 @@
     derby.lastTimerStr = '';
     document.getElementById('podiumOverlay').classList.remove('show');
     Object.values(f4t.players).forEach(p => { p.score = 0; p.catches = 0; });
+    saveProgress(0, 0);
     clearActiveFishMeshes();
     fishState.phase = 'idle';
     fishState.luredFish = null;
@@ -2672,6 +2837,7 @@
     const me = ensurePlayer(myId);
     me.score += earned;
     me.catches += 1;
+    saveProgress(me.score, me.catches);
     if (me.score > bestScore) saveBest(me.score);
 
     // Catch message banner intentionally omitted at catch time for clean view
@@ -2846,9 +3012,12 @@
         f4t.me = { id: msg.data.id, role: msg.data.role || 'GUEST' };
         const realMe = ensurePlayer(f4t.me.id);
         if (prevLocal) {
-          realMe.score = Math.max(realMe.score, prevLocal.score || 0);
-          realMe.catches = Math.max(realMe.catches, prevLocal.catches || 0);
+          realMe.score = Math.max(realMe.score, prevLocal.score || 0, savedScore);
+          realMe.catches = Math.max(realMe.catches, prevLocal.catches || 0, savedCatches);
           delete f4t.players['local_me'];
+        } else {
+          realMe.score = Math.max(realMe.score, savedScore);
+          realMe.catches = Math.max(realMe.catches, savedCatches);
         }
         realMe.gender = myGender;
         clearOverheadTag('local_me');
@@ -3315,6 +3484,42 @@
         jf.mesh.position.x = jf.sx + jf.dir * p * 3.4;
         jf.mesh.position.y = Math.sin(p * Math.PI) * jf.peak - 0.3;
         jf.mesh.rotation.z = jf.dir * (0.6 - p * 1.2);
+      }
+    }
+
+    // 9b. Occasional Realistic Ocean Sea Snake (traveling sinusoidal S-wave)
+    nextSnakeIn -= dt;
+    if (nextSnakeIn <= 0) {
+      spawnSeaSnake();
+      nextSnakeIn = 26 + Math.random() * 22;
+    }
+    for (let i = seaSnakes.length - 1; i >= 0; i--) {
+      const sn = seaSnakes[i];
+      sn.x += sn.dir * sn.speed * dt;
+      sn.rippleCd -= dt;
+      if (sn.rippleCd <= 0 && Math.abs(sn.x) < 10.5) {
+        spawnSplashRing(sn.x, sn.z, 0xbae6fd);
+        sn.rippleCd = 1.15;
+      }
+      if ((sn.dir === 1 && sn.x > 13.8) || (sn.dir === -1 && sn.x < -13.8)) {
+        scene.remove(sn.group);
+        seaSnakes.splice(i, 1);
+        continue;
+      }
+      sn.group.position.set(sn.x, 0.02, sn.z);
+      const segSpacing = 0.165;
+      for (let s = 0; s < sn.segs.length; s++) {
+        const seg = sn.segs[s];
+        const f = s / (sn.segs.length - 1);
+        const amp = 0.11 + f * 0.16;
+        const wave = Math.sin(t * 5.8 + sn.phase - s * 0.56);
+        const waveNext = Math.sin(t * 5.8 + sn.phase - (s + 1) * 0.56);
+        const lx = -sn.dir * s * segSpacing;
+        const lz = wave * amp;
+        const ly = s === 0 ? 0.055 + Math.sin(t * 3.1 + sn.phase) * 0.018 : (0.015 - f * 0.02 + Math.cos(t * 4.2 - s * 0.5) * 0.014);
+        seg.position.set(lx, ly, lz);
+        const dz = (wave - waveNext) * amp;
+        seg.rotation.y = Math.atan2(-dz, sn.dir * segSpacing);
       }
     }
 
