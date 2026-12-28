@@ -143,7 +143,7 @@
     /* Left-Side Floating iOS 27 Liquid Glass Live Leaderboard (Animated Position Reordering!) */
     .rank-panel {
       position: absolute; top: 44px; left: 7px; z-index: 12;
-      width: 128px; max-height: calc(100% - 120px);
+      width: 146px; max-height: calc(100% - 120px);
       border-radius: 14px; padding: 5px 5px 4px;
       background: linear-gradient(155deg, rgba(255, 255, 255, 0.22), rgba(15, 28, 52, 0.44));
       backdrop-filter: blur(24px) saturate(210%);
@@ -203,29 +203,30 @@
       background: linear-gradient(135deg, rgba(255, 214, 10, 0.38), rgba(10, 132, 255, 0.32));
       border-color: rgba(255, 214, 10, 0.86);
     }
-    .rr-left { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1; }
+    .rr-left { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; }
     .rr-pos {
-      min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px;
+      min-width: 15px; height: 15px; padding: 0 3px; border-radius: 999px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 9px; font-weight: 800; flex-shrink: 0;
+      font-size: 8px; font-weight: 800; flex-shrink: 0;
       background: rgba(15, 23, 42, 0.38); color: #f8fafc;
     }
     .rr-pos.p1 { background: #ffd60a; color: #1c1c1e; }
     .rr-pos.p2 { background: #e5e5ea; color: #1c1c1e; }
     .rr-pos.p3 { background: #ff9f0a; color: #1c1c1e; }
     .rr-av {
-      width: 18px; height: 18px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      width: 14px; height: 14px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center;
-      font-size: 8px; font-weight: 800; color: #04101f;
+      font-size: 6.5px; font-weight: 800; color: #04101f;
       border: 1px solid rgba(255,255,255,0.45);
     }
     .rr-name {
-      font-size: 10.5px; font-weight: 700; color: #ffffff;
+      font-size: 8.5px; font-weight: 700; color: #ffffff; letter-spacing: -0.01em;
+      min-width: 0; flex: 1;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .rr-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .rr-fish { font-size: 9px; font-weight: 700; color: #bae6fd; }
-    .rr-pts { font-size: 11px; font-weight: 800; color: #ffd60a; min-width: 22px; text-align: right; }
+    .rr-right { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+    .rr-fish { display: none; }
+    .rr-pts { font-size: 9.5px; font-weight: 800; color: #ffd60a; min-width: 18px; text-align: right; }
 
     /* Subtle iOS Status Pill */
     .status-pill {
@@ -454,6 +455,18 @@
       font-size: 7.2px; font-weight: 700; color: rgba(224, 242, 254, 0.92);
       letter-spacing: 0.01em;
     }
+    .ot-gen {
+      font-size: 7px; font-weight: 800; line-height: 1; padding: 1px 3.5px;
+      border-radius: 999px; flex-shrink: 0; letter-spacing: 0;
+    }
+    .ot-gen.male {
+      background: rgba(56, 189, 248, 0.30); color: #bae6fd;
+      border: 0.5px solid rgba(125, 211, 252, 0.58);
+    }
+    .ot-gen.female {
+      background: rgba(244, 114, 182, 0.32); color: #fbcfe8;
+      border: 0.5px solid rgba(249, 168, 212, 0.62);
+    }
     .ot-dot {
       width: 4.5px; height: 4.5px; border-radius: 50%; background: #34d399;
       box-shadow: 0 0 6px #34d399; flex-shrink: 0;
@@ -596,7 +609,7 @@
       .ios-pill { height: 22px; font-size: 8px; }
       .pill-circle { width: 22px; }
       .hdr, .hdr-right { gap: 3.5px; }
-      .rank-panel { top: 36px; left: 5px; width: 106px; padding: 4px; border-radius: 12px; }
+      .rank-panel { top: 36px; left: 5px; width: 124px; padding: 4px; border-radius: 12px; }
       .rank-hdr-title { font-size: 8px; }
       .rank-row { height: 20px; border-radius: 8px; padding: 0 4px 0 2.5px; }
       .rr-av { width: 13px; height: 13px; font-size: 6.5px; }
@@ -763,7 +776,47 @@
   let sfxOn = true;
   let minimized = false;
 
+  let cachedEnglishVoice = null;
+  function pickEnglishVoice() {
+    try {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      cachedEnglishVoice =
+        voices.find(v => /^en[-_]US$/i.test(v.lang) && /Google|Samantha|Natural|Neural|Aria|Guy|Alex/i.test(v.name)) ||
+        voices.find(v => /^en[-_]GB$/i.test(v.lang) && /Google|Daniel|Natural|Neural/i.test(v.name)) ||
+        voices.find(v => /^en[-_]US$/i.test(v.lang)) ||
+        voices.find(v => /^en[-_]GB$/i.test(v.lang)) ||
+        voices.find(v => /^en/i.test(v.lang)) ||
+        null;
+      return cachedEnglishVoice;
+    } catch (_) { return null; }
+  }
+  try {
+    if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = pickEnglishVoice;
+    }
+  } catch (_) {}
+
+  function speakEnglishVoice(text) {
+    if (!sfxOn || minimized || !text) return;
+    try {
+      if (!('speechSynthesis' in window)) return;
+      const synth = window.speechSynthesis;
+      synth.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 0.96;
+      utter.pitch = 1.0;
+      utter.volume = 0.92;
+      const voice = cachedEnglishVoice || pickEnglishVoice();
+      if (voice) utter.voice = voice;
+      synth.speak(utter);
+    } catch (_) {}
+  }
+
   function ensureAudio() {
+    pickEnglishVoice();
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     if (!audioCtx) {
@@ -912,7 +965,7 @@
     if (!f4t.players[id]) {
       const idx = Object.keys(f4t.players).length;
       const sx = id === getMyId() ? 0 : findFreeAnglerX(id);
-      f4t.players[id] = { score: 0, catches: 0, x: sx, targetX: sx, colorIdx: idx % SHIRT_COLORS.length };
+      f4t.players[id] = { score: 0, catches: 0, x: sx, targetX: sx, colorIdx: idx % SHIRT_COLORS.length, gender: id === getMyId() ? myGender : 'male' };
     }
     return f4t.players[id];
   }
@@ -946,9 +999,23 @@
   function sendTcp(data) {
     if (!f4t.isEmbedded || !f4t.ready) return;
     const myId = getMyId();
+    if (!myId || myId === 'local_me') return;
     const to = getAllPlayersSorted().map(p => p.id).filter(id => id && id !== myId && id !== 'local_me');
     if (!to.length) return;
-    try { window.parent.postMessage({ cmd: 'MESSAGE', protocol: 'TCP', to: to.join('|'), data }, parentOrigin); } catch (_) {}
+    const payload = Object.assign({}, data, { id: myId, gender: data.gender || myGender });
+    try { window.parent.postMessage({ cmd: 'MESSAGE', protocol: 'TCP', to: to.join('|'), data: payload }, parentOrigin); } catch (_) {}
+  }
+
+  function broadcastMySync() {
+    const myId = getMyId();
+    if (!myId || myId === 'local_me') return;
+    const me = ensurePlayer(myId);
+    me.gender = myGender;
+    sendTcp({
+      type: 'SYNC', id: myId, score: me.score, catches: me.catches,
+      x: +(myAngler ? myAngler.group.position.x : 0).toFixed(2),
+      gender: myGender
+    });
   }
 
   function rankTxt(n) { return n === 1 ? '👑1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`; }
@@ -1059,8 +1126,8 @@
 
           if (p.id !== 'local_me') {
             left.appendChild(makeClientIframe('name', p.id, {
-              color: '#ffffff', fontSize: '10px', fontWeight: '700', lineHeight: '15px',
-              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '64px', height: '15px'
+              color: '#ffffff', fontSize: '8.5px', fontWeight: '700', lineHeight: '13px',
+              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '68px', height: '13px'
             }));
           } else {
             const nm = document.createElement('span');
@@ -1970,12 +2037,26 @@
     const myId = getMyId();
     getAllPlayersSorted().forEach(p => {
       if (p.id === myId || p.id === 'local_me') return;
-      if (!remoteAnglers[p.id] || remoteAnglers[p.id].gender !== (p.gender || 'male')) {
-        if (remoteAnglers[p.id]) scene.remove(remoteAnglers[p.id].group);
-        const ang = createAnglerMesh(SHIRT_COLORS[p.colorIdx % SHIRT_COLORS.length], true, p.gender || 'male');
-        ang.gender = p.gender || 'male';
-        ang.group.position.set(p.x, 0.58, 2.35);
+      const targetGender = p.gender === 'female' ? 'female' : 'male';
+      const prev = remoteAnglers[p.id];
+      if (!prev || prev.gender !== targetGender) {
+        const oldPos = prev ? prev.group.position.clone() : null;
+        const oldBucketCount = prev && prev.bucketFish ? prev.bucketFish.length : 0;
+        const oldBobVis = prev && prev.bobber ? prev.bobber.visible : false;
+        const oldBobPos = prev && prev.bobber ? prev.bobber.position.clone() : null;
+        const oldLineVis = prev && prev.lineObj ? prev.lineObj.visible : false;
+        const oldYaw = prev && prev.rodPivot ? prev.rodPivot.rotation.y : 0;
+        if (prev) scene.remove(prev.group);
+        const ang = createAnglerMesh(SHIRT_COLORS[p.colorIdx % SHIRT_COLORS.length], true, targetGender);
+        ang.gender = targetGender;
+        if (oldPos) ang.group.position.copy(oldPos);
+        else ang.group.position.set(p.x, 0.58, 2.35);
+        if (oldBobPos) ang.bobber.position.copy(oldBobPos);
+        ang.bobber.visible = oldBobVis;
+        ang.lineObj.visible = oldLineVis;
+        ang.rodPivot.rotation.y = oldYaw;
         scene.add(ang.group);
+        for (let i = 0; i < Math.min(oldBucketCount, 12); i++) addFishToBucket(ang, rollLuckyFish());
         remoteAnglers[p.id] = ang;
       }
     });
@@ -2066,10 +2147,14 @@
     } else {
       nameEl.textContent = isMe ? getMyDisplayName() : (p.name || 'Angler');
     }
-    meta.append(nameEl, dot);
+    const gen = document.createElement('span');
+    const initGen = isMe ? myGender : (p.gender === 'female' ? 'female' : 'male');
+    gen.className = 'ot-gen ' + initGen;
+    gen.textContent = initGen === 'female' ? '♀' : '♂';
+    meta.append(nameEl, gen, dot);
     el.append(av, meta);
     layer.appendChild(el);
-    overheadTagEls[id] = { el, dot };
+    overheadTagEls[id] = { el, dot, gen };
     return overheadTagEls[id];
   }
 
@@ -2085,6 +2170,11 @@
     const tx = Math.max(36, Math.min(rect.width - 36, (projVec.x * 0.5 + 0.5) * rect.width));
     const ty = Math.max(44, Math.min(rect.height - 84, (-projVec.y * 0.5 + 0.5) * rect.height));
     tag.el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) translate(-50%, -100%)`;
+    const pGen = isMe ? myGender : ((f4t.players[id] && f4t.players[id].gender === 'female') ? 'female' : 'male');
+    if (tag.gen) {
+      tag.gen.className = 'ot-gen ' + pGen;
+      tag.gen.textContent = pGen === 'female' ? '♀' : '♂';
+    }
     tag.dot.className = 'ot-dot' + (actMode ? ' ' + actMode : '');
     tag.el.classList.toggle('is-active', actMode === 'bite' || actMode === 'cast');
   }
@@ -2156,7 +2246,7 @@
       for (let i = 0; i < Math.min(oldBucketCount, 12); i++) addFishToBucket(myAngler, rollLuckyFish());
     }
     document.getElementById('genderOverlay').classList.remove('show');
-    sendTcp({ type: 'MOVE', id: getMyId(), x: +(myAngler ? myAngler.group.position.x : 0).toFixed(2), gender: myGender });
+    broadcastMySync();
   }
 
   function setRoundDuration(secs) {
@@ -2542,6 +2632,7 @@
 
   document.getElementById('btnSfx').addEventListener('click', () => {
     sfxOn = !sfxOn;
+    if (!sfxOn) { try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {} }
     const b = document.getElementById('btnSfx');
     b.innerHTML = sfxOn
       ? '<svg class="sf-ico-sm" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>SFX'
@@ -2556,8 +2647,13 @@
   // === REAL-TIME PEER SYNC WITH FULL REMOTE CATCH ANIMATIONS ===
   function handlePeerMsg(data) {
     if (!data || !data.type || !data.id) return;
+    const isNewPeer = !f4t.players[data.id] || !f4t.players[data.id]._synced;
     const st = ensurePlayer(data.id);
-    if (data.gender) st.gender = data.gender;
+    st._synced = true;
+    if (data.gender === 'female' || data.gender === 'male') st.gender = data.gender;
+    if (isNewPeer && data.id !== getMyId()) {
+      setTimeout(broadcastMySync, 120);
+    }
     if (typeof data.x === 'number') st.targetX = data.x;
     if (typeof data.score === 'number') st.score = Math.max(st.score, data.score);
     if (typeof data.catches === 'number') st.catches = Math.max(st.catches, data.catches);
@@ -2613,22 +2709,24 @@
           realMe.catches = Math.max(realMe.catches, prevLocal.catches || 0);
           delete f4t.players['local_me'];
         }
+        realMe.gender = myGender;
         clearOverheadTag('local_me');
         clearOverheadTag(f4t.me.id);
         const nw = document.getElementById('nameInputWrap');
         if (nw) nw.style.display = 'none';
         const box = document.getElementById('boardScroll'); if (box) box.dataset.sig = '';
         renderLeaderboard();
+        broadcastMySync();
       } else if (msg.cmd === 'PARTICIPANT_LIST' && Array.isArray(msg.data)) {
         f4t.participants = msg.data.filter(p => p && p.id);
         f4t.participants.forEach(p => ensurePlayer(p.id));
         renderLeaderboard();
-        const me = ensurePlayer(getMyId());
-        sendTcp({ type: 'SYNC', id: getMyId(), score: me.score, catches: me.catches, x: +(myAngler ? myAngler.group.position.x : 0).toFixed(2) });
+        broadcastMySync();
       } else if (msg.cmd === 'DISPLAY_MODE') {
         minimized = msg.data === 'MINIMIZED'; updateOceanAmbience();
       } else if (msg.cmd === 'READY') {
         f4t.ready = true;
+        broadcastMySync();
       } else if (msg.cmd === 'MESSAGE' && msg.data) {
         handlePeerMsg(msg.data);
       }
@@ -2641,6 +2739,7 @@
       try { window.parent.postMessage({ cmd: 'READY' }, parentOrigin); } catch (_) {
         try { window.parent.postMessage({ cmd: 'READY' }, '*'); } catch (_e) {}
       }
+      setInterval(() => { if (!minimized && f4t.ready) broadcastMySync(); }, 4000);
     }
   }
 
@@ -2925,8 +3024,10 @@
           visitorState.talkLeft = 8.5;
           vw.obj.group.rotation.y = Math.atan2(-(myAngler.group.position.x - vw.obj.group.position.x), -(myAngler.group.position.z - vw.obj.group.position.z));
           const bub = document.getElementById('salahBubble');
-          bub.textContent = visitorState.customText || SALAH_MESSAGES[salahIdx++ % SALAH_MESSAGES.length];
+          const msgText = visitorState.customText || SALAH_MESSAGES[salahIdx++ % SALAH_MESSAGES.length];
+          bub.textContent = msgText;
           bub.classList.add('show');
+          speakEnglishVoice(msgText);
         } else {
           const step = Math.min(dist, 1.9 * dt);
           vw.obj.group.position.x += (dx / dist) * step;
