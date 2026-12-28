@@ -3,26 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NoorIQ Arena — Live Voice-Room Arcade</title>
+  <title>NoorIQ Fish Catch — Live Multiplayer Fishing</title>
   <style>
     :root {
-      --bg0: #060913;
-      --bg1: #0b1122;
-      --card: rgba(13, 19, 36, 0.9);
-      --border: rgba(148, 163, 184, 0.2);
+      --bg0: #040b18;
+      --card: rgba(8, 18, 36, 0.9);
+      --border: rgba(56, 189, 248, 0.24);
       --text: #f8fafc;
       --muted: #94a3b8;
       --sky: #38bdf8;
       --gold: #f5c962;
-      --violet: #a78bfa;
       --emerald: #34d399;
       --rose: #fb7185;
-      --amber: #fb923c;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      background: radial-gradient(circle at 20% 0%, #132043 0%, #070b17 55%, #04060d 100%);
+      background: linear-gradient(180deg, #061329 0%, #040b18 100%);
       color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       overflow: hidden;
@@ -30,297 +27,183 @@
     }
     .app-shell {
       display: flex; flex-direction: column;
-      width: 100%; height: 100%; max-width: 960px; margin: 0 auto;
-      padding: 6px 8px 4px; gap: 6px;
+      width: 100%; height: 100%; max-width: 1040px; margin: 0 auto;
+      padding: 5px 7px 3px; gap: 5px;
     }
-    .is-hidden { display: none !important; }
     .tabular { font-variant-numeric: tabular-nums; }
-    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .is-hidden { display: none !important; }
 
-    /* Header Bar */
+    /* Top Header */
     .hdr {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 5px 9px; border-radius: 14px;
-      background: rgba(11, 16, 30, 0.92); border: 1px solid var(--border);
+      padding: 4px 8px; border-radius: 13px;
+      background: var(--card); border: 1px solid var(--border);
       flex-shrink: 0;
     }
     .brand { display: flex; align-items: center; gap: 7px; min-width: 0; }
     .brand-logo {
-      width: 28px; height: 28px; border-radius: 8px; overflow: hidden;
-      border: 1px solid rgba(245, 201, 98, 0.45); flex-shrink: 0;
+      width: 26px; height: 26px; border-radius: 7px; overflow: hidden;
+      border: 1px solid rgba(245, 201, 98, 0.5); flex-shrink: 0;
     }
     .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .brand-name { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; }
-    .brand-name span { color: var(--gold); }
+    .brand-title { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+    .brand-title span { color: var(--gold); }
+    .online-pill {
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px;
+      background: rgba(52, 211, 153, 0.16); border: 1px solid rgba(52, 211, 153, 0.42);
+      color: #6ee7b7; white-space: nowrap;
+    }
     .hdr-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .pill-btn {
       padding: 4px 9px; border-radius: 99px; font-size: 10.5px; font-weight: 700;
       color: #e2e8f0; background: rgba(255,255,255,0.07);
-      border: 1px solid rgba(255,255,255,0.14); cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
+      border: 1px solid rgba(255,255,255,0.16); cursor: pointer;
+      transition: background 0.15s, transform 0.1s; white-space: nowrap;
     }
-    .pill-btn:hover { background: rgba(56,189,248,0.18); }
+    .pill-btn:hover { background: rgba(56,189,248,0.2); }
     .pill-btn:active { transform: scale(0.95); }
     .pill-btn.active { background: rgba(56,189,248,0.22); border-color: rgba(56,189,248,0.55); color: #e0f2fe; }
-    .pill-btn.danger { background: rgba(244,63,94,0.16); border-color: rgba(251,113,133,0.45); color: #fecdd3; }
 
-    /* Live Room Strip */
-    .room-strip {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 4px 9px; border-radius: 12px;
-      background: rgba(11, 16, 30, 0.86); border: 1px solid rgba(56,189,248,0.22);
-      flex-shrink: 0; min-height: 30px;
+    /* Scrollable Multi-User Leaderboard Strip */
+    .board-wrap {
+      display: flex; align-items: center; gap: 6px;
+      padding: 4px 7px; border-radius: 12px;
+      background: rgba(7, 16, 34, 0.88); border: 1px solid rgba(56, 189, 248, 0.22);
+      flex-shrink: 0; min-height: 36px;
     }
-    .room-players {
-      display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0;
+    .board-scroll {
+      display: flex; align-items: center; gap: 6px;
+      overflow-x: auto; overflow-y: hidden; flex: 1; min-width: 0;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56,189,248,0.4) transparent;
+      padding-bottom: 1px;
     }
-    .room-players::-webkit-scrollbar { display: none; }
-    .p-chip {
+    .board-scroll::-webkit-scrollbar { height: 4px; }
+    .board-scroll::-webkit-scrollbar-thumb { background: rgba(56,189,248,0.45); border-radius: 99px; }
+    .player-card {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 2px 7px 2px 4px; border-radius: 99px;
-      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
-      font-size: 10.5px; font-weight: 700; flex-shrink: 0;
+      padding: 3px 8px 3px 5px; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      flex-shrink: 0; font-size: 11px; font-weight: 700;
+      transition: border-color 0.2s, background 0.2s;
     }
-    .p-chip.is-lead { border-color: rgba(245,201,98,0.55); background: rgba(245,201,98,0.12); }
+    .player-card.is-first {
+      background: linear-gradient(135deg, rgba(245,201,98,0.18), rgba(56,189,248,0.1));
+      border-color: rgba(245, 201, 98, 0.6);
+    }
+    .player-card.is-me {
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+    .rk-badge {
+      font-size: 8.5px; font-weight: 900; padding: 1px 5px; border-radius: 99px;
+      background: rgba(255,255,255,0.12); color: #cbd5e1; text-transform: uppercase;
+    }
+    .rk-1 { background: linear-gradient(135deg,#fde047,#f59e0b); color: #1c1917; }
+    .rk-2 { background: linear-gradient(135deg,#e2e8f0,#94a3b8); color: #0f172a; }
+    .rk-3 { background: linear-gradient(135deg,#fdba74,#c2410c); color: #fff; }
     .p-av {
-      width: 18px; height: 18px; border-radius: 99px; overflow: hidden;
+      width: 19px; height: 19px; border-radius: 99px; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
-      font-size: 9px; font-weight: 800; color: #060913; flex-shrink: 0;
+      font-size: 9px; font-weight: 800; color: #040b18; flex-shrink: 0;
     }
-    .p-sc { color: var(--gold); font-weight: 800; font-size: 10.5px; }
-    .react-strip { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
-    .react-mini {
-      width: 24px; height: 22px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.12);
-      background: rgba(255,255,255,0.06); font-size: 11px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; transition: transform 0.1s;
-    }
-    .react-mini:active { transform: scale(0.88); }
+    .p-fish { font-size: 10px; color: #7dd3fc; font-weight: 700; }
+    .p-pts { font-size: 11px; color: var(--gold); font-weight: 800; }
 
-    /* Main Stage */
-    .stage {
-      flex: 1; min-height: 0; display: flex; flex-direction: column;
-      overflow-y: auto; scrollbar-width: none;
+    /* Interactive Lake Stage */
+    .lake-box {
+      position: relative; flex: 1; min-height: 0; width: 100%;
+      border-radius: 15px; overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      background: linear-gradient(180deg, #0b2b52 0%, #061c3a 42%, #031024 100%);
+      box-shadow: inset 0 0 36px rgba(2, 132, 199, 0.22);
+      touch-action: none;
+      cursor: crosshair;
     }
-    .stage::-webkit-scrollbar { display: none; }
+    #lakeCanvas {
+      display: block; width: 100%; height: 100%;
+    }
+    .lake-hud-top {
+      position: absolute; top: 6px; left: 8px; right: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+      pointer-events: none; gap: 6px;
+    }
+    .hud-tag {
+      padding: 3px 9px; border-radius: 99px; font-size: 10.5px; font-weight: 800;
+      background: rgba(4, 11, 24, 0.72); border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #e0f2fe; backdrop-filter: blur(4px);
+    }
+    .hud-tag.gold { border-color: rgba(245, 201, 98, 0.5); color: #fef08a; }
 
-    /* Hub Screen */
-    .hub-wrap {
-      display: flex; flex-direction: column; gap: 8px;
-      margin: auto 0; padding: 2px 0;
-    }
-    .hub-hero {
-      text-align: center; padding: 6px 8px 2px;
-    }
-    .hub-title { font-size: 20px; font-weight: 900; margin: 0; letter-spacing: -0.02em; }
-    .hub-title span { color: var(--gold); }
-    .hub-sub { font-size: 11.5px; color: var(--muted); margin: 3px 0 0; }
-    .hub-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
-    }
-    .game-card {
-      position: relative; text-align: left; padding: 12px; border-radius: 16px;
-      background: linear-gradient(155deg, rgba(17,25,48,0.92), rgba(9,13,26,0.96));
-      border: 1px solid rgba(148,163,184,0.22); cursor: pointer;
-      display: flex; flex-direction: column; gap: 6px;
-      transition: transform 0.14s, border-color 0.15s, box-shadow 0.15s;
-    }
-    .game-card:hover { transform: translateY(-2px); border-color: rgba(56,189,248,0.55); box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
-    .game-card:active { transform: scale(0.98); }
-    .gc-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .gc-icon {
-      width: 34px; height: 34px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center; font-size: 18px;
-      background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.3);
-    }
-    .gc-tag {
-      font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
-      padding: 2px 7px; border-radius: 99px;
-      background: rgba(245,201,98,0.15); color: var(--gold); border: 1px solid rgba(245,201,98,0.35);
-    }
-    .gc-title { font-size: 14px; font-weight: 800; color: #fff; margin: 0; }
-    .gc-desc { font-size: 11px; color: #94a3b8; line-height: 1.32; margin: 0; }
-    .gc-best { font-size: 10px; font-weight: 700; color: var(--sky); margin-top: auto; }
-
-    /* Shared Game Panel */
-    .game-panel {
-      flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px;
-      padding: 10px 12px; border-radius: 16px;
+    /* Bottom Action & Control Dock */
+    .dock {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 4px 7px; border-radius: 13px;
       background: var(--card); border: 1px solid var(--border);
+      flex-shrink: 0;
     }
-    .gp-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0;
-    }
-    .gp-badge {
-      font-size: 10.5px; font-weight: 800; padding: 2px 9px; border-radius: 99px;
-      background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.4); color: #bae6fd;
-    }
-    .gp-stat {
-      font-size: 11.5px; font-weight: 800; color: var(--gold);
-      padding: 2px 9px; border-radius: 99px;
-      background: rgba(245,201,98,0.14); border: 1px solid rgba(245,201,98,0.36);
-    }
-    .cta-btn {
-      padding: 9px 14px; border-radius: 12px; border: none; font-size: 12.5px; font-weight: 800;
-      color: #060913; cursor: pointer;
-      background: linear-gradient(90deg, #38bdf8, #a78bfa, #f5c962);
-      transition: transform 0.12s, filter 0.15s;
-    }
-    .cta-btn:hover { filter: brightness(1.08); }
-    .cta-btn:active { transform: scale(0.97); }
-
-    /* === GAME 1: WORD SPY === */
-    .spy-card {
-      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 8px; text-align: center; padding: 8px;
-    }
-    .spy-secret-box {
-      width: 100%; max-width: 340px; padding: 14px 16px; border-radius: 14px;
-      background: linear-gradient(135deg, rgba(56,189,248,0.14), rgba(167,139,250,0.14));
-      border: 1px solid rgba(56,189,248,0.45);
-    }
-    .spy-word { font-size: 24px; font-weight: 900; letter-spacing: 0.04em; color: #fff; margin: 4px 0; }
-    .spy-role { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); }
-    .spy-hint { font-size: 11px; color: #cbd5e1; margin: 2px 0 0; }
-    .spy-vote-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: 420px;
-    }
-    .spy-vote-btn {
-      padding: 8px 10px; border-radius: 11px; background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.16); color: #f8fafc; font-size: 11.5px; font-weight: 700;
-      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    }
-    .spy-vote-btn.voted { border-color: var(--rose); background: rgba(251,113,133,0.2); }
-
-    /* === GAME 2: WORD CRACK === */
-    .wc-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; }
-    .wc-grid { display: grid; grid-template-rows: repeat(6, 1fr); gap: 4px; width: 100%; max-width: 230px; }
-    .wc-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
-    .wc-cell {
-      aspect-ratio: 1.15 / 1; border-radius: 7px; border: 1.5px solid rgba(148,163,184,0.28);
-      background: rgba(15,23,42,0.75); display: flex; align-items: center; justify-content: center;
-      font-size: 15px; font-weight: 900; text-transform: uppercase; color: #fff;
-      transition: transform 0.12s, background 0.2s, border-color 0.2s;
-    }
-    .wc-cell.filled { border-color: rgba(148,163,184,0.6); transform: scale(1.03); }
-    .wc-cell.ok { background: #10b981; border-color: #34d399; color: #052e16; }
-    .wc-cell.near { background: #eab308; border-color: #fde047; color: #422006; }
-    .wc-cell.no { background: #334155; border-color: #475569; color: #94a3b8; }
-    .wc-kb { display: flex; flex-direction: column; gap: 3px; width: 100%; max-width: 420px; }
-    .wc-kb-row { display: flex; justify-content: center; gap: 3px; }
-    .wc-key {
-      flex: 1; max-width: 36px; height: 28px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.14);
-      background: rgba(30,41,59,0.9); color: #f8fafc; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .wc-key.wide { max-width: 54px; font-size: 10px; background: rgba(56,189,248,0.2); border-color: rgba(56,189,248,0.45); }
-    .wc-key.ok { background: #10b981; color: #052e16; border-color: #34d399; }
-    .wc-key.near { background: #eab308; color: #422006; border-color: #fde047; }
-    .wc-key.no { background: rgba(15,23,42,0.7); color: #475569; }
-
-    /* === GAME 3: COLOR CLASH === */
-    .cc-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; }
-    .cc-bar { width: 100%; height: 5px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
-    .cc-bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #f5c962); transition: width 0.25s linear; }
-    .cc-prompt { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-    .cc-word {
-      font-size: 40px; font-weight: 900; letter-spacing: 0.06em; line-height: 1.05;
-      text-shadow: 0 4px 24px rgba(0,0,0,0.6); transition: transform 0.1s;
-    }
-    .cc-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 360px; }
-    .cc-btn {
-      padding: 13px 10px; border-radius: 13px; border: 2px solid rgba(255,255,255,0.2);
-      font-size: 13px; font-weight: 900; color: #fff; cursor: pointer; text-transform: uppercase;
-      letter-spacing: 0.05em; transition: transform 0.1s;
-    }
-    .cc-btn:active { transform: scale(0.95); }
-
-    /* === GAME 4: MEMORY PULSE === */
-    .mp-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
-    .mp-status { font-size: 12px; font-weight: 800; color: #bae6fd; min-height: 18px; }
-    .mp-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      width: 100%; max-width: 230px; aspect-ratio: 1 / 1;
-    }
-    .mp-tile {
-      border-radius: 11px; border: 1.5px solid rgba(148,163,184,0.22);
-      background: rgba(15,23,42,0.85); cursor: pointer;
-      transition: transform 0.12s, background 0.15s, box-shadow 0.15s, border-color 0.15s;
-    }
-    .mp-tile.lit {
-      background: linear-gradient(135deg, #38bdf8, #818cf8);
-      border-color: #e0f2fe; box-shadow: 0 0 18px rgba(56,189,248,0.65); transform: scale(0.96);
-    }
-    .mp-tile.hit {
-      background: linear-gradient(135deg, #10b981, #34d399);
-      border-color: #a7f3d0; box-shadow: 0 0 14px rgba(52,211,153,0.55);
-    }
-    .mp-tile.miss {
-      background: linear-gradient(135deg, #e11d48, #fb7185);
-      border-color: #fecdd3;
-    }
-
-    /* FX & Toast & Footer */
-    .fx-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 9999; }
-    @keyframes popUp {
-      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
-      20% { opacity: 1; transform: translate(-50%, -10px) scale(1.06); }
-      100% { opacity: 0; transform: translate(-50%, -70px) scale(0.95); }
-    }
-    .fx-pop {
-      position: fixed; left: 50%; top: 42%; padding: 5px 12px; border-radius: 99px;
-      background: rgba(15,23,42,0.92); border: 1px solid rgba(245,201,98,0.65);
-      color: #fef08a; font-size: 13px; font-weight: 800; animation: popUp 0.95s ease-out forwards;
+    .cast-btn {
+      flex: 1; max-width: 240px; padding: 7px 12px; border-radius: 10px; border: none;
+      background: linear-gradient(90deg, #38bdf8, #34d399, #f5c962);
+      color: #04101f; font-size: 12px; font-weight: 900; cursor: pointer;
+      letter-spacing: 0.01em; transition: transform 0.1s, filter 0.15s;
       white-space: nowrap;
     }
-    @keyframes reactRise {
-      0% { opacity: 0; transform: translateY(12px) scale(0.7); }
-      18% { opacity: 1; transform: translateY(0) scale(1.1); }
-      100% { opacity: 0; transform: translateY(-115px) scale(0.95); }
+    .cast-btn:hover { filter: brightness(1.07); }
+    .cast-btn:active { transform: scale(0.96); }
+    .my-stats {
+      display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .my-stats span { color: var(--gold); }
+    .react-row { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+    .react-btn {
+      width: 26px; height: 26px; border-radius: 99px;
+      border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.07);
+      font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.1s;
+    }
+    .react-btn:active { transform: scale(0.88); }
+
+    /* Floating FX & Footer */
+    .fx-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 9999; }
+    @keyframes reactFloat {
+      0% { opacity: 0; transform: translateY(10px) scale(0.75); }
+      20% { opacity: 1; transform: translateY(0) scale(1.1); }
+      100% { opacity: 0; transform: translateY(-110px) scale(0.95); }
     }
     .fx-react {
-      position: fixed; bottom: 42px; padding: 3px 9px; border-radius: 99px;
-      background: rgba(15,23,42,0.88); border: 1px solid rgba(56,189,248,0.45);
-      font-size: 14px; font-weight: 800; animation: reactRise 1.4s ease-out forwards;
-    }
-    .toast {
-      position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
-      padding: 6px 14px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
-      background: rgba(15,23,42,0.95); border: 1px solid rgba(56,189,248,0.5); color: #e0f2fe;
-      z-index: 9998; white-space: nowrap;
+      position: fixed; bottom: 48px; padding: 3px 9px; border-radius: 99px;
+      background: rgba(6,16,34,0.9); border: 1px solid rgba(56,189,248,0.5);
+      font-size: 14px; font-weight: 800; animation: reactFloat 1.35s ease-out forwards;
     }
     .app-footer {
-      text-align: center; font-size: 8.5px; font-weight: 800; letter-spacing: 0.14em;
-      color: rgba(245,201,98,0.55); flex-shrink: 0; padding-top: 1px;
+      text-align: center; font-size: 8px; font-weight: 800; letter-spacing: 0.14em;
+      color: rgba(245,201,98,0.52); flex-shrink: 0;
     }
 
     /* Ultra-Compact Phone & Free4Talk Mobile Iframe (~350x350px) */
     @media (max-width: 760px), (max-height: 540px) {
-      .app-shell { padding: 3px 5px 2px; gap: 4px; }
-      .hdr { padding: 3px 6px; border-radius: 11px; }
-      .brand-logo { width: 22px; height: 22px; border-radius: 6px; }
-      .brand-name { font-size: 12px; }
-      .pill-btn { padding: 3px 7px; font-size: 9.5px; }
-      .room-strip { padding: 2px 6px; min-height: 25px; border-radius: 10px; }
-      .p-chip { padding: 1px 6px 1px 3px; font-size: 9.5px; }
-      .p-av { width: 15px; height: 15px; }
-      .hub-hero { padding: 2px 4px 0; }
-      .hub-title { font-size: 16px; }
-      .hub-sub { display: none; }
-      .hub-grid { gap: 5px; }
-      .game-card { padding: 8px 9px; border-radius: 12px; gap: 3px; }
-      .gc-icon { width: 26px; height: 26px; font-size: 14px; border-radius: 8px; }
-      .gc-title { font-size: 12px; }
-      .gc-desc { font-size: 9.5px; line-height: 1.22; }
-      .gc-best { font-size: 9px; }
-      .game-panel { padding: 6px 8px; gap: 4px; border-radius: 12px; }
-      .wc-grid { max-width: 175px; gap: 3px; }
-      .wc-cell { font-size: 12.5px; border-radius: 5px; }
-      .wc-key { height: 23px; font-size: 9.5px; }
-      .cc-word { font-size: 30px; }
-      .cc-btn { padding: 9px 8px; font-size: 11.5px; border-radius: 10px; }
-      .mp-grid { max-width: 176px; gap: 5px; }
-      .spy-word { font-size: 19px; }
-      .spy-secret-box { padding: 9px 11px; }
-      .app-footer { font-size: 7.5px; }
+      .app-shell { padding: 3px 5px 2px; gap: 3px; }
+      .hdr { padding: 3px 6px; border-radius: 10px; }
+      .brand-logo { width: 21px; height: 21px; border-radius: 6px; }
+      .brand-title { font-size: 11.5px; }
+      .online-pill { font-size: 8.5px; padding: 1.5px 5px; }
+      .pill-btn { padding: 3px 6.5px; font-size: 9px; }
+      .board-wrap { padding: 3px 5px; min-height: 30px; border-radius: 10px; }
+      .player-card { padding: 2px 6px 2px 4px; font-size: 9.5px; gap: 4px; }
+      .p-av { width: 16px; height: 16px; }
+      .p-fish { font-size: 9px; }
+      .p-pts { font-size: 9.5px; }
+      .lake-box { border-radius: 11px; }
+      .hud-tag { font-size: 9px; padding: 2px 7px; }
+      .dock { padding: 3px 5px; border-radius: 10px; gap: 4px; }
+      .cast-btn { padding: 6px 9px; font-size: 10.5px; border-radius: 8px; }
+      .my-stats { font-size: 9.5px; gap: 4px; }
+      .react-btn { width: 23px; height: 23px; font-size: 11px; }
+      .app-footer { font-size: 7px; }
     }
   </style>
 </head>
@@ -329,221 +212,136 @@
     <header class="hdr">
       <div class="brand">
         <div class="brand-logo"><img src="data:image/webp;base64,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" alt="NoorIQ" /></div>
-        <div class="brand-name">Noor<span>IQ</span> Arena</div>
+        <div class="brand-title">Noor<span>IQ</span> Fish Catch</div>
+        <span id="onlineBadge" class="online-pill tabular">1 Fishing</span>
       </div>
       <div class="hdr-right">
-        <button id="btnHub" type="button" class="pill-btn is-hidden">← Games</button>
         <button id="btnSfx" type="button" class="pill-btn active">SFX On</button>
-        <button id="btnReset" type="button" class="pill-btn is-hidden">New Round</button>
+        <button id="btnReset" type="button" class="pill-btn">↻ Reset</button>
       </div>
     </header>
 
-    <div class="room-strip">
-      <div id="roomPlayers" class="room-players"></div>
-      <div class="react-strip" aria-label="Room Reactions">
-        <button type="button" class="react-mini" data-react="🔥">🔥</button>
-        <button type="button" class="react-mini" data-react="😂">😂</button>
-        <button type="button" class="react-mini" data-react="👏">👏</button>
-        <button type="button" class="react-mini" data-react="🤯">🤯</button>
+    <!-- Scrollable Multi-User Live Scoreboard -->
+    <div class="board-wrap" aria-label="Live Fish Catching Scoreboard">
+      <div id="boardScroll" class="board-scroll"></div>
+    </div>
+
+    <!-- Interactive Multi-User Lake Canvas -->
+    <div id="lakeBox" class="lake-box">
+      <canvas id="lakeCanvas"></canvas>
+      <div class="lake-hud-top">
+        <div id="catchHint" class="hud-tag">🎣 Tap any fish to catch!</div>
+        <div id="comboTag" class="hud-tag gold tabular">🔥 0× • Best 0</div>
       </div>
     </div>
 
-    <main class="stage">
-      <!-- HUB SCREEN -->
-      <section id="hubScreen" class="hub-wrap">
-        <div class="hub-hero">
-          <h1 class="hub-title">Pick a <span>Live Game</span></h1>
-          <p class="hub-sub">Zero boring quizzes — pure voice-room party, word, reflex &amp; memory games.</p>
-        </div>
-        <div class="hub-grid">
-          <button type="button" class="game-card" data-open-game="spy">
-            <div class="gc-top"><div class="gc-icon">🕵️</div><span class="gc-tag">Voice Party</span></div>
-            <h2 class="gc-title">Word Spy</h2>
-            <p class="gc-desc">Everyone gets a secret word except 1 Spy. Give clues on mic &amp; vote out the Spy!</p>
-            <div id="bestSpy" class="gc-best">2–6 Room Players • Live Sync</div>
-          </button>
-
-          <button type="button" class="game-card" data-open-game="crack">
-            <div class="gc-top"><div class="gc-icon">🔤</div><span class="gc-tag">Vocab Race</span></div>
-            <h2 class="gc-title">Word Crack</h2>
-            <p class="gc-desc">Crack the 5-letter English word in 6 tries. Race friends &amp; level up your vocabulary!</p>
-            <div id="bestCrack" class="gc-best">Wins: 0 • Streak: 0</div>
-          </button>
-
-          <button type="button" class="game-card" data-open-game="clash">
-            <div class="gc-top"><div class="gc-icon">🎨</div><span class="gc-tag">45s Reflex</span></div>
-            <h2 class="gc-title">Color Clash</h2>
-            <p class="gc-desc">Tap the INK COLOR, not the word! Fast Stroop brain trap that makes rooms laugh.</p>
-            <div id="bestClash" class="gc-best">Best: 0 pts</div>
-          </button>
-
-          <button type="button" class="game-card" data-open-game="memory">
-            <div class="gc-top"><div class="gc-icon">🧩</div><span class="gc-tag">Brain Power</span></div>
-            <h2 class="gc-title">Memory Pulse</h2>
-            <p class="gc-desc">Watch the neon grid flash, then tap the exact pattern. Sharpen focus every level!</p>
-            <div id="bestMemory" class="gc-best">Best Level: 1</div>
-          </button>
-        </div>
-      </section>
-
-      <!-- GAME 1: WORD SPY -->
-      <section id="gameSpy" class="game-panel is-hidden">
-        <div class="gp-head">
-          <span id="spyCatBadge" class="gp-badge">🕵️ Word Spy</span>
-          <span id="spyPhaseBadge" class="gp-stat">Round Ready</span>
-        </div>
-        <div class="spy-card">
-          <div class="spy-secret-box">
-            <div id="spyRoleLabel" class="spy-role">YOUR SECRET WORD</div>
-            <div id="spySecretWord" class="spy-word">TAP DEAL</div>
-            <div id="spyTip" class="spy-hint">Give 1 clue on voice chat without saying the word!</div>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
-            <button id="btnSpyDeal" type="button" class="cta-btn">🎲 Deal New Round</button>
-            <button id="btnSpyHide" type="button" class="pill-btn">👁️ Hide / Show</button>
-            <button id="btnSpyReveal" type="button" class="pill-btn danger">🔓 Reveal Spy</button>
-          </div>
-          <div id="spyVoteGrid" class="spy-vote-grid"></div>
-        </div>
-      </section>
-
-      <!-- GAME 2: WORD CRACK -->
-      <section id="gameCrack" class="game-panel is-hidden">
-        <div class="gp-head">
-          <span id="wcStatus" class="gp-badge">🔤 Crack the 5-Letter Word</span>
-          <span id="wcScorePill" class="gp-stat tabular">Try 1/6</span>
-        </div>
-        <div class="wc-wrap">
-          <div id="wcGrid" class="wc-grid"></div>
-          <div id="wcKb" class="wc-kb"></div>
-        </div>
-      </section>
-
-      <!-- GAME 3: COLOR CLASH -->
-      <section id="gameClash" class="game-panel is-hidden">
-        <div class="gp-head">
-          <span id="ccCombo" class="gp-badge">🎨 Tap the INK Color!</span>
-          <span id="ccTimer" class="gp-stat tabular">45s • 0 pts</span>
-        </div>
-        <div class="cc-wrap">
-          <div class="cc-bar"><div id="ccBarFill" class="cc-bar-fill" style="width:100%"></div></div>
-          <div id="ccPrompt" class="cc-prompt">TAP THE COLOR OF THE TEXT — NOT THE WORD</div>
-          <div id="ccWord" class="cc-word">READY</div>
-          <div id="ccBtns" class="cc-btns"></div>
-        </div>
-      </section>
-
-      <!-- GAME 4: MEMORY PULSE -->
-      <section id="gameMemory" class="game-panel is-hidden">
-        <div class="gp-head">
-          <span id="mpLevel" class="gp-badge">🧩 Level 1</span>
-          <span id="mpHearts" class="gp-stat tabular">❤️❤️❤️ • 0 pts</span>
-        </div>
-        <div class="mp-wrap">
-          <div id="mpStatus" class="mp-status">Watch the glowing tiles...</div>
-          <div id="mpGrid" class="mp-grid"></div>
-        </div>
-      </section>
-    </main>
+    <!-- Easy Action Dock -->
+    <div class="dock">
+      <button id="btnCast" type="button" class="cast-btn">🎣 Cast &amp; Catch</button>
+      <div class="my-stats tabular">🐟 <span id="myFishCount">0</span> • ⭐ <span id="myScoreNum">0</span></div>
+      <div class="react-row" aria-label="Room Reactions">
+        <button type="button" class="react-btn" data-react="🎣">🎣</button>
+        <button type="button" class="react-btn" data-react="🔥">🔥</button>
+        <button type="button" class="react-btn" data-react="👏">👏</button>
+      </div>
+    </div>
 
     <footer class="app-footer">MADE BY JAN NAT</footer>
   </div>
 
   <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
-  <div id="toast" class="toast is-hidden"></div>
 
 <script>
 (() => {
   'use strict';
 
-  // === AUDIO FX (100% HALAL — PURE UI TICKS & POPS, ZERO MUSIC/INSTRUMENTS) ===
+  // === HALAL WEB AUDIO FX (WATER SPLASH & POP ONLY — ZERO MUSIC/INSTRUMENTS) ===
   let audioCtx = null;
   let sfxOn = true;
   let minimized = false;
-  function beep(type) {
+  function playFx(kind) {
     if (!sfxOn || minimized) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!audioCtx) audioCtx = new AC();
       if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.connect(gain); gain.connect(audioCtx.destination);
-      const now = audioCtx.currentTime;
-      if (type === 'ok') {
-        osc.type = 'sine'; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(780, now + 0.09);
-        gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-        osc.start(now); osc.stop(now + 0.11);
-      } else if (type === 'err') {
-        osc.type = 'triangle'; osc.frequency.setValueAtTime(210, now); osc.frequency.exponentialRampToValueAtTime(140, now + 0.12);
-        gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      if (kind === 'catch') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(860, now + 0.11);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
         osc.start(now); osc.stop(now + 0.13);
+      } else if (kind === 'rare') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(580, now);
+        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.16);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+        osc.start(now); osc.stop(now + 0.19);
       } else {
-        osc.type = 'sine'; osc.frequency.setValueAtTime(420, now);
-        gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-        osc.start(now); osc.stop(now + 0.05);
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(150, now + 0.08);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.start(now); osc.stop(now + 0.09);
       }
     } catch (_) {}
   }
 
-  // === STORAGE ===
-  function loadStats() {
-    try { return JSON.parse(localStorage.getItem('nooriq_arena_v21') || '{}'); } catch (_) { return {}; }
+  // === PROFILE PERSISTENCE ===
+  function loadBest() {
+    try { return Number(localStorage.getItem('nooriq_fish_best') || '0') || 0; } catch (_) { return 0; }
   }
-  const stats = Object.assign({ crackWins: 0, crackStreak: 0, bestClash: 0, bestMemory: 1, totalScore: 0 }, loadStats());
-  function saveStats() {
-    try { localStorage.setItem('nooriq_arena_v21', JSON.stringify(stats)); } catch (_) {}
+  function saveBest(v) {
+    try { localStorage.setItem('nooriq_fish_best', String(v)); } catch (_) {}
   }
+  let bestScore = loadBest();
+  let combo = 0;
 
-  // === UI FX HELPERS ===
-  let toastTimer = null;
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.remove('is-hidden');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.add('is-hidden'), 2000);
-  }
-  function popScore(txt) {
-    const fx = document.getElementById('fxLayer');
-    if (!fx) return;
-    const d = document.createElement('div');
-    d.className = 'fx-pop';
-    d.textContent = txt;
-    fx.appendChild(d);
-    setTimeout(() => d.remove(), 1000);
-  }
-  function floatReact(emoji) {
-    const fx = document.getElementById('fxLayer');
-    if (!fx) return;
-    const d = document.createElement('div');
-    d.className = 'fx-react';
-    d.style.left = `${16 + Math.floor(Math.random() * 68)}%`;
-    d.textContent = emoji;
-    fx.appendChild(d);
-    setTimeout(() => d.remove(), 1450);
-  }
-
-  // === FREE4TALK OFFICIAL SDK ===
-  const PALETTE = ['#38bdf8', '#f5c962', '#a78bfa', '#34d399', '#fb7185', '#fb923c'];
+  // === FREE4TALK OFFICIAL SDK (SUPPORTS MANY JOINED USERS) ===
+  const PLAYER_COLORS = ['#38bdf8', '#f5c962', '#34d399', '#a78bfa', '#fb7185', '#fb923c', '#2dd4bf', '#f472b6'];
   let parentOrigin = 'https://www.free4talk.com';
   const f4t = {
     isEmbedded: Boolean(window.parent && window.parent !== window),
     ready: false,
     me: null,
     participants: [],
-    scores: {}
+    scores: {},   // id -> { score, catches }
+    colorIdx: {}  // id -> color hex
   };
 
   function getMyId() { return (f4t.me && f4t.me.id) || 'local_me'; }
-  function getPeers() {
+  function getColorFor(id) {
+    if (!f4t.colorIdx[id]) {
+      const idx = Object.keys(f4t.colorIdx).length % PLAYER_COLORS.length;
+      f4t.colorIdx[id] = PLAYER_COLORS[idx];
+    }
+    return f4t.colorIdx[id];
+  }
+  function ensurePlayer(id) {
+    if (!f4t.scores[id]) f4t.scores[id] = { score: 0, catches: 0 };
+    getColorFor(id);
+    return f4t.scores[id];
+  }
+  function getAllPlayers() {
     const map = new Map();
     if (f4t.me && f4t.me.id) map.set(f4t.me.id, f4t.me);
     f4t.participants.forEach(p => { if (p && p.id) map.set(p.id, p); });
+    Object.keys(f4t.scores).forEach(id => {
+      if (id !== 'local_me' && !map.has(id)) map.set(id, { id, role: 'GUEST' });
+    });
     if (map.size === 0) map.set('local_me', { id: 'local_me', role: 'OWNER' });
-    return Array.from(map.values()).slice(0, 6);
+    return Array.from(map.values()).map(p => {
+      const st = ensurePlayer(p.id);
+      return { id: p.id, role: p.role || 'GUEST', score: st.score, catches: st.catches, color: getColorFor(p.id) };
+    }).sort((a, b) => b.score - a.score || b.catches - a.catches);
   }
 
   function makeClientIframe(type, id, styleOpts) {
@@ -557,76 +355,113 @@
     iframe.style.pointerEvents = 'none';
     iframe.style.display = 'block';
     iframe.style.width = styleOpts.width || '56px';
-    iframe.style.height = styleOpts.height || '16px';
+    iframe.style.height = styleOpts.height || '15px';
     return iframe;
   }
 
   function sendTcp(data) {
     if (!f4t.isEmbedded || !f4t.ready) return;
     const myId = getMyId();
-    const to = getPeers().map(p => p.id).filter(id => id && id !== myId && id !== 'local_me');
+    const to = getAllPlayers().map(p => p.id).filter(id => id && id !== myId && id !== 'local_me');
     if (!to.length) return;
     try {
       window.parent.postMessage({ cmd: 'MESSAGE', protocol: 'TCP', to: to.join('|'), data }, parentOrigin);
     } catch (_) {}
   }
 
-  function addMyScore(delta) {
-    const id = getMyId();
-    f4t.scores[id] = (f4t.scores[id] || 0) + delta;
-    stats.totalScore += delta;
-    saveStats();
-    renderRoomStrip();
-    sendTcp({ type: 'SCORE', id, score: f4t.scores[id] });
+  function formatRank(n) {
+    if (n === 1) return '1st';
+    if (n === 2) return '2nd';
+    if (n === 3) return '3rd';
+    return `${n}th`;
   }
 
-  function renderRoomStrip() {
-    const box = document.getElementById('roomPlayers');
-    if (!box) return;
-    const peers = getPeers();
-    const maxSc = Math.max(0, ...peers.map(p => f4t.scores[p.id] || 0));
-    const sig = peers.map(p => p.id).join(',');
-    if (box.dataset.sig !== sig) {
-      box.dataset.sig = sig;
-      box.innerHTML = '';
-      peers.forEach((p, idx) => {
-        const chip = document.createElement('div');
-        chip.className = 'p-chip';
-        chip.id = `pchip-${p.id}`;
+  function renderLeaderboard() {
+    const list = getAllPlayers();
+    const myId = getMyId();
+    const me = ensurePlayer(myId);
+    document.getElementById('onlineBadge').textContent = `${list.length} Fishing`;
+    document.getElementById('myFishCount').textContent = String(me.catches);
+    document.getElementById('myScoreNum').textContent = String(me.score);
+    document.getElementById('comboTag').textContent = `🔥 ${combo}× • Best ${bestScore}`;
+
+    const container = document.getElementById('boardScroll');
+    const orderSig = list.map(p => p.id).join(',');
+    if (container.dataset.sig !== orderSig) {
+      container.dataset.sig = orderSig;
+      container.innerHTML = '';
+      list.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'player-card' + (idx === 0 && p.score > 0 ? ' is-first' : '') + (p.id === myId ? ' is-me' : '');
+        card.id = `pcard-${p.id}`;
+
+        const rk = document.createElement('span');
+        rk.className = `rk-badge ${idx === 0 ? 'rk-1' : idx === 1 ? 'rk-2' : idx === 2 ? 'rk-3' : ''}`;
+        rk.id = `prk-${p.id}`;
+        rk.textContent = formatRank(idx + 1);
+        card.appendChild(rk);
+
         const av = document.createElement('div');
         av.className = 'p-av';
-        av.style.background = PALETTE[idx % PALETTE.length];
+        av.style.background = p.color;
         if (p.id !== 'local_me') {
-          av.appendChild(makeClientIframe('avatar', p.id, { width: '18px', height: '18px', overflow: 'hidden' }));
+          av.appendChild(makeClientIframe('avatar', p.id, { width: '19px', height: '19px', overflow: 'hidden' }));
         } else {
           av.textContent = 'ME';
         }
-        chip.appendChild(av);
+        card.appendChild(av);
+
         if (p.id !== 'local_me') {
-          chip.appendChild(makeClientIframe('name', p.id, {
-            color: '#f8fafc', fontSize: '10px', fontWeight: '700', lineHeight: '14px',
-            whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '54px', height: '14px'
+          card.appendChild(makeClientIframe('name', p.id, {
+            color: '#f8fafc', fontSize: '10.5px', fontWeight: '700', lineHeight: '14px',
+            whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '58px', height: '14px'
           }));
         } else {
-          const sp = document.createElement('span');
-          sp.textContent = 'You';
-          chip.appendChild(sp);
+          const nm = document.createElement('span');
+          nm.textContent = 'You';
+          card.appendChild(nm);
         }
-        const sc = document.createElement('span');
-        sc.className = 'p-sc tabular';
-        sc.id = `psc-${p.id}`;
-        sc.textContent = `${f4t.scores[p.id] || 0}`;
-        chip.appendChild(sc);
-        box.appendChild(chip);
+
+        const fishEl = document.createElement('span');
+        fishEl.className = 'p-fish tabular';
+        fishEl.id = `pfish-${p.id}`;
+        fishEl.textContent = `🐟${p.catches}`;
+        card.appendChild(fishEl);
+
+        const ptsEl = document.createElement('span');
+        ptsEl.className = 'p-pts tabular';
+        ptsEl.id = `ppts-${p.id}`;
+        ptsEl.textContent = `${p.score}`;
+        card.appendChild(ptsEl);
+
+        container.appendChild(card);
+      });
+    } else {
+      list.forEach((p, idx) => {
+        const card = document.getElementById(`pcard-${p.id}`);
+        if (card) {
+          card.classList.toggle('is-first', idx === 0 && p.score > 0);
+          card.classList.toggle('is-me', p.id === myId);
+        }
+        const rk = document.getElementById(`prk-${p.id}`);
+        if (rk) rk.textContent = formatRank(idx + 1);
+        const fEl = document.getElementById(`pfish-${p.id}`);
+        if (fEl) fEl.textContent = `🐟${p.catches}`;
+        const pEl = document.getElementById(`ppts-${p.id}`);
+        if (pEl) pEl.textContent = `${p.score}`;
       });
     }
-    peers.forEach(p => {
-      const val = f4t.scores[p.id] || 0;
-      const sc = document.getElementById(`psc-${p.id}`);
-      if (sc) sc.textContent = String(val);
-      const chip = document.getElementById(`pchip-${p.id}`);
-      if (chip) chip.classList.toggle('is-lead', maxSc > 0 && val === maxSc);
-    });
+  }
+
+  function floatReact(emoji) {
+    const fx = document.getElementById('fxLayer');
+    if (!fx) return;
+    const d = document.createElement('div');
+    d.className = 'fx-react';
+    d.style.left = `${15 + Math.floor(Math.random() * 70)}%`;
+    d.textContent = emoji;
+    fx.appendChild(d);
+    setTimeout(() => d.remove(), 1400);
   }
 
   function initF4T() {
@@ -643,18 +478,20 @@
       if (!msg || typeof msg !== 'object') return;
       if (msg.cmd === 'ME' && msg.data && msg.data.id) {
         f4t.me = { id: msg.data.id, role: msg.data.role || 'GUEST' };
-        renderRoomStrip();
-        if (activeGame === 'spy') renderSpyVotes();
+        ensurePlayer(f4t.me.id);
+        renderLeaderboard();
       } else if (msg.cmd === 'PARTICIPANT_LIST' && Array.isArray(msg.data)) {
         f4t.participants = msg.data.filter(p => p && p.id);
-        renderRoomStrip();
-        if (activeGame === 'spy') renderSpyVotes();
+        f4t.participants.forEach(p => ensurePlayer(p.id));
+        renderLeaderboard();
+        const me = ensurePlayer(getMyId());
+        sendTcp({ type: 'SYNC_SCORE', id: getMyId(), score: me.score, catches: me.catches });
       } else if (msg.cmd === 'DISPLAY_MODE') {
         minimized = msg.data === 'MINIMIZED';
       } else if (msg.cmd === 'READY') {
         f4t.ready = true;
       } else if (msg.cmd === 'MESSAGE' && msg.data) {
-        handlePeerMsg(msg.data, msg.from);
+        handlePeerMsg(msg.data);
       }
     });
     if (f4t.isEmbedded) {
@@ -664,490 +501,424 @@
     }
   }
 
-  // === NAVIGATION ===
-  let activeGame = 'hub';
-  function updateHubStats() {
-    document.getElementById('bestCrack').textContent = `Wins: ${stats.crackWins} • Streak: ${stats.crackStreak}`;
-    document.getElementById('bestClash').textContent = `Best: ${stats.bestClash} pts`;
-    document.getElementById('bestMemory').textContent = `Best Level: ${stats.bestMemory}`;
-  }
+  // === MULTIPLAYER CANVAS FISHING ENGINE ===
+  const canvas = document.getElementById('lakeCanvas');
+  const ctx = canvas.getContext('2d');
+  const lakeBox = document.getElementById('lakeBox');
+  let W = 600, H = 320, DPR = 1;
 
-  function openScreen(name) {
-    stopClashTimer();
-    clearMemoryTimers();
-    activeGame = name;
-    ['hubScreen', 'gameSpy', 'gameCrack', 'gameClash', 'gameMemory'].forEach(id => {
-      document.getElementById(id).classList.add('is-hidden');
-    });
-    const map = { hub: 'hubScreen', spy: 'gameSpy', crack: 'gameCrack', clash: 'gameClash', memory: 'gameMemory' };
-    document.getElementById(map[name]).classList.remove('is-hidden');
-    document.getElementById('btnHub').classList.toggle('is-hidden', name === 'hub');
-    document.getElementById('btnReset').classList.toggle('is-hidden', name === 'hub');
-    if (name === 'hub') updateHubStats();
-    if (name === 'spy') { renderSpyVotes(); if (!spyState.roundActive) dealSpyRound(false); }
-    if (name === 'crack') startWordCrack();
-    if (name === 'clash') startColorClash();
-    if (name === 'memory') startMemoryPulse();
-  }
-
-  // =========================================================================
-  // GAME 1: WORD SPY (VOICE-ROOM SOCIAL DEDUCTION)
-  // =========================================================================
-  const SPY_PAIRS = [
-    { cat: 'Travel', a: 'Airport', b: 'Train Station' },
-    { cat: 'Food', a: 'Coffee', b: 'Green Tea' },
-    { cat: 'Nature', a: 'Ocean', b: 'River' },
-    { cat: 'Tech', a: 'Laptop', b: 'Tablet' },
-    { cat: 'Places', a: 'Library', b: 'Bookstore' },
-    { cat: 'Weather', a: 'Thunder', b: 'Lightning' },
-    { cat: 'Sports', a: 'Football', b: 'Cricket' },
-    { cat: 'Daily Life', a: 'Alarm Clock', b: 'Wristwatch' },
-    { cat: 'Food', a: 'Mango', b: 'Pineapple' },
-    { cat: 'Places', a: 'Desert', b: 'Mountain' },
-    { cat: 'Tech', a: 'Keyboard', b: 'Touchscreen' },
-    { cat: 'Travel', a: 'Passport', b: 'Boarding Pass' },
-    { cat: 'Daily Life', a: 'Umbrella', b: 'Raincoat' },
-    { cat: 'Nature', a: 'Sunrise', b: 'Sunset' },
-    { cat: 'Places', a: 'Hospital', b: 'Pharmacy' },
-    { cat: 'Food', a: 'Honey', b: 'Dates' },
-    { cat: 'Tech', a: 'Headphones', b: 'Microphone' },
-    { cat: 'Travel', a: 'Bridge', b: 'Tunnel' }
+  const FISH_TYPES = [
+    { name: 'Minnow', pts: 5,  r: 15, speed: 46, body: '#38bdf8', fin: '#bae6fd', weight: 32 },
+    { name: 'Coral',  pts: 10, r: 18, speed: 58, body: '#fb923c', fin: '#fed7aa', weight: 28 },
+    { name: 'Emerald',pts: 15, r: 20, speed: 68, body: '#34d399', fin: '#a7f3d0', weight: 20 },
+    { name: 'Royal',  pts: 20, r: 22, speed: 78, body: '#a78bfa', fin: '#ddd6fe', weight: 11 },
+    { name: 'Golden', pts: 30, r: 21, speed: 92, body: '#f5c962', fin: '#fef08a', weight: 7, glow: true },
+    { name: 'Chest',  pts: 50, r: 20, speed: 34, body: '#facc15', fin: '#fde047', weight: 2, chest: true, glow: true }
   ];
-  const spyState = { roundActive: false, cat: '', wordA: '', wordB: '', spyId: '', hidden: false, votes: {}, revealed: false };
+  const TOTAL_WEIGHT = FISH_TYPES.reduce((s, t) => s + t.weight, 0);
 
-  function dealSpyRound(fromRemote, payload) {
-    beep('ok');
-    if (fromRemote && payload) {
-      Object.assign(spyState, {
-        roundActive: true, cat: payload.cat, wordA: payload.wordA, wordB: payload.wordB,
-        spyId: payload.spyId, hidden: false, votes: {}, revealed: false
-      });
-    } else {
-      const pair = SPY_PAIRS[Math.floor(Math.random() * SPY_PAIRS.length)];
-      const peers = getPeers();
-      const spyPeer = peers[Math.floor(Math.random() * peers.length)];
-      spyState.roundActive = true;
-      spyState.cat = pair.cat;
-      spyState.wordA = pair.a;
-      spyState.wordB = pair.b;
-      spyState.spyId = spyPeer.id;
-      spyState.hidden = false;
-      spyState.votes = {};
-      spyState.revealed = false;
-      sendTcp({ type: 'SPY_DEAL', cat: pair.cat, wordA: pair.a, wordB: pair.b, spyId: spyPeer.id });
+  let fishes = [];
+  let bubbles = [];
+  let casts = [];    // active fishing lines (local + remote players!)
+  let ripples = [];  // expanding water rings
+  let popups = [];   // floating +PTS labels
+  let lastTs = 0;
+
+  function pickFishType() {
+    let r = Math.random() * TOTAL_WEIGHT;
+    for (const ft of FISH_TYPES) {
+      r -= ft.weight;
+      if (r <= 0) return ft;
     }
-    renderSpyUI();
+    return FISH_TYPES[0];
   }
 
-  function renderSpyUI() {
-    document.getElementById('spyCatBadge').textContent = `🕵️ ${spyState.cat || 'Word Spy'}`;
-    document.getElementById('spyPhaseBadge').textContent = spyState.revealed ? 'Spy Revealed' : 'Voice Clue Phase';
-    const isMeSpy = spyState.spyId === getMyId();
-    const roleEl = document.getElementById('spyRoleLabel');
-    const wordEl = document.getElementById('spySecretWord');
-    const tipEl = document.getElementById('spyTip');
-    if (spyState.revealed) {
-      roleEl.textContent = 'ROUND RESULT';
-      wordEl.textContent = `${spyState.wordA} vs ${spyState.wordB}`;
-      tipEl.textContent = isMeSpy ? 'You were the Spy! Tap Deal New Round to play again.' : 'The Spy had the alternate word! Tap Deal New Round.';
-    } else if (spyState.hidden) {
-      roleEl.textContent = 'WORD HIDDEN';
-      wordEl.textContent = '• • • • •';
-      tipEl.textContent = 'Tap Hide / Show when ready to peek again.';
-    } else {
-      roleEl.textContent = isMeSpy ? '🤫 YOUR SECRET WORD (BLEND IN!)' : 'YOUR SECRET WORD';
-      wordEl.textContent = isMeSpy ? spyState.wordB : spyState.wordA;
-      tipEl.textContent = 'Give 1 clever clue on mic without saying the word, then vote below!';
-    }
-    renderSpyVotes();
-  }
-
-  function renderSpyVotes() {
-    const grid = document.getElementById('spyVoteGrid');
-    if (!grid) return;
-    const peers = getPeers();
-    const counts = {};
-    Object.values(spyState.votes).forEach(v => { counts[v] = (counts[v] || 0) + 1; });
-    const myVote = spyState.votes[getMyId()];
-    grid.innerHTML = '';
-    peers.forEach((p, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'spy-vote-btn' + (myVote === p.id ? ' voted' : '');
-      const left = document.createElement('span');
-      left.style.display = 'inline-flex'; left.style.alignItems = 'center'; left.style.gap = '5px';
-      if (p.id !== 'local_me') {
-        left.appendChild(makeClientIframe('name', p.id, {
-          color: '#f8fafc', fontSize: '11px', fontWeight: '700', lineHeight: '14px',
-          whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '78px', height: '14px'
-        }));
-      } else {
-        left.textContent = `Player ${idx + 1} (You)`;
-      }
-      const right = document.createElement('span');
-      right.style.color = spyState.revealed && p.id === spyState.spyId ? '#fb7185' : '#f5c962';
-      right.textContent = spyState.revealed && p.id === spyState.spyId ? '🕵️ SPY!' : `${counts[p.id] || 0} votes`;
-      btn.appendChild(left);
-      btn.appendChild(right);
-      btn.addEventListener('click', () => {
-        if (spyState.revealed) return;
-        beep('tap');
-        spyState.votes[getMyId()] = p.id;
-        sendTcp({ type: 'SPY_VOTE', voter: getMyId(), target: p.id });
-        renderSpyVotes();
-      });
-      grid.appendChild(btn);
+  function spawnFish(initial) {
+    const ft = pickFishType();
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const minY = Math.max(46, H * 0.18);
+    const maxY = Math.max(minY + 30, H - 28);
+    const y = ft.chest ? (H - 26) : (minY + Math.random() * (maxY - minY));
+    const x = initial ? (30 + Math.random() * Math.max(40, W - 60)) : (dir === 1 ? -34 : W + 34);
+    fishes.push({
+      id: Math.random().toString(36).slice(2),
+      type: ft,
+      x, y, baseY: y,
+      dir,
+      speed: ft.speed * (0.85 + Math.random() * 0.3),
+      phase: Math.random() * Math.PI * 2,
+      r: ft.r
     });
   }
 
-  // =========================================================================
-  // GAME 2: WORD CRACK (5-LETTER LIVE VOCAB BATTLE)
-  // =========================================================================
-  const WORDS5 = [
-    'LIGHT','PEACE','TRUTH','SMART','BRAIN','FOCUS','SPARK','DREAM','WORLD','EARTH',
-    'OCEAN','RIVER','CLOUD','STORM','FLAME','HEART','VOICE','SMILE','LAUGH','TRUST',
-    'BRAVE','NOBLE','CLEAN','CLEAR','FRESH','SWEET','APPLE','MANGO','GRAPE','LEMON',
-    'BREAD','HONEY','WATER','STONE','STEEL','GLASS','PAPER','CLOCK','WATCH','PHONE',
-    'TRAIN','PLANE','SHIPY','TRACK','SPEED','POWER','GLORY','CROWN','PRIZE','QUEST',
-    'LOGIC','SOLVE','THINK','LEARN','STUDY','TEACH','SKILL','CRAFT','BUILD','FORGE',
-    'SHINE','BLOOM','PLANT','GREEN','WHITE','BLACK','AMBER','CORAL','PEARL','IVORY',
-    'NORTH','SOUTH','QUEST','ROUND','SCORE','MATCH','ARENA','STAGE','LEVEL','BONUS',
-    'FLASH','PULSE','BLITZ','QUICK','SWIFT','SHARP','SOLID','GRAND','PRIME','ELITE',
-    'UNITY','MERCY','GRACE','FAITH','GUIDE','MORAL','HONOR','VALUE','WISER','READY'
-  ].filter(w => w.length === 5);
-
-  const wc = { target: 'LIGHT', row: 0, col: 0, grid: [], keyMap: {}, done: false };
-  const KB_ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ENTER,Z,X,C,V,B,N,M,DEL'];
-
-  function startWordCrack() {
-    wc.target = WORDS5[Math.floor(Math.random() * WORDS5.length)];
-    wc.row = 0; wc.col = 0; wc.done = false; wc.keyMap = {};
-    wc.grid = Array.from({ length: 6 }, () => Array(5).fill(''));
-    document.getElementById('wcStatus').textContent = '🔤 Crack the 5-Letter Word';
-    document.getElementById('wcScorePill').textContent = 'Try 1/6';
-    renderWordCrack();
+  function resizeCanvas() {
+    const rect = lakeBox.getBoundingClientRect();
+    W = Math.max(240, Math.floor(rect.width));
+    H = Math.max(160, Math.floor(rect.height));
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const targetCount = W < 460 ? 11 : 16;
+    while (fishes.length < targetCount) spawnFish(true);
+    if (bubbles.length === 0) {
+      for (let i = 0; i < 16; i++) {
+        bubbles.push({ x: Math.random() * W, y: Math.random() * H, r: 1.5 + Math.random() * 2.5, vy: 14 + Math.random() * 22 });
+      }
+    }
   }
 
-  function renderWordCrack() {
-    const gEl = document.getElementById('wcGrid');
-    gEl.innerHTML = '';
-    for (let r = 0; r < 6; r++) {
-      const rowEl = document.createElement('div');
-      rowEl.className = 'wc-row';
-      for (let c = 0; c < 5; c++) {
-        const cell = document.createElement('div');
-        const ch = wc.grid[r][c];
-        cell.className = 'wc-cell' + (ch ? ' filled' : '');
-        if (r < wc.row) {
-          const st = evalCrackRow(wc.grid[r].join(''))[c];
-          cell.classList.add(st);
-        }
-        cell.textContent = ch;
-        rowEl.appendChild(cell);
-      }
-      gEl.appendChild(rowEl);
-    }
-    const kbEl = document.getElementById('wcKb');
-    kbEl.innerHTML = '';
-    KB_ROWS.forEach((rStr, ri) => {
-      const rowEl = document.createElement('div');
-      rowEl.className = 'wc-kb-row';
-      const keys = ri === 2 ? rStr.split(',') : rStr.split('');
-      keys.forEach(k => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'wc-key' + (k.length > 1 ? ' wide' : '') + (wc.keyMap[k] ? ` ${wc.keyMap[k]}` : '');
-        b.textContent = k === 'DEL' ? '⌫' : k;
-        b.addEventListener('click', () => handleCrackKey(k));
-        rowEl.appendChild(b);
-      });
-      kbEl.appendChild(rowEl);
+  function addCastVisual(tx, ty, color, label, caughtFish) {
+    const startX = Math.max(24, Math.min(W - 24, tx + (Math.random() - 0.5) * 40));
+    casts.push({
+      sx: startX, sy: 0, tx, ty, color,
+      t: 0, dur: 0.42,
+      fish: caughtFish || null
     });
+    ripples.push({ x: tx, y: ty, r: 6, maxR: caughtFish ? 42 : 24, color, alpha: 0.9 });
+    if (label) {
+      popups.push({ x: tx, y: ty - 8, text: label, color, alpha: 1, vy: -38 });
+    }
   }
 
-  function evalCrackRow(guess) {
-    const res = Array(5).fill('no');
-    const rem = wc.target.split('');
-    for (let i = 0; i < 5; i++) {
-      if (guess[i] === rem[i]) { res[i] = 'ok'; rem[i] = null; }
-    }
-    for (let i = 0; i < 5; i++) {
-      if (res[i] === 'ok') continue;
-      const idx = rem.indexOf(guess[i]);
-      if (idx >= 0) { res[i] = 'near'; rem[idx] = null; }
-    }
-    return res;
-  }
-
-  function handleCrackKey(k) {
-    if (wc.done) return;
-    if (k === 'DEL' || k === 'BACKSPACE') {
-      if (wc.col > 0) { wc.col--; wc.grid[wc.row][wc.col] = ''; beep('tap'); renderWordCrack(); }
-      return;
-    }
-    if (k === 'ENTER') {
-      if (wc.col < 5) { showToast('Enter 5 letters'); beep('err'); return; }
-      const guess = wc.grid[wc.row].join('');
-      const st = evalCrackRow(guess);
-      const prio = { ok: 3, near: 2, no: 1 };
-      for (let i = 0; i < 5; i++) {
-        const ch = guess[i];
-        if (!wc.keyMap[ch] || prio[st[i]] > prio[wc.keyMap[ch]]) wc.keyMap[ch] = st[i];
+  function catchAt(x, y) {
+    // Generous hitbox so catching is super easy on phone & desktop!
+    let best = null;
+    let bestDist = Infinity;
+    for (const f of fishes) {
+      const d = Math.hypot(f.x - x, f.y - y);
+      const hitRadius = f.r + (W < 480 ? 30 : 24);
+      if (d <= hitRadius && d < bestDist) {
+        best = f;
+        bestDist = d;
       }
-      wc.row++; wc.col = 0;
-      if (guess === wc.target) {
-        wc.done = true;
-        const pts = (7 - wc.row) * 5;
-        stats.crackWins++; stats.crackStreak++;
-        addMyScore(pts);
-        beep('ok');
-        popScore(`🎉 CRACKED! +${pts} PTS`);
-        document.getElementById('wcStatus').textContent = `🎉 Cracked "${wc.target}"!`;
-        document.getElementById('wcScorePill').textContent = `+${pts} pts`;
-      } else if (wc.row >= 6) {
-        wc.done = true;
-        stats.crackStreak = 0; saveStats();
-        beep('err');
-        document.getElementById('wcStatus').textContent = `Word was ${wc.target} — Tap New Round!`;
-        document.getElementById('wcScorePill').textContent = '6/6';
-      } else {
-        beep('tap');
-        document.getElementById('wcScorePill').textContent = `Try ${wc.row + 1}/6`;
-      }
-      renderWordCrack();
-      return;
     }
-    if (/^[A-Z]$/.test(k) && wc.col < 5) {
-      wc.grid[wc.row][wc.col] = k;
-      wc.col++;
-      beep('tap');
-      renderWordCrack();
-    }
-  }
 
-  window.addEventListener('keydown', e => {
-    if (activeGame !== 'crack') return;
-    const k = e.key.toUpperCase();
-    if (k === 'ENTER' || k === 'BACKSPACE' || /^[A-Z]$/.test(k)) handleCrackKey(k);
-  });
+    const myId = getMyId();
+    const myColor = getColorFor(myId);
+    const me = ensurePlayer(myId);
 
-  // =========================================================================
-  // GAME 3: COLOR CLASH (45-SECOND STROOP BRAIN TRAP)
-  // =========================================================================
-  const CC_COLORS = [
-    { name: 'RED', hex: '#ef4444', bg: 'linear-gradient(135deg,#dc2626,#ef4444)' },
-    { name: 'BLUE', hex: '#38bdf8', bg: 'linear-gradient(135deg,#0284c7,#38bdf8)' },
-    { name: 'GREEN', hex: '#22c55e', bg: 'linear-gradient(135deg,#16a34a,#22c55e)' },
-    { name: 'GOLD', hex: '#f5c962', bg: 'linear-gradient(135deg,#ca8a04,#eab308)' }
-  ];
-  const cc = { left: 45, score: 0, combo: 0, targetHex: '', timer: null, active: false };
+    if (best) {
+      fishes = fishes.filter(f => f.id !== best.id);
+      spawnFish(false);
+      combo++;
+      const bonus = combo >= 5 ? 5 : (combo >= 3 ? 2 : 0);
+      const pts = best.type.pts + bonus;
+      me.score += pts;
+      me.catches += 1;
+      if (me.score > bestScore) { bestScore = me.score; saveBest(bestScore); }
 
-  function stopClashTimer() {
-    clearInterval(cc.timer); cc.timer = null; cc.active = false;
-  }
+      const label = bonus ? `+${pts} 🔥` : `+${pts}`;
+      addCastVisual(best.x, best.y, myColor, label, best);
+      playFx(best.type.glow ? 'rare' : 'catch');
+      document.getElementById('catchHint').textContent = best.type.glow
+        ? `✨ Caught ${best.type.name}! +${pts} pts`
+        : `🐟 Caught ${best.type.name}! +${pts}`;
 
-  function startColorClash() {
-    stopClashTimer();
-    cc.left = 45; cc.score = 0; cc.combo = 0; cc.active = true;
-    document.getElementById('ccCombo').textContent = '🎨 Tap the INK Color!';
-    document.getElementById('ccTimer').textContent = '45s • 0 pts';
-    document.getElementById('ccBarFill').style.width = '100%';
-    nextClashPrompt();
-    cc.timer = setInterval(() => {
-      cc.left--;
-      document.getElementById('ccTimer').textContent = `${Math.max(0, cc.left)}s • ${cc.score} pts`;
-      document.getElementById('ccBarFill').style.width = `${Math.max(0, (cc.left / 45) * 100)}%`;
-      if (cc.left <= 0) {
-        stopClashTimer();
-        if (cc.score > stats.bestClash) { stats.bestClash = cc.score; saveStats(); }
-        document.getElementById('ccWord').textContent = `DONE: ${cc.score}`;
-        document.getElementById('ccWord').style.color = '#f5c962';
-        document.getElementById('ccCombo').textContent = `Best: ${stats.bestClash} pts`;
-        popScore(`🎨 ${cc.score} PTS!`);
-      }
-    }, 1000);
-  }
-
-  function nextClashPrompt() {
-    const wordObj = CC_COLORS[Math.floor(Math.random() * CC_COLORS.length)];
-    let inkObj = CC_COLORS[Math.floor(Math.random() * CC_COLORS.length)];
-    if (Math.random() < 0.78 && inkObj.name === wordObj.name) {
-      inkObj = CC_COLORS[(CC_COLORS.indexOf(wordObj) + 1 + Math.floor(Math.random() * 3)) % CC_COLORS.length];
-    }
-    cc.targetHex = inkObj.name;
-    const wEl = document.getElementById('ccWord');
-    wEl.textContent = wordObj.name;
-    wEl.style.color = inkObj.hex;
-
-    const btns = document.getElementById('ccBtns');
-    btns.innerHTML = '';
-    const shuffled = [...CC_COLORS].sort(() => Math.random() - 0.5);
-    shuffled.forEach(col => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'cc-btn';
-      b.style.background = col.bg;
-      b.textContent = col.name;
-      b.addEventListener('click', () => {
-        if (!cc.active) return;
-        if (col.name === cc.targetHex) {
-          cc.combo++;
-          const gain = cc.combo >= 6 ? 6 : (cc.combo >= 3 ? 4 : 2);
-          cc.score += gain;
-          addMyScore(gain);
-          beep('ok');
-          document.getElementById('ccCombo').textContent = cc.combo >= 3 ? `🔥 ${cc.combo}× COMBO (+${gain})` : `✓ +${gain} pts`;
-          if (cc.combo % 5 === 0) popScore(`🔥 ${cc.combo}× STREAK!`);
-        } else {
-          cc.combo = 0;
-          beep('err');
-          document.getElementById('ccCombo').textContent = '😅 Brain Glitch! Tap INK Color';
-        }
-        document.getElementById('ccTimer').textContent = `${Math.max(0, cc.left)}s • ${cc.score} pts`;
-        nextClashPrompt();
+      renderLeaderboard();
+      sendTcp({
+        type: 'CATCH',
+        id: myId,
+        score: me.score,
+        catches: me.catches,
+        nx: +(best.x / W).toFixed(3),
+        ny: +(best.y / H).toFixed(3),
+        pts,
+        color: myColor,
+        name: best.type.name
       });
-      btns.appendChild(b);
-    });
-  }
-
-  // =========================================================================
-  // GAME 4: MEMORY PULSE (GLOWING 4x4 PATTERN MATRIX)
-  // =========================================================================
-  const mp = { level: 1, hearts: 3, score: 0, pattern: new Set(), picked: new Set(), locked: true, timers: [] };
-
-  function clearMemoryTimers() {
-    mp.timers.forEach(id => clearTimeout(id));
-    mp.timers = [];
-  }
-
-  function startMemoryPulse() {
-    clearMemoryTimers();
-    mp.level = 1; mp.hearts = 3; mp.score = 0;
-    runMemoryLevel();
-  }
-
-  function runMemoryLevel() {
-    clearMemoryTimers();
-    mp.pattern = new Set();
-    mp.picked = new Set();
-    mp.locked = true;
-    const count = Math.min(10, 2 + mp.level);
-    while (mp.pattern.size < count) mp.pattern.add(Math.floor(Math.random() * 16));
-    document.getElementById('mpLevel').textContent = `🧩 Level ${mp.level} (${count} tiles)`;
-    document.getElementById('mpHearts').textContent = `${'❤️'.repeat(mp.hearts)}${'🖤'.repeat(3 - mp.hearts)} • ${mp.score} pts`;
-    document.getElementById('mpStatus').textContent = '👀 Memorize the glowing tiles...';
-
-    const grid = document.getElementById('mpGrid');
-    grid.innerHTML = '';
-    for (let i = 0; i < 16; i++) {
-      const tile = document.createElement('button');
-      tile.type = 'button';
-      tile.className = 'mp-tile' + (mp.pattern.has(i) ? ' lit' : '');
-      tile.dataset.idx = String(i);
-      tile.addEventListener('click', () => handleMemoryTap(i, tile));
-      grid.appendChild(tile);
-    }
-
-    const showMs = Math.max(950, 1650 - mp.level * 55);
-    mp.timers.push(setTimeout(() => {
-      grid.querySelectorAll('.mp-tile').forEach(t => t.classList.remove('lit'));
-      mp.locked = false;
-      document.getElementById('mpStatus').textContent = `👆 Tap all ${count} tiles!`;
-    }, showMs));
-  }
-
-  function handleMemoryTap(idx, tile) {
-    if (mp.locked || mp.picked.has(idx)) return;
-    if (mp.pattern.has(idx)) {
-      mp.picked.add(idx);
-      tile.classList.add('hit');
-      beep('ok');
-      if (mp.picked.size === mp.pattern.size) {
-        mp.locked = true;
-        const pts = mp.level * 5;
-        mp.score += pts;
-        addMyScore(pts);
-        mp.level++;
-        if (mp.level > stats.bestMemory) { stats.bestMemory = mp.level; saveStats(); }
-        popScore(`🧩 LEVEL UP! +${pts} PTS`);
-        document.getElementById('mpStatus').textContent = '✨ Perfect! Next level...';
-        mp.timers.push(setTimeout(runMemoryLevel, 850));
-      }
     } else {
-      tile.classList.add('miss');
-      mp.hearts--;
-      beep('err');
-      document.getElementById('mpHearts').textContent = `${'❤️'.repeat(Math.max(0, mp.hearts))}${'🖤'.repeat(Math.max(0, 3 - mp.hearts))} • ${mp.score} pts`;
-      if (mp.hearts <= 0) {
-        mp.locked = true;
-        document.getElementById('mpStatus').textContent = `Game Over at Level ${mp.level}! Tap New Round.`;
-      } else {
-        showToast('Oops! Watch closely');
-      }
+      combo = 0;
+      addCastVisual(x, y, myColor, '💧 Splash', null);
+      playFx('splash');
+      renderLeaderboard();
     }
   }
 
-  // === PEER MESSAGE HANDLER ===
+  function autoCastNearest() {
+    if (!fishes.length) return;
+    // Pick the highest-value visible fish inside the viewport so the Cast button always feels rewarding!
+    const visible = fishes.filter(f => f.x > 16 && f.x < W - 16);
+    const pool = visible.length ? visible : fishes;
+    pool.sort((a, b) => b.type.pts - a.type.pts);
+    const target = pool[0];
+    catchAt(target.x, target.y);
+  }
+
   function handlePeerMsg(data) {
     if (!data || !data.type) return;
-    if (data.type === 'SCORE' && data.id) {
-      f4t.scores[data.id] = data.score;
-      renderRoomStrip();
+    if (data.type === 'CATCH' && data.id) {
+      const st = ensurePlayer(data.id);
+      st.score = Math.max(st.score, Number(data.score) || 0);
+      st.catches = Math.max(st.catches, Number(data.catches) || 0);
+      const rx = (Number(data.nx) || 0.5) * W;
+      const ry = (Number(data.ny) || 0.5) * H;
+      addCastVisual(rx, ry, data.color || getColorFor(data.id), `+${data.pts || 5}`, null);
+      renderLeaderboard();
+    } else if (data.type === 'SYNC_SCORE' && data.id) {
+      const st = ensurePlayer(data.id);
+      st.score = Math.max(st.score, Number(data.score) || 0);
+      st.catches = Math.max(st.catches, Number(data.catches) || 0);
+      renderLeaderboard();
     } else if (data.type === 'REACT' && data.emoji) {
       floatReact(data.emoji);
-    } else if (data.type === 'SPY_DEAL') {
-      if (activeGame !== 'spy') openScreen('spy');
-      dealSpyRound(true, data);
-      showToast('🕵️ New Word Spy round dealt!');
-    } else if (data.type === 'SPY_VOTE' && data.voter) {
-      spyState.votes[data.voter] = data.target;
-      renderSpyVotes();
-    } else if (data.type === 'SPY_REVEAL') {
-      spyState.revealed = true;
-      renderSpyUI();
     }
   }
 
-  // === WIRE BUTTONS ===
-  document.querySelectorAll('[data-open-game]').forEach(btn => {
-    btn.addEventListener('click', () => { beep('tap'); openScreen(btn.getAttribute('data-open-game')); });
+  // === DRAWING ===
+  function drawFish(f, timeSec) {
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    if (f.type.chest) {
+      // Glowing treasure chest
+      ctx.shadowColor = '#facc15';
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = '#b45309';
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-15, -11, 30, 22, 5);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(-15, -2, 30, 4);
+      ctx.fillRect(-3, -4, 6, 8);
+      ctx.restore();
+      return;
+    }
+
+    if (f.dir < 0) ctx.scale(-1, 1);
+    const wag = Math.sin(timeSec * 8 + f.phase) * 3.5;
+    if (f.type.glow) {
+      ctx.shadowColor = '#f5c962';
+      ctx.shadowBlur = 15;
+    }
+    const r = f.r;
+    // Tail fin
+    ctx.fillStyle = f.type.fin;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.7, 0);
+    ctx.lineTo(-r * 1.45, -r * 0.55 + wag);
+    ctx.lineTo(-r * 1.45, r * 0.55 + wag);
+    ctx.closePath();
+    ctx.fill();
+
+    // Top dorsal fin
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.2, -r * 0.52);
+    ctx.quadraticCurveTo(r * 0.15, -r * 0.95, r * 0.4, -r * 0.45);
+    ctx.fill();
+
+    // Sleek fish body
+    ctx.fillStyle = f.type.body;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r, r * 0.58, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft belly highlight
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.beginPath();
+    ctx.ellipse(r * 0.1, -r * 0.14, r * 0.62, r * 0.22, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Crisp eye
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(r * 0.52, -r * 0.1, Math.max(2.6, r * 0.16), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#040b18';
+    ctx.beginPath();
+    ctx.arc(r * 0.57, -r * 0.1, Math.max(1.3, r * 0.08), 0, Math.PI * 2);
+    ctx.fill();
+
+    // Value label pill on rare fish
+    if (f.type.glow) {
+      ctx.scale(f.dir < 0 ? -1 : 1, 1);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#fef08a';
+      ctx.font = '800 9.5px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`+${f.type.pts}`, 0, -r * 0.78);
+    }
+    ctx.restore();
+  }
+
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    const tSec = ts / 1000;
+
+    // Background water gradient
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0d3b66');
+    bg.addColorStop(0.45, '#072447');
+    bg.addColorStop(1, '#031126');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle sunlit shafts
+    ctx.save();
+    for (let i = 0; i < 4; i++) {
+      const sx = ((i + 0.5) / 4) * W + Math.sin(tSec * 0.6 + i) * 18;
+      const g = ctx.createLinearGradient(sx, 0, sx + 28, H * 0.75);
+      g.addColorStop(0, 'rgba(125,211,252,0.11)');
+      g.addColorStop(1, 'rgba(125,211,252,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(sx - 18, 0); ctx.lineTo(sx + 18, 0);
+      ctx.lineTo(sx + 54, H * 0.78); ctx.lineTo(sx - 6, H * 0.78);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Gentle swaying kelp silhouettes on seabed
+    ctx.save();
+    ctx.strokeStyle = 'rgba(16, 185, 129, 0.24)';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    const kelpCount = Math.max(5, Math.floor(W / 85));
+    for (let i = 0; i < kelpCount; i++) {
+      const kx = ((i + 0.5) / kelpCount) * W;
+      const kh = 28 + (i % 3) * 12;
+      const sway = Math.sin(tSec * 1.6 + i) * 7;
+      ctx.beginPath();
+      ctx.moveTo(kx, H);
+      ctx.quadraticCurveTo(kx + sway, H - kh * 0.5, kx + sway * 1.2, H - kh);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Rising bubbles
+    ctx.fillStyle = 'rgba(186, 230, 253, 0.24)';
+    for (const b of bubbles) {
+      b.y -= b.vy * dt;
+      if (b.y < -6) { b.y = H + 6; b.x = Math.random() * W; }
+      ctx.beginPath();
+      ctx.arc(b.x + Math.sin(tSec * 2 + b.y * 0.05) * 2, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Update & draw fish
+    const targetCount = W < 460 ? 11 : 16;
+    while (fishes.length < targetCount) spawnFish(false);
+    for (let i = fishes.length - 1; i >= 0; i--) {
+      const f = fishes[i];
+      f.x += f.dir * f.speed * dt;
+      f.y = f.baseY + Math.sin(tSec * 2.2 + f.phase) * 5;
+      if ((f.dir === 1 && f.x > W + 45) || (f.dir === -1 && f.x < -45)) {
+        fishes.splice(i, 1);
+        spawnFish(false);
+        continue;
+      }
+      drawFish(f, tSec);
+    }
+
+    // Active fishing lines (local + multiplayer!)
+    for (let i = casts.length - 1; i >= 0; i--) {
+      const c = casts[i];
+      c.t += dt;
+      const p = Math.min(1, c.t / c.dur);
+      const curX = c.sx + (c.tx - c.sx) * (1 - p * 0.35);
+      const curY = c.ty * (1 - p * 0.72);
+      ctx.save();
+      ctx.strokeStyle = c.color;
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = 1 - p * 0.85;
+      ctx.beginPath();
+      ctx.moveTo(c.sx, 0);
+      ctx.lineTo(curX, curY);
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(curX, curY, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      if (c.t >= c.dur) casts.splice(i, 1);
+    }
+
+    // Water ripples
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const r = ripples[i];
+      r.r += 70 * dt;
+      r.alpha -= 1.6 * dt;
+      if (r.alpha <= 0 || r.r >= r.maxR) { ripples.splice(i, 1); continue; }
+      ctx.save();
+      ctx.strokeStyle = r.color;
+      ctx.globalAlpha = Math.max(0, r.alpha);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Floating score popups
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const p = popups[i];
+      p.y += p.vy * dt;
+      p.alpha -= 1.05 * dt;
+      if (p.alpha <= 0) { popups.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.alpha);
+      ctx.font = '900 15px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#040b18';
+      ctx.fillText(p.text, p.x + 1, p.y + 1);
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.text, p.x, p.y);
+      ctx.restore();
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  // === POINTER, TOUCH, BUTTON & KEYBOARD CONTROLS ===
+  canvas.addEventListener('pointerdown', e => {
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    catchAt(x, y);
   });
-  document.getElementById('btnHub').addEventListener('click', () => { beep('tap'); openScreen('hub'); });
+
+  document.getElementById('btnCast').addEventListener('click', autoCastNearest);
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); autoCastNearest(); }
+  });
+
   document.getElementById('btnSfx').addEventListener('click', () => {
     sfxOn = !sfxOn;
     const b = document.getElementById('btnSfx');
     b.textContent = sfxOn ? 'SFX On' : 'SFX Off';
     b.classList.toggle('active', sfxOn);
-    if (sfxOn) beep('tap');
+    if (sfxOn) playFx('catch');
   });
+
   document.getElementById('btnReset').addEventListener('click', () => {
-    beep('tap');
-    if (activeGame === 'spy') dealSpyRound(false);
-    else if (activeGame === 'crack') startWordCrack();
-    else if (activeGame === 'clash') startColorClash();
-    else if (activeGame === 'memory') startMemoryPulse();
+    const myId = getMyId();
+    f4t.scores[myId] = { score: 0, catches: 0 };
+    combo = 0;
+    document.getElementById('catchHint').textContent = '🎣 Tap any fish to catch!';
+    renderLeaderboard();
+    sendTcp({ type: 'SYNC_SCORE', id: myId, score: 0, catches: 0 });
   });
 
-  document.getElementById('btnSpyDeal').addEventListener('click', () => dealSpyRound(false));
-  document.getElementById('btnSpyHide').addEventListener('click', () => {
-    beep('tap'); spyState.hidden = !spyState.hidden; renderSpyUI();
-  });
-  document.getElementById('btnSpyReveal').addEventListener('click', () => {
-    beep('ok'); spyState.revealed = true; sendTcp({ type: 'SPY_REVEAL' }); renderSpyUI();
-  });
-
-  document.querySelectorAll('.react-mini[data-react]').forEach(btn => {
+  document.querySelectorAll('.react-btn[data-react]').forEach(btn => {
     btn.addEventListener('click', () => {
       const emoji = btn.getAttribute('data-react');
-      beep('tap');
+      playFx('splash');
       floatReact(emoji);
       sendTcp({ type: 'REACT', emoji });
     });
   });
 
-  initF4T();
-  updateHubStats();
-  renderRoomStrip();
+  window.addEventListener('resize', resizeCanvas);
+  window.onload = () => {
+    initF4T();
+    resizeCanvas();
+    renderLeaderboard();
+    requestAnimationFrame(tick);
+  };
 })();
 </script>
 </body>
