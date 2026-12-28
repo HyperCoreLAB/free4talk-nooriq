@@ -1064,8 +1064,12 @@
   function getAllPlayersSorted() {
     const ids = new Set();
     if (f4t.me && f4t.me.id) ids.add(f4t.me.id);
-    f4t.participants.forEach(p => { if (p && p.id) ids.add(p.id); });
-    Object.keys(f4t.players).forEach(id => { if (id !== 'local_me') ids.add(id); });
+    if (f4t.isEmbedded && f4t.participants.length > 0) {
+      f4t.participants.forEach(p => { if (p && p.id) ids.add(p.id); });
+    } else {
+      f4t.participants.forEach(p => { if (p && p.id) ids.add(p.id); });
+      Object.keys(f4t.players).forEach(id => { if (id !== 'local_me') ids.add(id); });
+    }
     if (ids.size === 0) ids.add('local_me');
     return Array.from(ids).map(id => {
       const st = ensurePlayer(id);
@@ -2136,12 +2140,36 @@
     resize3D();
   }
 
+  function removeRemotePlayer(id) {
+    if (!id || id === 'local_me') return;
+    delete f4t.players[id];
+    if (remoteAnglers[id]) {
+      if (scene) {
+        if (remoteAnglers[id].liftAnim && remoteAnglers[id].liftAnim.mesh) scene.remove(remoteAnglers[id].liftAnim.mesh);
+        scene.remove(remoteAnglers[id].group);
+      }
+      delete remoteAnglers[id];
+    }
+    clearOverheadTag(id);
+  }
+
   function syncRemoteAnglers() {
     if (!scene) return;
     const myId = getMyId();
-    getAllPlayersSorted().forEach(p => {
+    const sorted = getAllPlayersSorted();
+    const validRemoteIds = new Set(sorted.map(p => p.id).filter(id => id && id !== myId && id !== 'local_me'));
+    Object.keys(remoteAnglers).forEach(id => {
+      if (!validRemoteIds.has(id)) {
+        if (remoteAnglers[id].liftAnim && remoteAnglers[id].liftAnim.mesh) scene.remove(remoteAnglers[id].liftAnim.mesh);
+        scene.remove(remoteAnglers[id].group);
+        delete remoteAnglers[id];
+        clearOverheadTag(id);
+      }
+    });
+    sorted.forEach(p => {
       if (p.id === myId || p.id === 'local_me') return;
-      const targetGender = p.gender === 'female' ? 'female' : 'male';
+      const liveSt = f4t.players[p.id];
+      const targetGender = ((liveSt && liveSt.gender === 'female') || p.gender === 'female') ? 'female' : 'male';
       const prev = remoteAnglers[p.id];
       if (!prev || prev.gender !== targetGender) {
         const oldPos = prev ? prev.group.position.clone() : null;
@@ -2353,7 +2381,8 @@
     document.getElementById('genderOverlay').classList.remove('show');
     syncRemoteAnglers();
     broadcastMySync();
-    setTimeout(broadcastMySync, 600);
+    setTimeout(broadcastMySync, 400);
+    setTimeout(broadcastMySync, 1400);
   }
 
   function setRoundDuration(secs) {
@@ -2751,13 +2780,18 @@
   document.getElementById('btnReset').addEventListener('click', () => startNewDerbyRound(true));
 
   // === REAL-TIME PEER SYNC WITH FULL REMOTE CATCH ANIMATIONS ===
-  function handlePeerMsg(data) {
-    if (!data || !data.type || !data.id) return;
-    const isNewPeer = !f4t.players[data.id] || !f4t.players[data.id]._synced;
-    const st = ensurePlayer(data.id);
+  function handlePeerMsg(raw, fromId) {
+    let data = raw;
+    if (typeof raw === 'string') { try { data = JSON.parse(raw); } catch (_) { return; } }
+    if (!data || !data.type) return;
+    const peerId = (data.id && data.id !== 'local_me') ? data.id : fromId;
+    if (!peerId || peerId === 'local_me' || peerId === getMyId()) return;
+    data.id = peerId;
+    const isNewPeer = !f4t.players[peerId] || !f4t.players[peerId]._synced;
+    const st = ensurePlayer(peerId);
     st._synced = true;
     if (data.gender === 'female' || data.gender === 'male') st.gender = data.gender;
-    if (isNewPeer && data.id !== getMyId()) {
+    if (isNewPeer) {
       setTimeout(broadcastMySync, 120);
     }
     if (typeof data.x === 'number') st.targetX = data.x;
@@ -2807,6 +2841,7 @@
       const msg = ev.data;
       if (!msg || typeof msg !== 'object') return;
       if (msg.cmd === 'ME' && msg.data && msg.data.id) {
+        f4t.ready = true;
         const prevLocal = f4t.players['local_me'];
         f4t.me = { id: msg.data.id, role: msg.data.role || 'GUEST' };
         const realMe = ensurePlayer(f4t.me.id);
@@ -2824,9 +2859,23 @@
         renderLeaderboard();
         broadcastMySync();
       } else if (msg.cmd === 'PARTICIPANT_LIST' && Array.isArray(msg.data)) {
+        f4t.ready = true;
         f4t.participants = msg.data.filter(p => p && p.id);
+        const activeIds = new Set(f4t.participants.map(p => p.id));
+        if (f4t.me && f4t.me.id) activeIds.add(f4t.me.id);
+        Object.keys(f4t.players).forEach(id => {
+          if (id !== 'local_me' && !activeIds.has(id)) removeRemotePlayer(id);
+        });
+        Object.keys(remoteAnglers).forEach(id => {
+          if (!activeIds.has(id)) removeRemotePlayer(id);
+        });
+        Object.keys(overheadTagEls).forEach(id => {
+          if (id !== 'local_me' && !activeIds.has(id)) clearOverheadTag(id);
+        });
         f4t.participants.forEach(p => ensurePlayer(p.id));
+        const box = document.getElementById('boardScroll'); if (box) box.dataset.sig = '';
         renderLeaderboard();
+        syncRemoteAnglers();
         broadcastMySync();
       } else if (msg.cmd === 'DISPLAY_MODE') {
         minimized = msg.data === 'MINIMIZED'; updateOceanAmbience();
@@ -2834,7 +2883,8 @@
         f4t.ready = true;
         broadcastMySync();
       } else if (msg.cmd === 'MESSAGE' && msg.data) {
-        handlePeerMsg(msg.data);
+        f4t.ready = true;
+        handlePeerMsg(msg.data, msg.from);
       }
     });
     const inp = document.getElementById('playerNameInput');
