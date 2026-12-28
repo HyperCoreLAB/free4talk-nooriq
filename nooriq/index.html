@@ -7,48 +7,45 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
-      --glass-bg: rgba(14, 26, 48, 0.44);
-      --glass-strong: rgba(12, 24, 46, 0.62);
-      --glass-border: rgba(255, 255, 255, 0.24);
-      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 8px 28px rgba(4, 14, 34, 0.28);
+      --glass-bg: rgba(16, 28, 52, 0.42);
+      --glass-strong: rgba(12, 24, 46, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.26);
+      --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 10px 30px rgba(4, 14, 34, 0.28);
       --text: #f8fafc;
       --gold: #fde047;
       --cyan: #38bdf8;
-      --green: #34d399;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      letter-spacing: -0.014em;
       background: #38bdf8; color: var(--text);
       user-select: none; touch-action: manipulation;
     }
     .tabular { font-variant-numeric: tabular-nums; }
 
-    /* Full-Bleed Edge-to-Edge 3D Ocean Canvas */
-    .stage {
-      position: relative; width: 100%; height: 100%; overflow: hidden;
-    }
-    #glCanvas {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      display: block; cursor: pointer;
-    }
+    .stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    #glCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
 
-    /* iOS 27 / macOS Liquid Glass Shared Surface */
+    /* iOS 27 / macOS Liquid Glass */
     .liquid-glass {
       background: var(--glass-bg);
-      backdrop-filter: blur(22px) saturate(185%);
-      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
       border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-highlight);
+      box-shadow: var(--glass-shadow);
     }
 
-    /* Floating Compact Rounded Top Header (offset cleanly below top edge) */
+    /* Floating Compact Rounded Top Stack */
     .top-stack {
       position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-      width: min(680px, calc(100% - 18px));
+      width: min(660px, calc(100% - 18px));
       display: flex; flex-direction: column; align-items: center; gap: 5px;
-      pointer-events: none; z-index: 10;
+      pointer-events: none; z-index: 12;
     }
     .hdr {
       pointer-events: auto;
@@ -58,27 +55,27 @@
     .brand { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .brand-logo {
       width: 22px; height: 22px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
-      border: 1px solid rgba(255,255,255,0.45);
+      border: 1px solid rgba(255,255,255,0.48);
     }
     .brand-logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
-    .brand-title { font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
-    .brand-title span { color: var(--gold); }
+    .brand-title { font-size: 12px; font-weight: 700; letter-spacing: -0.025em; white-space: nowrap; }
+    .brand-title span { color: var(--gold); font-weight: 800; }
     .live-pill {
-      padding: 2px 7px; border-radius: 999px; font-size: 9px; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px; font-size: 9px; font-weight: 700;
       background: rgba(52, 211, 153, 0.24); border: 1px solid rgba(110, 231, 183, 0.48);
-      color: #d1fae5; white-space: nowrap;
+      color: #ecfdf5; white-space: nowrap;
     }
     .hdr-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .pill-btn {
       padding: 3px 8px; border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.22);
-      background: rgba(255, 255, 255, 0.12); color: #f8fafc;
-      font-size: 9.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
-      transition: background 0.15s, transform 0.1s;
+      background: rgba(255, 255, 255, 0.13); color: #f8fafc;
+      font-size: 9.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: background 0.16s var(--spring), transform 0.12s var(--spring);
     }
-    .pill-btn:hover { background: rgba(255, 255, 255, 0.22); }
-    .pill-btn:active { transform: scale(0.95); }
-    .pill-btn.active { background: rgba(56, 189, 248, 0.34); border-color: rgba(125, 211, 252, 0.65); }
+    .pill-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .pill-btn:active { transform: scale(0.94); }
+    .pill-btn.active { background: rgba(56, 189, 248, 0.36); border-color: rgba(125, 211, 252, 0.7); }
 
     /* Compact Floating Scrollable Multi-User Leaderboard */
     .board-wrap {
@@ -96,16 +93,16 @@
       flex-shrink: 0; display: flex; align-items: center; gap: 4px;
       padding: 2px 7px 2px 4px; border-radius: 999px;
       background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255,255,255,0.2);
-      font-size: 10px; font-weight: 800;
+      font-size: 10px; font-weight: 700;
     }
     .p-card.is-first {
       background: linear-gradient(135deg, rgba(250,204,21,0.34), rgba(56,189,248,0.24));
-      border-color: rgba(254,240,138,0.72);
+      border-color: rgba(254,240,138,0.74);
     }
-    .p-card.is-me { border-color: rgba(125,211,252,0.85); }
+    .p-card.is-me { border-color: rgba(125,211,252,0.88); }
     .rk {
-      font-size: 8.5px; font-weight: 900; padding: 1px 4px; border-radius: 999px;
-      background: rgba(15,23,42,0.45); color: #f8fafc;
+      font-size: 8.5px; font-weight: 800; padding: 1px 5px; border-radius: 999px;
+      background: rgba(15,23,42,0.42); color: #f8fafc;
     }
     .rk-1 { background: #facc15; color: #1c1917; }
     .rk-2 { background: #e2e8f0; color: #0f172a; }
@@ -113,40 +110,86 @@
     .p-av {
       width: 16px; height: 16px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center;
-      font-size: 8px; font-weight: 900; color: #04101f;
+      font-size: 8px; font-weight: 800; color: #04101f;
     }
-    .p-fish { color: #bae6fd; font-size: 9px; font-weight: 800; }
-    .p-pts { color: var(--gold); font-size: 10px; font-weight: 900; }
+    .p-fish { color: #bae6fd; font-size: 9px; font-weight: 700; }
+    .p-pts { color: var(--gold); font-size: 10px; font-weight: 800; }
     .timer-chip {
       flex-shrink: 0; padding: 2px 8px; border-radius: 999px;
-      background: rgba(14, 165, 233, 0.28); border: 1px solid rgba(125,211,252,0.52);
-      font-size: 10px; font-weight: 900; color: #e0f2fe; white-space: nowrap;
+      background: rgba(14, 165, 233, 0.28); border: 1px solid rgba(125,211,252,0.55);
+      font-size: 10px; font-weight: 800; color: #f0f9ff; white-space: nowrap;
+      cursor: pointer;
     }
     .timer-chip.urgent {
-      background: rgba(244, 63, 94, 0.45); border-color: #fda4af; color: #fff1f2;
+      background: rgba(244, 63, 94, 0.48); border-color: #fda4af; color: #fff1f2;
       animation: pulseBite 0.5s ease-in-out infinite alternate;
     }
 
-    /* Subtle Status Pill */
+    /* Subtle iOS Status Pill */
     .status-pill {
       pointer-events: none;
-      padding: 3px 11px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      padding: 3px 11px; border-radius: 999px; font-size: 10px; font-weight: 600;
       color: #f8fafc; white-space: nowrap;
     }
     .status-pill.bite {
-      background: rgba(250, 204, 21, 0.92); border-color: #fef9c3; color: #1c1917;
+      background: rgba(250, 204, 21, 0.94); border-color: #fef9c3; color: #1c1917; font-weight: 800;
       animation: pulseBite 0.4s ease-in-out infinite alternate;
+    }
+    .status-pill.near {
+      background: rgba(14, 165, 233, 0.82); border-color: #bae6fd; color: #ffffff; font-weight: 700;
     }
     @keyframes pulseBite { from { transform: scale(1); } to { transform: scale(1.06); } }
 
+    /* FLOATING ACTION BUTTON RIGHT ABOVE THE FISHERMAN ("মাছ ধরার মানুষের উপরে বাটন") */
+    .angler-fab {
+      position: absolute; left: 50%; top: 52%; transform: translate(-50%, -100%);
+      z-index: 13; padding: 5px 13px; border-radius: 999px;
+      font-family: inherit; font-size: 11px; font-weight: 700; letter-spacing: -0.015em;
+      color: #ffffff; cursor: pointer; white-space: nowrap;
+      background: rgba(14, 28, 52, 0.56);
+      backdrop-filter: blur(20px) saturate(190%);
+      -webkit-backdrop-filter: blur(20px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 8px 22px rgba(4, 14, 34, 0.32);
+      transition: background 0.18s var(--spring), transform 0.12s var(--spring), box-shadow 0.2s;
+    }
+    .angler-fab:active { transform: translate(-50%, -100%) scale(0.93); }
+    .angler-fab.is-near {
+      background: rgba(2, 132, 199, 0.85); border-color: #bae6fd;
+    }
+    .angler-fab.is-bite {
+      background: linear-gradient(135deg, #fde047, #fb923c);
+      color: #1c1917; font-weight: 800; border-color: #fef9c3;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.9);
+      animation: fabPulse 0.42s ease-in-out infinite alternate;
+    }
+    @keyframes fabPulse {
+      from { transform: translate(-50%, -100%) scale(1); }
+      to   { transform: translate(-50%, -106%) scale(1.08); }
+    }
+
+    /* Floating +pts Score Popup */
+    .float-pts {
+      position: absolute; pointer-events: none; z-index: 16;
+      font-size: 14px; font-weight: 800; color: #fef08a;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.55);
+      transform: translate(-50%, -50%);
+      animation: floatUp 1.15s var(--spring) forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(0.85); }
+      20% { opacity: 1; transform: translate(-50%, -14px) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
+    }
+
     /* Progress Bar & Catch Banner */
     .wait-bar-wrap {
-      position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%);
-      width: min(230px, 68%); pointer-events: none; z-index: 9;
+      position: absolute; bottom: 62px; left: 50%; transform: translateX(-50%);
+      width: min(220px, 64%); pointer-events: none; z-index: 9;
     }
     .wait-track {
-      width: 100%; height: 6px; border-radius: 999px;
-      background: rgba(10, 20, 40, 0.55); border: 1px solid rgba(255,255,255,0.28);
+      width: 100%; height: 5px; border-radius: 999px;
+      background: rgba(10, 20, 40, 0.52); border: 1px solid rgba(255,255,255,0.28);
       overflow: hidden; backdrop-filter: blur(10px);
     }
     .wait-fill {
@@ -157,25 +200,25 @@
     .wait-fill.bite-mode { background: linear-gradient(90deg, #fb7185, #fde047); }
 
     .catch-banner {
-      position: absolute; top: 36%; left: 50%; transform: translate(-50%, -50%);
-      padding: 7px 16px; border-radius: 999px; font-size: 13px; font-weight: 900;
-      background: rgba(10, 22, 44, 0.78); backdrop-filter: blur(18px);
-      border: 1.5px solid rgba(253, 224, 71, 0.75); color: #fef08a;
-      pointer-events: none; opacity: 0; transition: opacity 0.2s, transform 0.25s;
-      white-space: nowrap; box-shadow: 0 10px 30px rgba(0,0,0,0.38); z-index: 14;
+      position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%);
+      padding: 7px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      background: rgba(10, 22, 44, 0.78); backdrop-filter: blur(20px);
+      border: 1px solid rgba(253, 224, 71, 0.75); color: #fef08a;
+      pointer-events: none; opacity: 0; transition: opacity 0.2s, transform 0.25s var(--spring);
+      white-space: nowrap; box-shadow: 0 10px 30px rgba(0,0,0,0.36); z-index: 14;
     }
     .catch-banner.show { opacity: 1; transform: translate(-50%, -64%); }
 
-    /* Passerby Mosque / Salah Reminder Glass Bubble */
+    /* Passerby iOS Glass Speech Bubble (Salah & SubhanAllah/MashaAllah) */
     .salah-bubble {
       position: absolute; bottom: 72px; left: 50%; transform: translateX(-50%) scale(0.92);
       max-width: min(360px, 88%); padding: 9px 15px; border-radius: 18px;
-      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      color: #0f172a; border: 1.5px solid rgba(255, 255, 255, 0.95);
-      font-size: 11.5px; font-weight: 800; line-height: 1.35;
-      box-shadow: 0 12px 32px rgba(2, 16, 40, 0.32);
-      pointer-events: none; opacity: 0; transition: opacity 0.28s, transform 0.28s;
+      background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(22px) saturate(190%);
+      -webkit-backdrop-filter: blur(22px) saturate(190%);
+      color: #0f172a; border: 1.5px solid rgba(255, 255, 255, 0.96);
+      font-size: 11.5px; font-weight: 700; line-height: 1.38; letter-spacing: -0.01em;
+      box-shadow: 0 12px 32px rgba(2, 16, 40, 0.3);
+      pointer-events: none; opacity: 0; transition: opacity 0.28s var(--spring), transform 0.28s var(--spring);
       text-align: center; z-index: 15;
     }
     .salah-bubble.show { opacity: 1; transform: translateX(-50%) scale(1); }
@@ -183,9 +226,9 @@
     /* Compact Floating Rounded Liquid Glass Bottom Controller Dock */
     .bottom-stack {
       position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
-      width: min(520px, calc(100% - 18px));
+      width: min(510px, calc(100% - 18px));
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      z-index: 10; pointer-events: none;
+      z-index: 12; pointer-events: none;
     }
     .dock {
       pointer-events: auto;
@@ -194,21 +237,21 @@
     }
     .ctrl-pad { display: flex; align-items: center; gap: 4px; }
     .mv-btn {
-      width: 32px; height: 28px; border-radius: 999px;
+      width: 31px; height: 27px; border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.26); background: rgba(255,255,255,0.16);
-      color: #ffffff; font-size: 11px; font-weight: 900; cursor: pointer;
+      color: #ffffff; font-size: 11px; font-weight: 700; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
-      transition: background 0.12s, transform 0.1s;
+      transition: background 0.12s, transform 0.1s var(--spring);
     }
     .mv-btn:hover { background: rgba(255,255,255,0.28); }
-    .mv-btn:active { background: rgba(56,189,248,0.5); transform: scale(0.92); }
+    .mv-btn:active { background: rgba(56,189,248,0.52); transform: scale(0.92); }
     .cast-btn {
-      flex: 1; height: 28px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.35);
-      background: linear-gradient(90deg, rgba(56,189,248,0.9), rgba(52,211,153,0.9), rgba(250,204,21,0.92));
-      color: #04101f; font-size: 11px; font-weight: 900; cursor: pointer;
-      white-space: nowrap; padding: 0 10px;
-      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
-      transition: transform 0.1s;
+      flex: 1; height: 27px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.36);
+      background: linear-gradient(90deg, rgba(56,189,248,0.92), rgba(52,211,153,0.92), rgba(250,204,21,0.94));
+      color: #04101f; font-size: 11px; font-weight: 800; cursor: pointer;
+      white-space: nowrap; padding: 0 10px; letter-spacing: -0.015em;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.32);
+      transition: transform 0.1s var(--spring);
     }
     .cast-btn.is-bite {
       background: linear-gradient(90deg, #fde047, #fb923c, #fb7185);
@@ -216,54 +259,60 @@
     }
     .cast-btn:active { transform: scale(0.96); }
     .bucket-pill {
-      padding: 0 8px; height: 28px; border-radius: 999px;
+      padding: 0 8px; height: 27px; border-radius: 999px;
       background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255,255,255,0.26);
       display: flex; align-items: center; gap: 4px;
-      font-size: 10px; font-weight: 900; color: #fef08a; white-space: nowrap;
+      font-size: 10px; font-weight: 800; color: #fef08a; white-space: nowrap;
     }
     .app-footer {
-      font-size: 7.5px; font-weight: 800; letter-spacing: 0.16em;
-      color: rgba(255, 255, 255, 0.72); text-shadow: 0 1px 3px rgba(0,0,0,0.45);
+      font-size: 7.5px; font-weight: 700; letter-spacing: 0.16em;
+      color: rgba(255, 255, 255, 0.74); text-shadow: 0 1px 3px rgba(0,0,0,0.45);
     }
 
-    /* Liquid Glass Modals (Podium + Rules) */
+    /* Liquid Glass Modals */
     .modal-overlay {
       position: absolute; inset: 0; z-index: 30;
-      background: rgba(4, 14, 30, 0.56); backdrop-filter: blur(10px);
+      background: rgba(4, 14, 30, 0.56); backdrop-filter: blur(12px);
       display: none; align-items: center; justify-content: center; padding: 12px;
     }
     .modal-overlay.show { display: flex; }
     .modal-card {
-      width: min(350px, 94%); border-radius: 24px; padding: 15px 17px;
+      width: min(355px, 94%); border-radius: 24px; padding: 16px 18px;
       background: var(--glass-strong);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      backdrop-filter: blur(28px) saturate(195%);
+      -webkit-backdrop-filter: blur(28px) saturate(195%);
       border: 1.5px solid rgba(255, 255, 255, 0.3);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.38);
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.38);
       text-align: center; display: flex; flex-direction: column; gap: 9px;
     }
-    .modal-title { font-size: 15px; font-weight: 900; color: #fef08a; }
-    .modal-sub { font-size: 11px; color: #cbd5e1; font-weight: 700; }
+    .modal-title { font-size: 15px; font-weight: 800; color: #fef08a; letter-spacing: -0.02em; }
+    .modal-sub { font-size: 11px; color: #cbd5e1; font-weight: 600; }
     .rules-list {
       text-align: left; display: flex; flex-direction: column; gap: 6px;
-      font-size: 11px; color: #f1f5f9; line-height: 1.4;
+      font-size: 11px; color: #f1f5f9; line-height: 1.42;
       background: rgba(255, 255, 255, 0.08); padding: 10px 12px; border-radius: 14px;
       border: 1px solid rgba(255,255,255,0.18);
     }
     .rules-list b { color: #7dd3fc; }
+    .dur-row { display: flex; gap: 6px; justify-content: center; }
+    .dur-btn {
+      flex: 1; height: 28px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.1); color: #f8fafc; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .dur-btn.active { background: rgba(56,189,248,0.45); border-color: #bae6fd; color: #ffffff; }
     .podium-list { display: flex; flex-direction: column; gap: 5px; max-height: 150px; overflow-y: auto; }
     .podium-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 6px 10px; border-radius: 12px;
       background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18);
-      font-size: 11px; font-weight: 800;
+      font-size: 11px; font-weight: 700;
     }
     .podium-row.top1 { background: rgba(250, 204, 21, 0.24); border-color: rgba(254, 240, 138, 0.65); }
     .podium-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .modal-btn {
       height: 34px; border-radius: 999px; border: none; cursor: pointer;
       background: linear-gradient(90deg, #38bdf8, #34d399, #fde047);
-      color: #04101f; font-size: 12px; font-weight: 900;
+      color: #04101f; font-size: 12px; font-weight: 800;
     }
 
     @media (max-width: 720px), (max-height: 520px) {
@@ -274,11 +323,12 @@
       .pill-btn { padding: 2.5px 6px; font-size: 8.5px; }
       .board-wrap { padding: 2px 5px; }
       .p-card { font-size: 9px; padding: 1.5px 6px 1.5px 3px; }
+      .angler-fab { font-size: 10px; padding: 4px 10px; }
       .bottom-stack { bottom: 6px; width: calc(100% - 14px); }
       .dock { padding: 3px 5px; gap: 4px; }
-      .mv-btn { width: 29px; height: 26px; font-size: 10px; }
-      .cast-btn { height: 26px; font-size: 10px; }
-      .bucket-pill { height: 26px; font-size: 9px; padding: 0 6px; }
+      .mv-btn { width: 28px; height: 25px; font-size: 10px; }
+      .cast-btn { height: 25px; font-size: 10px; }
+      .bucket-pill { height: 25px; font-size: 9px; padding: 0 6px; }
     }
   </style>
 </head>
@@ -295,7 +345,7 @@
           <span id="onlineBadge" class="live-pill tabular">1 Angler</span>
         </div>
         <div class="hdr-right">
-          <button id="btnRules" type="button" class="pill-btn">📋 Rules</button>
+          <button id="btnRules" type="button" class="pill-btn">Rules</button>
           <button id="btnSfx" type="button" class="pill-btn active">SFX</button>
           <button id="btnReset" type="button" class="pill-btn">↻ Reset</button>
         </div>
@@ -303,13 +353,16 @@
 
       <div class="board-wrap liquid-glass" aria-label="Live Fishing Scoreboard">
         <div id="boardScroll" class="board-scroll"></div>
-        <div id="timerPill" class="timer-chip tabular">🏆 02:00</div>
+        <button id="timerPill" type="button" class="timer-chip tabular" title="Click to change round time">🏆 02:00</button>
       </div>
 
-      <div id="statusPill" class="status-pill liquid-glass">🎣 Tap Ocean or Cast! Move Rod ◀ ▶ anytime</div>
+      <div id="statusPill" class="status-pill liquid-glass">Cast near a fish for an instant bite!</div>
     </div>
 
-    <!-- Catch Banner & Passerby Mosque Salah Reminder Bubble -->
+    <!-- Floating Action Button Hovering Directly Above the Fisherman -->
+    <button id="anglerFab" type="button" class="angler-fab">🎣 Cast Rod</button>
+
+    <!-- Catch Banner & Passerby Mosque Salah / MashaAllah Glass Bubble -->
     <div id="catchBanner" class="catch-banner">🐟 Bluefin Tuna +60 pts!</div>
     <div id="salahBubble" class="salah-bubble">Hey, how many fish did you get? Why are you wasting your prayer time? You need to go pray Salah in the mosque!</div>
 
@@ -317,14 +370,14 @@
       <div class="wait-track"><div id="waitFill" class="wait-fill"></div></div>
     </div>
 
-    <!-- Floating Compact Rounded Liquid Glass Controller Dock (Phone & PC) -->
+    <!-- Floating Compact Rounded Liquid Glass Bottom Controller Dock -->
     <div class="bottom-stack">
       <div class="dock liquid-glass">
-        <div class="ctrl-pad" title="Walk & Shift Borshi Left/Right Anytime">
+        <div class="ctrl-pad" title="Walk & Shift Borshi Left/Right">
           <button id="btnLeft" type="button" class="mv-btn" aria-label="Move Left">◀</button>
           <button id="btnRight" type="button" class="mv-btn" aria-label="Move Right">▶</button>
         </div>
-        <div class="ctrl-pad" title="Aim Borshi Tip Left / Right">
+        <div class="ctrl-pad" title="Swing Borshi Left / Right">
           <button id="btnAimL" type="button" class="mv-btn" aria-label="Aim Rod Left">↶</button>
           <button id="btnAimR" type="button" class="mv-btn" aria-label="Aim Rod Right">↷</button>
         </div>
@@ -334,27 +387,32 @@
       <div class="app-footer">MADE BY JAN NAT</div>
     </div>
 
-    <!-- Competition Podium Modal -->
+    <!-- Competition Winner Podium Modal -->
     <div id="podiumOverlay" class="modal-overlay" role="dialog" aria-label="Competition Results">
       <div class="modal-card">
-        <div class="modal-title">🏆 Ocean Fishing Derby Complete!</div>
-        <div id="podiumSub" class="modal-sub">Top Anglers This Round</div>
+        <div class="modal-title">🏆 Ocean Derby Winner!</div>
+        <div id="podiumSub" class="modal-sub">Most fish &amp; points wins the round</div>
         <div id="podiumList" class="podium-list"></div>
         <button id="btnNextRound" type="button" class="modal-btn">🎣 Start Next Competition Round</button>
       </div>
     </div>
 
-    <!-- PC & Mobile Controls + Rules Modal -->
+    <!-- PC & Mobile Controls + Derby Timer Selector Modal -->
     <div id="rulesOverlay" class="modal-overlay" role="dialog" aria-label="Controls and Rules">
       <div class="modal-card">
-        <div class="modal-title">🎮 Controls &amp; Derby Rules</div>
-        <div class="rules-list">
-          <div><b>PC Controls:</b> <b>A / D</b> or <b>← / →</b> move angler &amp; borshi left/right anytime. <b>Q / E</b> swing rod angle left/right. <b>Space</b> or click any ocean spot to Cast / Move Borshi / Catch!</div>
-          <div><b>Phone Controls:</b> Hold <b>◀ / ▶</b> to walk, tap <b>↶ / ↷</b> to swing the borshi left/right, or tap directly anywhere on the ocean to place your bait &amp; catch!</div>
-          <div><b>Easy Catch &amp; Bucket:</b> Fish swim up and nibble your visible bait in 2.5–6.5s. Tap within 9s to lift the rod and drop the fish straight into your bucket (🪣)!</div>
-          <div><b>Live Multiplayer Derby:</b> Unlimited room players compete in 2-minute rounds with real-time live scores and <code>x2</code> streak bonuses.</div>
+        <div class="modal-title">Controls &amp; Competition Rules</div>
+        <div class="dur-row" aria-label="Select Competition Duration">
+          <button id="dur2" type="button" class="dur-btn active">2 Min Derby</button>
+          <button id="dur3" type="button" class="dur-btn">3 Min Derby</button>
+          <button id="dur5" type="button" class="dur-btn">5 Min Derby</button>
         </div>
-        <button id="btnCloseRules" type="button" class="modal-btn">Got It — Let's Fish!</button>
+        <div class="rules-list">
+          <div><b>Smart Fast Catch:</b> Cast your borshi right in front of a swimming fish to lure it for an instant 1–2s bite!</div>
+          <div><b>Overhead Lift Button:</b> Tap the floating button right above your fisherman (or <b>Space</b> / ocean) to lift your rod &amp; drop fish into your bucket.</div>
+          <div><b>PC &amp; Phone Controls:</b> <b>A/D</b> or <b>◀/▶</b> walk without overlapping other players. <b>Q/E</b> or <b>↶/↷</b> swing your borshi anytime.</div>
+          <div><b>Live Multiplayer:</b> Watch rivals cast, lift their rods, and fill their buckets in real time!</div>
+        </div>
+        <button id="btnCloseRules" type="button" class="modal-btn">Start Fishing</button>
       </div>
     </div>
   </div>
@@ -363,7 +421,7 @@
 (() => {
   'use strict';
 
-  // === HALAL WEB AUDIO FX (SPLASH & BITE ALERT ONLY — ZERO MUSIC/INSTRUMENTS) ===
+  // === HALAL WEB AUDIO FX (SPLASH, BITE, SOFT FOOTSTEPS — ZERO MUSIC/INSTRUMENTS) ===
   let audioCtx = null;
   let sfxOn = true;
   let minimized = false;
@@ -380,18 +438,26 @@
       osc.connect(gain); gain.connect(audioCtx.destination);
       if (kind === 'bite') {
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(660, now);
-        osc.frequency.setValueAtTime(940, now + 0.08);
+        osc.frequency.setValueAtTime(680, now);
+        osc.frequency.setValueAtTime(960, now + 0.08);
         gain.gain.setValueAtTime(0.11, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
         osc.start(now); osc.stop(now + 0.19);
       } else if (kind === 'catch') {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(540, now);
-        osc.frequency.exponentialRampToValueAtTime(1040, now + 0.16);
+        osc.frequency.exponentialRampToValueAtTime(1060, now + 0.16);
         gain.gain.setValueAtTime(0.11, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
         osc.start(now); osc.stop(now + 0.18);
+      } else if (kind === 'step') {
+        // Very soft low-frequency footstep tap for occasional passersby
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.045);
+        gain.gain.setValueAtTime(0.022, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.start(now); osc.stop(now + 0.05);
       } else {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(220, now);
@@ -413,9 +479,10 @@
   }
   document.getElementById('bestNum').textContent = String(bestScore);
 
-  // === FREE4TALK REAL-TIME MULTI-USER SDK (HIGH PERFORMANCE, MANY PLAYERS) ===
+  // === FREE4TALK REAL-TIME MULTI-USER SDK (ZERO OVERLAP SPAWNING) ===
   const SHIRT_COLORS = [0x0284c7, 0xd97706, 0x059669, 0x7c3aed, 0xe11d48, 0xea580c, 0x0d9488, 0x2563eb];
   const HEX_STR = ['#38bdf8', '#f5c962', '#34d399', '#a78bfa', '#fb7185', '#fb923c', '#2dd4bf', '#60a5fa'];
+  const MIN_ANGLER_GAP = 1.48; // Hard minimum spacing so anglers NEVER merge!
   let parentOrigin = 'https://www.free4talk.com';
   const f4t = {
     isEmbedded: Boolean(window.parent && window.parent !== window),
@@ -426,17 +493,22 @@
   };
 
   function getMyId() { return (f4t.me && f4t.me.id) || 'local_me'; }
+  function findFreeAnglerX(excludeId) {
+    const taken = Object.entries(f4t.players)
+      .filter(([id]) => id !== excludeId)
+      .map(([, p]) => p.x);
+    for (let step = 0; step < 24; step++) {
+      const cand = step === 0 ? 0 : ((step % 2 === 1 ? 1 : -1) * Math.ceil(step / 2) * 1.75);
+      if (Math.abs(cand) > 12) continue;
+      if (taken.every(tx => Math.abs(tx - cand) >= MIN_ANGLER_GAP)) return cand;
+    }
+    return 0;
+  }
   function ensurePlayer(id) {
     if (!f4t.players[id]) {
       const idx = Object.keys(f4t.players).length;
-      const slot = idx === 0 ? 0 : ((idx % 2 === 1 ? 1 : -1) * Math.ceil(idx / 2) * 1.85);
-      const clampedX = Math.max(-11.5, Math.min(11.5, slot));
-      f4t.players[id] = {
-        score: 0, catches: 0,
-        x: id === getMyId() ? 0 : clampedX,
-        targetX: id === getMyId() ? 0 : clampedX,
-        colorIdx: idx % SHIRT_COLORS.length
-      };
+      const sx = id === getMyId() ? 0 : findFreeAnglerX(id);
+      f4t.players[id] = { score: 0, catches: 0, x: sx, targetX: sx, colorIdx: idx % SHIRT_COLORS.length };
     }
     return f4t.players[id];
   }
@@ -515,21 +587,15 @@
             whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '50px', height: '14px'
           }));
         } else {
-          const nm = document.createElement('span');
-          nm.textContent = 'You';
-          card.appendChild(nm);
+          const nm = document.createElement('span'); nm.textContent = 'You'; card.appendChild(nm);
         }
 
         const fEl = document.createElement('span');
-        fEl.className = 'p-fish tabular';
-        fEl.id = `pf-${p.id}`;
-        fEl.textContent = `🐟${p.catches}`;
+        fEl.className = 'p-fish tabular'; fEl.id = `pf-${p.id}`; fEl.textContent = `🐟${p.catches}`;
         card.appendChild(fEl);
 
         const pEl = document.createElement('span');
-        pEl.className = 'p-pts tabular';
-        pEl.id = `pp-${p.id}`;
-        pEl.textContent = `${p.score}`;
+        pEl.className = 'p-pts tabular'; pEl.id = `pp-${p.id}`; pEl.textContent = `${p.score}`;
         card.appendChild(pEl);
         box.appendChild(card);
       });
@@ -560,49 +626,66 @@
     bannerTimer = setTimeout(() => el.classList.remove('show'), 2100);
   }
 
-  // === PASSERBY WALKS UP TO FISHERMAN EVERY 3 MINUTES TO REMIND ABOUT SALAH IN MOSQUE ===
+  function spawnFloatPoints(worldPos, text) {
+    if (!camera) return;
+    const v = worldPos.clone().project(camera);
+    const rect = worldBox.getBoundingClientRect();
+    const sx = (v.x * 0.5 + 0.5) * rect.width;
+    const sy = (-v.y * 0.5 + 0.5) * rect.height;
+    const el = document.createElement('div');
+    el.className = 'float-pts tabular';
+    el.textContent = text;
+    el.style.left = `${sx}px`;
+    el.style.top = `${sy}px`;
+    worldBox.appendChild(el);
+    setTimeout(() => el.remove(), 1200);
+  }
+
+  // === PASSERBY SALAH (EVERY 3 MIN) + SUBHANALLAH / MASHAALLAH ADMIRATION ===
   const SALAH_MESSAGES = [
     'Hey, how many fish did you get? Why are you wasting your prayer time? You need to go pray Salah in the mosque!',
-    'Brother, nice match — how many fish in your bucket? Do not waste your prayer time! Go pray Salah in the mosque!'
+    'Say SubhanAllah! Wow, MashaAllah, so many fish! Remember to go pray Salah in the mosque on time.',
+    'MashaAllah, great catch! Do not waste your prayer time — let us go pray Salah in the mosque!'
   ];
   let salahIdx = 0;
   const visitorState = {
-    countdown: 180, // 3 minutes (180 seconds)
+    countdown: 180, // Exact 3-minute interval (180s)
     phase: 'none',  // 'none' | 'approach' | 'talk' | 'return'
     walker: null,
     talkLeft: 0,
-    origZ: 4.8
+    origZ: 4.65
   };
 
-  function startVisitorSalahReminder() {
+  function startVisitorTalk(customText) {
     if (!roadWalkers.length || !myAngler) return;
-    // Pick the road walker closest to the fisherman
-    let best = roadWalkers[0];
-    let bestD = Infinity;
-    for (const w of roadWalkers) {
-      const d = Math.abs(w.obj.group.position.x - myAngler.group.position.x);
-      if (d < bestD) { bestD = d; best = w; }
+    let best = roadWalkers.find(w => w.active) || roadWalkers[0];
+    best.active = true;
+    if (Math.abs(best.obj.group.position.x - myAngler.group.position.x) > 14) {
+      best.obj.group.position.x = myAngler.group.position.x - 9;
+      best.obj.group.visible = true;
     }
     visitorState.walker = best;
-    visitorState.origZ = best.obj.group.position.z;
+    visitorState.origZ = best.laneZ;
     visitorState.phase = 'approach';
+    visitorState.customText = customText || null;
     visitorState.countdown = 180;
   }
 
-  // === THREE.JS 3D OCEAN, SUN, BUCKETS, FACELESS REALISTIC HUMANS & DISTINCT SEA FISH ===
+  // === THREE.JS 3D OCEAN, SUN, SEAGULLS, BUCKETS, REALISTIC SWIMMING FISH ===
   const worldBox = document.getElementById('worldBox');
   const glCanvas = document.getElementById('glCanvas');
   let scene, camera, renderer, waterMesh, waterGeo;
   let myAngler = null;
-  const remoteAnglers = {};
-  const roadWalkers = [];
-  const underFish = [];
+  const remoteAnglers = {}; // id -> { ...angler, liftAnim }
+  const roadWalkers = [];   // occasional calm passersby on distinct non-overlapping lanes
+  const seaFish = [];       // ONLY 5 selective realistic ocean fish (curved organic swimming + surfacing/diving!)
   const jumpFish = [];
   const splashRings = [];
+  const seaBirds = [];
   const raycaster = new THREE.Raycaster();
   const waterPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const projVec = new THREE.Vector3();
 
-  // DISTINCT 3D OCEAN FISH SPECIES
   const OCEAN_SPECIES = [
     { id: 'clown',   name: 'Coral Clownfish',  pts: 12, kg: '0.5kg', body: 0xf97316, fin: 0xffffff, stripe: 0xffffff, shape: 'plump',   weight: 22 },
     { id: 'mackerel',name: 'Striped Mackerel', pts: 16, kg: '1.2kg', body: 0x38bdf8, fin: 0x0ea5e9, stripe: 0x0f172a, shape: 'sleek',   weight: 22 },
@@ -620,47 +703,53 @@
     return OCEAN_SPECIES[0];
   }
 
+  // Realistic 3D Ocean Fish with Articulated Wagging Tail!
   function createDetailedOceanFish(sp, scale) {
     const g = new THREE.Group();
     const sc = scale || 1.0;
-    const bodyMat = new THREE.MeshStandardMaterial({ color: sp.body, roughness: 0.22, metalness: 0.35 });
-    const bellyMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.3, metalness: 0.2 });
-    const finMat = new THREE.MeshStandardMaterial({ color: sp.fin, roughness: 0.35, metalness: 0.2 });
+    const bodyMat = new THREE.MeshStandardMaterial({ color: sp.body, roughness: 0.2, metalness: 0.38 });
+    const bellyMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.28, metalness: 0.2 });
+    const finMat = new THREE.MeshStandardMaterial({ color: sp.fin, roughness: 0.32, metalness: 0.22 });
 
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.32 * sc, 10, 8), bodyMat);
-    if (sp.shape === 'diamond') body.scale.set(1.35, 1.15, 0.32);
-    else if (sp.shape === 'torpedo') body.scale.set(2.05, 0.78, 0.56);
-    else if (sp.shape === 'sword') body.scale.set(2.15, 0.64, 0.45);
-    else if (sp.shape === 'deep') body.scale.set(1.55, 0.96, 0.44);
-    else if (sp.shape === 'sleek') body.scale.set(1.9, 0.62, 0.42);
-    else body.scale.set(1.5, 0.85, 0.5);
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.32 * sc, 12, 8), bodyMat);
+    if (sp.shape === 'diamond') body.scale.set(1.35, 1.15, 0.30);
+    else if (sp.shape === 'torpedo') body.scale.set(2.05, 0.76, 0.52);
+    else if (sp.shape === 'sword') body.scale.set(2.15, 0.62, 0.42);
+    else if (sp.shape === 'deep') body.scale.set(1.55, 0.96, 0.42);
+    else if (sp.shape === 'sleek') body.scale.set(1.9, 0.60, 0.40);
+    else body.scale.set(1.5, 0.85, 0.48);
     g.add(body);
 
     const belly = new THREE.Mesh(new THREE.SphereGeometry(0.24 * sc, 8, 6), bellyMat);
-    belly.scale.set(1.4, 0.5, 0.38); belly.position.y = -0.1 * sc; g.add(belly);
+    belly.scale.set(1.4, 0.5, 0.36); belly.position.y = -0.1 * sc; g.add(belly);
 
     if (sp.stripe) {
       const stMat = new THREE.MeshStandardMaterial({ color: sp.stripe, roughness: 0.3 });
       for (let s = -1; s <= 1; s++) {
-        const band = new THREE.Mesh(new THREE.TorusGeometry(0.22 * sc, 0.038 * sc, 5, 10), stMat);
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.21 * sc, 0.036 * sc, 5, 10), stMat);
         band.rotation.y = Math.PI / 2; band.scale.set(0.7, 1.1, 1); band.position.x = s * 0.19 * sc;
         g.add(band);
       }
     }
 
     const dorsal = new THREE.Mesh(new THREE.ConeGeometry(0.18 * sc, 0.38 * sc, 4), finMat);
-    dorsal.position.set(0.02 * sc, 0.3 * sc, 0); dorsal.rotation.z = 0.25; dorsal.scale.set(1.3, 1, 0.28);
+    dorsal.position.set(0.02 * sc, 0.3 * sc, 0); dorsal.rotation.z = 0.25; dorsal.scale.set(1.3, 1, 0.26);
     g.add(dorsal);
 
     const pFinL = new THREE.Mesh(new THREE.ConeGeometry(0.1 * sc, 0.26 * sc, 4), finMat);
     pFinL.position.set(0.08 * sc, -0.04 * sc, 0.2 * sc); pFinL.rotation.set(0.8, 0, -0.5); g.add(pFinL);
     const pFinR = pFinL.clone(); pFinR.position.z = -0.2 * sc; pFinR.rotation.x = -0.8; g.add(pFinR);
 
-    const tailX = (sp.shape === 'torpedo' || sp.shape === 'sword') ? -0.68 * sc : -0.52 * sc;
+    // Articulated Tail Pivot for natural swimming tail-wag!
+    const tailPivot = new THREE.Group();
+    const tailX = (sp.shape === 'torpedo' || sp.shape === 'sword') ? -0.54 * sc : -0.40 * sc;
+    tailPivot.position.set(tailX, 0, 0);
     const tUp = new THREE.Mesh(new THREE.ConeGeometry(0.11 * sc, 0.34 * sc, 4), finMat);
-    tUp.position.set(tailX, 0.1 * sc, 0); tUp.rotation.z = -Math.PI * 0.36; tUp.scale.set(1, 1, 0.3); g.add(tUp);
+    tUp.position.set(-0.14 * sc, 0.1 * sc, 0); tUp.rotation.z = -Math.PI * 0.36; tUp.scale.set(1, 1, 0.28); tailPivot.add(tUp);
     const tDn = new THREE.Mesh(new THREE.ConeGeometry(0.11 * sc, 0.34 * sc, 4), finMat);
-    tDn.position.set(tailX, -0.1 * sc, 0); tDn.rotation.z = -Math.PI * 0.64; tDn.scale.set(1, 1, 0.3); g.add(tDn);
+    tDn.position.set(-0.14 * sc, -0.1 * sc, 0); tDn.rotation.z = -Math.PI * 0.64; tDn.scale.set(1, 1, 0.28); tailPivot.add(tDn);
+    g.add(tailPivot);
+    g.userData.tailPivot = tailPivot;
 
     if (sp.shape === 'sword') {
       const bill = new THREE.Mesh(new THREE.ConeGeometry(0.035 * sc, 0.65 * sc, 6), bodyMat);
@@ -669,22 +758,23 @@
     return g;
   }
 
-  // Fishing State Machine + Dynamic Borshi ("বড়শি") Position Control!
   const fishState = {
     phase: 'idle',
-    waitTarget: 4.5,
+    waitTarget: 5.5,
     waitElapsed: 0,
     biteLeft: 9.0,
     liftT: 0,
-    rodYaw: 0,        // -0.75..+0.75 radians — swing borshi left/right ANYTIME!
-    castDist: 3.8,    // distance out into the ocean
+    rodYaw: 0,
+    castDist: 3.8,
+    nearFish: false,
+    luredFish: null,
     pendingCatch: null,
     biteFishMesh: null,
     liftFishMesh: null,
-    nextJumpIn: 9
+    nextJumpIn: 25
   };
 
-  // === REALISTIC FACELESS 3D HUMAN + BUCKET ("বাল্টি") + CLEAN CAP ===
+  // === REALISTIC FACELESS 3D HUMAN + BUCKET + CLEAN CAP ===
   const SKIN_TONES = [0xf1c27d, 0xe0ac69, 0xc68642, 0xffdbac, 0xd49b6a];
   const PANT_COLORS = [0x1e293b, 0x334155, 0x1e3a5f, 0x3f3f46, 0x292524];
   const CAP_COLORS = [0x1d4ed8, 0x0f766e, 0xb91c1c, 0x334155, 0x92400e, 0x4338ca];
@@ -706,15 +796,14 @@
     handle.position.y = 0.42; bGrp.add(handle);
 
     const fishHolder = new THREE.Group();
-    fishHolder.position.y = 0.36;
-    bGrp.add(fishHolder);
+    fishHolder.position.y = 0.36; bGrp.add(fishHolder);
     return { bucket: bGrp, fishHolder };
   }
 
   function addFishToBucket(angler, species) {
     if (!angler || !angler.bucketFishHolder) return;
     if (angler.bucketFishHolder.children.length >= 6) return;
-    const mini = createDetailedOceanFish(species, 0.32);
+    const mini = createDetailedOceanFish(species, 0.30);
     const idx = angler.bucketFishHolder.children.length;
     const ang = idx * 1.1;
     mini.position.set(Math.cos(ang) * 0.07, 0.04, Math.sin(ang) * 0.07);
@@ -772,7 +861,6 @@
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.175, 12, 10), skinMat);
     head.scale.set(0.92, 1.06, 0.94); headGrp.add(head);
 
-    // Crisp Fitted Cap (NO facial features shown!)
     const capDome = new THREE.Mesh(new THREE.SphereGeometry(0.186, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.54), capMat);
     capDome.scale.set(0.95, 1.04, 0.98); capDome.position.y = 0.025; headGrp.add(capDome);
     const capBand = new THREE.Mesh(new THREE.TorusGeometry(0.176, 0.016, 6, 14), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 }));
@@ -806,9 +894,8 @@
     let rodPivot = null, lineObj = null, bobber = null, bucket = null, bucketFishHolder = null;
     if (withRod) {
       const bObj = createBucketMesh(shirtColor);
-      bucket = bObj.bucket;
-      bucketFishHolder = bObj.fishHolder;
-      bucket.position.set(0.68, 0.0, 0.08);
+      bucket = bObj.bucket; bucketFishHolder = bObj.fishHolder;
+      bucket.position.set(0.64, 0.0, 0.08);
       group.add(bucket);
 
       rodPivot = new THREE.Group();
@@ -824,31 +911,25 @@
 
       const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, -1, -2)]);
       const lineMat = new THREE.LineBasicMaterial({ color: 0xf0f9ff, transparent: true, opacity: 0.9 });
-      lineObj = new THREE.Line(lineGeo, lineMat);
-      lineObj.visible = false;
-      scene.add(lineObj);
+      lineObj = new THREE.Line(lineGeo, lineMat); lineObj.visible = false; scene.add(lineObj);
 
-      // High-visibility Bobber + Bait ("বড়শির টোপ") underneath
       bobber = new THREE.Group();
       const bTop = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b }));
       const bBot = new THREE.Mesh(new THREE.SphereGeometry(0.125, 8, 8), new THREE.MeshStandardMaterial({ color: 0xffffff }));
       bBot.position.y = -0.07;
       const bait = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xca8a04, roughness: 0.5 }));
       bait.position.y = -0.36;
-      bobber.add(bTop, bBot, bait);
-      bobber.visible = false;
-      scene.add(bobber);
+      bobber.add(bTop, bBot, bait); bobber.visible = false; scene.add(bobber);
     }
 
-    return { group, legL, legR, armL, armR, rodPivot, lineObj, bobber, bucket, bucketFishHolder };
+    return { group, legL, legR, armL, armR, rodPivot, lineObj, bobber, bucket, bucketFishHolder, liftAnim: null };
   }
 
   function spawnSplashRing(x, z, colorHex) {
     const geo = new THREE.RingGeometry(0.16, 0.30, 18);
     const mat = new THREE.MeshBasicMaterial({ color: colorHex || 0xe0f2fe, transparent: true, opacity: 0.92, side: THREE.DoubleSide });
     const ring = new THREE.Mesh(geo, mat);
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.set(x, 0.06, z);
+    ring.rotation.x = -Math.PI / 2; ring.position.set(x, 0.06, z);
     scene.add(ring);
     splashRings.push({ mesh: ring, age: 0 });
   }
@@ -856,7 +937,7 @@
   function spawnJumpingFish(count) {
     for (let k = 0; k < count; k++) {
       const sp = OCEAN_SPECIES[Math.floor(Math.random() * OCEAN_SPECIES.length)];
-      const mesh = createDetailedOceanFish(sp, 1.3);
+      const mesh = createDetailedOceanFish(sp, 1.25);
       const sx = -9 + Math.random() * 18;
       const sz = -2.4 - Math.random() * 6.5;
       const dir = Math.random() < 0.5 ? 1 : -1;
@@ -894,6 +975,17 @@
     return tex;
   }
 
+  function createSeaBird() {
+    const g = new THREE.Group();
+    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+    const wL = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.14), mat);
+    wL.position.x = -0.22;
+    const wR = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.14), mat);
+    wR.position.x = 0.22;
+    g.add(wL, wR);
+    return { g, wL, wR };
+  }
+
   function init3D() {
     if (typeof THREE === 'undefined') return;
     scene = new THREE.Scene();
@@ -912,22 +1004,15 @@
     sunLight.position.set(14, 16, -18);
     scene.add(sunLight);
 
-    // Visible Glowing Golden Sun in the Ocean Sky
+    // Visible Sun + Halo + Golden Ocean Glint
     const sunCore = new THREE.Mesh(new THREE.SphereGeometry(2.0, 18, 14), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-    sunCore.position.set(11.2, 6.6, -34);
-    scene.add(sunCore);
+    sunCore.position.set(11.2, 6.6, -34); scene.add(sunCore);
     const sunHalo = new THREE.Mesh(new THREE.SphereGeometry(3.0, 18, 14), new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.28 }));
-    sunHalo.position.copy(sunCore.position);
-    scene.add(sunHalo);
+    sunHalo.position.copy(sunCore.position); scene.add(sunHalo);
 
     for (let r = 0; r < 6; r++) {
-      const glint = new THREE.Mesh(
-        new THREE.PlaneGeometry(3.5 - r * 0.35, 0.5),
-        new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.28 - r * 0.03 })
-      );
-      glint.rotation.x = -Math.PI / 2;
-      glint.position.set(8.6 - r * 0.45, 0.05, -24 + r * 3.4);
-      scene.add(glint);
+      const glint = new THREE.Mesh(new THREE.PlaneGeometry(3.5 - r * 0.35, 0.5), new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.28 - r * 0.03 }));
+      glint.rotation.x = -Math.PI / 2; glint.position.set(8.6 - r * 0.45, 0.05, -24 + r * 3.4); scene.add(glint);
     }
 
     const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
@@ -936,18 +1021,22 @@
       const b1 = new THREE.Mesh(new THREE.SphereGeometry(1.3, 8, 6), cloudMat);
       const b2 = new THREE.Mesh(new THREE.SphereGeometry(1.0, 8, 6), cloudMat); b2.position.set(1.15, -0.2, 0.1);
       const b3 = new THREE.Mesh(new THREE.SphereGeometry(0.95, 8, 6), cloudMat); b3.position.set(-1.1, -0.22, 0.1);
-      cg.add(b1, b2, b3); cg.position.set(cx, cy, cz); cg.scale.set(1.6, 0.65, 0.7);
-      scene.add(cg);
+      cg.add(b1, b2, b3); cg.position.set(cx, cy, cz); cg.scale.set(1.6, 0.65, 0.7); scene.add(cg);
     });
+
+    // Two serene high-gliding distant seabirds
+    for (let b = 0; b < 2; b++) {
+      const sb = createSeaBird();
+      sb.g.position.set(-14 + b * 12, 5.4 + b * 0.9, -24 - b * 4);
+      scene.add(sb.g);
+      seaBirds.push({ obj: sb, speed: 1.4 + b * 0.4, phase: b * 2.5 });
+    }
 
     const seabed = new THREE.Mesh(new THREE.PlaneGeometry(90, 56), new THREE.MeshStandardMaterial({ color: 0x064e6e, roughness: 1 }));
     seabed.rotation.x = -Math.PI / 2; seabed.position.set(0, -1.15, -24); scene.add(seabed);
 
-    // Optimized 28x16 ocean wave mesh (55% faster CPU per frame, same smooth visual!)
     waterGeo = new THREE.PlaneGeometry(90, 52, 28, 16);
-    const waterMat = new THREE.MeshStandardMaterial({
-      color: 0x0284c7, roughness: 0.12, metalness: 0.45, transparent: true, opacity: 0.70
-    });
+    const waterMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.12, metalness: 0.45, transparent: true, opacity: 0.72 });
     waterMesh = new THREE.Mesh(waterGeo, waterMat);
     waterMesh.rotation.x = -Math.PI / 2; waterMesh.position.set(0, 0, -23.5); scene.add(waterMesh);
 
@@ -970,25 +1059,42 @@
       post.position.set(x, 0.86, 1.52); scene.add(post);
     }
 
-    // Forward-walking faceless passersby with crisp caps
-    for (let i = 0; i < 4; i++) {
+    // Occasional Calm Road Walkers on 2 Separate Lanes (Never overlap, don't crowd nonstop!)
+    const walkerConfigs = [
+      { dir: 1,  laneZ: 4.65, startX: -11, active: true,  cooldown: 0 },
+      { dir: -1, laneZ: 6.00, startX:  15, active: false, cooldown: 9 },
+      { dir: 1,  laneZ: 4.65, startX: -19, active: false, cooldown: 19 }
+    ];
+    walkerConfigs.forEach((cfg, i) => {
       const w = createAnglerMesh(SHIRT_COLORS[(i + 2) % SHIRT_COLORS.length], false);
-      const dir = i % 2 === 0 ? 1 : -1;
-      w.group.position.set(-10 + i * 6.5, 0.56, 4.75 + (i % 2) * 1.25);
-      w.group.rotation.y = dir === 1 ? -Math.PI / 2 : Math.PI / 2;
+      w.group.position.set(cfg.startX, 0.56, cfg.laneZ);
+      w.group.rotation.y = cfg.dir === 1 ? -Math.PI / 2 : Math.PI / 2;
+      w.group.visible = cfg.active;
       scene.add(w.group);
-      roadWalkers.push({ obj: w, dir, speed: 1.25 + Math.random() * 0.5, phase: i * 1.4 });
-    }
+      roadWalkers.push({
+        obj: w, dir: cfg.dir, laneZ: cfg.laneZ,
+        speed: 0.85 + Math.random() * 0.35, // calm slow stroll
+        phase: i * 1.9, active: cfg.active, cooldown: cfg.cooldown, stepAcc: 0
+      });
+    });
 
-    // 12 distinct 3D Ocean Fish
-    for (let i = 0; i < 12; i++) {
-      const sp = OCEAN_SPECIES[i % OCEAN_SPECIES.length];
-      const mesh = createDetailedOceanFish(sp, 0.95 + Math.random() * 0.45);
-      const dir = Math.random() < 0.5 ? 1 : -1;
-      mesh.position.set(-12 + Math.random() * 24, -0.32 - Math.random() * 0.35, -1.5 - Math.random() * 9.5);
-      if (dir < 0) mesh.rotation.y = Math.PI;
+    // Selective Realistic Ocean Fish (Only 5 visible at a time, each with unique organic paths & depths!)
+    for (let i = 0; i < 5; i++) {
+      const sp = OCEAN_SPECIES[(i * 2) % OCEAN_SPECIES.length];
+      const mesh = createDetailedOceanFish(sp, 0.92 + Math.random() * 0.35);
+      const sx = -10 + i * 5 + (Math.random() - 0.5) * 2;
+      const sz = -2.2 - Math.random() * 6.5;
+      mesh.position.set(sx, -0.42, sz);
       scene.add(mesh);
-      underFish.push({ mesh, dir, speed: 1.35 + Math.random() * 1.35, baseZ: mesh.position.z, phase: Math.random() * 6 });
+      seaFish.push({
+        sp, mesh,
+        vx: (Math.random() < 0.5 ? 1 : -1) * (0.7 + Math.random() * 0.9),
+        vz: (Math.random() - 0.5) * 0.4,
+        turnTimer: 2 + Math.random() * 4,
+        depthPhase: Math.random() * 6.28,
+        tailPhase: Math.random() * 6.28,
+        visibleCycle: Math.random() * 14 // smoothly surfaces & dives deeper
+      });
     }
 
     myAngler = createAnglerMesh(0x0284c7, true);
@@ -1022,9 +1128,21 @@
     camera.updateProjectionMatrix();
   }
 
-  // === COMPETITION DERBY (2-MINUTE ROUNDS + STREAK BONUS) ===
-  const ROUND_SECS = 120;
-  const derby = { timeLeft: ROUND_SECS, finished: false, streak: 0, lastTimerStr: '' };
+  // === COMPETITION DERBY (SELECTABLE 2m / 3m / 5m ROUNDS) ===
+  let roundDuration = 120;
+  const derby = { timeLeft: 120, finished: false, streak: 0, lastTimerStr: '' };
+
+  function setRoundDuration(secs) {
+    roundDuration = secs;
+    document.getElementById('dur2').classList.toggle('active', secs === 120);
+    document.getElementById('dur3').classList.toggle('active', secs === 180);
+    document.getElementById('dur5').classList.toggle('active', secs === 300);
+    startNewDerbyRound(true);
+  }
+  document.getElementById('dur2').addEventListener('click', () => setRoundDuration(120));
+  document.getElementById('dur3').addEventListener('click', () => setRoundDuration(180));
+  document.getElementById('dur5').addEventListener('click', () => setRoundDuration(300));
+  document.getElementById('timerPill').addEventListener('click', () => document.getElementById('rulesOverlay').classList.add('show'));
 
   function updateTimerUI() {
     const t = Math.max(0, Math.ceil(derby.timeLeft));
@@ -1054,7 +1172,7 @@
       left.appendChild(rk);
       if (p.id !== 'local_me') {
         left.appendChild(makeClientIframe('name', p.id, {
-          color: '#f8fafc', fontSize: '11px', fontWeight: '800', lineHeight: '16px',
+          color: '#f8fafc', fontSize: '11px', fontWeight: '700', lineHeight: '16px',
           whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '110px', height: '16px'
         }));
       } else {
@@ -1079,7 +1197,7 @@
   }
 
   function startNewDerbyRound(broadcast) {
-    derby.timeLeft = ROUND_SECS;
+    derby.timeLeft = roundDuration;
     derby.finished = false;
     derby.streak = 0;
     derby.lastTimerStr = '';
@@ -1087,6 +1205,7 @@
     Object.values(f4t.players).forEach(p => { p.score = 0; p.catches = 0; });
     clearActiveFishMeshes();
     fishState.phase = 'idle';
+    fishState.luredFish = null;
     if (myAngler) {
       myAngler.bobber.visible = false;
       myAngler.lineObj.visible = false;
@@ -1095,18 +1214,40 @@
     renderLeaderboard();
     updateFishingUI();
     updateTimerUI();
-    if (broadcast) sendTcp({ type: 'NEW_ROUND', id: getMyId() });
+    if (broadcast) sendTcp({ type: 'NEW_ROUND', id: getMyId(), dur: roundDuration });
   }
   document.getElementById('btnNextRound').addEventListener('click', () => startNewDerbyRound(true));
   document.getElementById('btnRules').addEventListener('click', () => document.getElementById('rulesOverlay').classList.add('show'));
   document.getElementById('btnCloseRules').addEventListener('click', () => document.getElementById('rulesOverlay').classList.remove('show'));
 
-  // === DYNAMIC BORSHI ("বড়শি") REPOSITIONING + SUPER-EASY FISHING ===
+  // === DYNAMIC BORSHI AIM + SMART FAST CATCH WHEN NEAR VISIBLE FISH ===
   function computeBobberTarget() {
     if (!myAngler) return { x: 0, z: -3.5 };
     const x = myAngler.group.position.x - Math.sin(fishState.rodYaw) * fishState.castDist;
     const z = myAngler.group.position.z - Math.cos(fishState.rodYaw) * fishState.castDist - 1.6;
     return { x: Math.max(-13, Math.min(13, x)), z: Math.max(-9.5, Math.min(-1.5, z)) };
+  }
+
+  function findNearbyVisibleFish(bx, bz) {
+    let best = null, bestD = 2.6;
+    for (const sf of seaFish) {
+      if (!sf.mesh.visible) continue;
+      const d = Math.hypot(sf.mesh.position.x - bx, sf.mesh.position.z - bz);
+      if (d < bestD) { bestD = d; best = sf; }
+    }
+    return best;
+  }
+
+  function checkSmartFishLure() {
+    if (!myAngler || fishState.phase !== 'waiting') return;
+    const near = findNearbyVisibleFish(myAngler.bobber.position.x, myAngler.bobber.position.z);
+    fishState.nearFish = Boolean(near);
+    if (near && fishState.luredFish !== near) {
+      fishState.luredFish = near;
+      fishState.pendingCatch = near.sp;
+      // Fast instant bite when casting right in front of a visible fish!
+      fishState.waitTarget = Math.min(fishState.waitTarget, fishState.waitElapsed + 1.4 + Math.random() * 0.8);
+    }
   }
 
   function shiftBorshiAim(deltaYaw) {
@@ -1116,6 +1257,7 @@
       myAngler.bobber.position.x = tgt.x;
       myAngler.bobber.position.z = tgt.z;
       spawnSplashRing(tgt.x, tgt.z, 0x7dd3fc);
+      checkSmartFishLure();
     }
   }
 
@@ -1123,6 +1265,7 @@
   function updateFishingUI() {
     const status = document.getElementById('statusPill');
     const btn = document.getElementById('btnCast');
+    const fab = document.getElementById('anglerFab');
     const wrap = document.getElementById('waitBarWrap');
     const fill = document.getElementById('waitFill');
     const streakTxt = derby.streak >= 2 ? ` • 🔥x${Math.min(3, derby.streak)}` : '';
@@ -1132,21 +1275,23 @@
       if (sig === lastUiSig) return;
       lastUiSig = sig;
       status.className = 'status-pill liquid-glass';
-      status.textContent = `🎣 Tap Ocean or Cast! Move Rod ◀ ▶ anytime${streakTxt}`;
-      btn.className = 'cast-btn';
-      btn.textContent = '🎣 Cast Fishing Rod';
+      status.textContent = `Cast near a fish for an instant bite!${streakTxt}`;
+      btn.className = 'cast-btn'; btn.textContent = '🎣 Cast Fishing Rod';
+      fab.className = 'angler-fab'; fab.textContent = '🎣 Cast';
       wrap.style.opacity = '0';
     } else if (fishState.phase === 'waiting') {
       const rem = Math.max(1, Math.ceil(fishState.waitTarget - fishState.waitElapsed));
-      const pct = Math.min(100, Math.round((fishState.waitElapsed / fishState.waitTarget) * 100));
-      fill.style.width = `${pct}%`;
-      const sig = 'w' + rem;
+      fill.style.width = `${Math.min(100, Math.round((fishState.waitElapsed / Math.max(0.5, fishState.waitTarget)) * 100))}%`;
+      const sig = 'w' + rem + (fishState.nearFish ? 'n' : '');
       if (sig === lastUiSig) return;
       lastUiSig = sig;
-      status.className = 'status-pill liquid-glass';
-      status.textContent = `⏳ Fish coming (${rem}s) — move borshi ◀ ▶ ↶ ↷ anytime!`;
-      btn.className = 'cast-btn';
-      btn.textContent = `⏳ Waiting... (${rem}s)`;
+      status.className = 'status-pill liquid-glass' + (fishState.nearFish ? ' near' : '');
+      status.textContent = fishState.nearFish
+        ? `🐟 Fish spotted your bait! (${rem}s)`
+        : `⏳ Waiting (${rem}s) — move borshi near a fish!`;
+      btn.className = 'cast-btn'; btn.textContent = `⏳ Waiting... (${rem}s)`;
+      fab.className = 'angler-fab' + (fishState.nearFish ? ' is-near' : '');
+      fab.textContent = fishState.nearFish ? `🐟 Biting soon (${rem}s)` : `⏳ ${rem}s`;
       wrap.style.opacity = '1';
       fill.className = 'wait-fill';
     } else if (fishState.phase === 'bite') {
@@ -1156,9 +1301,9 @@
       if (sig === lastUiSig) return;
       lastUiSig = sig;
       status.className = 'status-pill liquid-glass bite';
-      status.textContent = `⚡ EATING BAIT! TAP NOW (${rem}s)`;
-      btn.className = 'cast-btn is-bite';
-      btn.textContent = `⚡ LIFT ROD & CATCH! (${rem}s)`;
+      status.textContent = `⚡ FISH BITING! LIFT ROD NOW (${rem}s)`;
+      btn.className = 'cast-btn is-bite'; btn.textContent = `⚡ LIFT ROD & CATCH! (${rem}s)`;
+      fab.className = 'angler-fab is-bite'; fab.textContent = `⚡ Lift Rod! (${rem}s)`;
       wrap.style.opacity = '1';
       fill.className = 'wait-fill bite-mode';
     } else if (fishState.phase === 'lifting') {
@@ -1166,8 +1311,8 @@
       lastUiSig = 'lift';
       status.className = 'status-pill liquid-glass';
       status.textContent = '🪣 Lifting fish into your bucket...';
-      btn.className = 'cast-btn';
-      btn.textContent = '🪣 Placing in Bucket...';
+      btn.className = 'cast-btn'; btn.textContent = '🪣 Placing in Bucket...';
+      fab.className = 'angler-fab'; fab.textContent = '🪣 Nice Catch!';
       wrap.style.opacity = '0';
     }
   }
@@ -1176,10 +1321,9 @@
     if (!myAngler || derby.finished || fishState.phase !== 'idle') return;
     clearActiveFishMeshes();
     fishState.phase = 'waiting';
-    // Easy, snappy luck-based wait (2.5s to 6.5s)
-    fishState.waitTarget = 2.5 + Math.random() * 4.0;
     fishState.waitElapsed = 0;
-    fishState.pendingCatch = rollLuckyFish();
+    fishState.luredFish = null;
+    fishState.nearFish = false;
 
     let bx, bz;
     if (customTarget) {
@@ -1193,19 +1337,32 @@
       const tgt = computeBobberTarget();
       bx = tgt.x; bz = tgt.z;
     }
+
+    const near = findNearbyVisibleFish(bx, bz);
+    if (near) {
+      fishState.nearFish = true;
+      fishState.luredFish = near;
+      fishState.pendingCatch = near.sp;
+      fishState.waitTarget = 1.4 + Math.random() * 1.0; // Instant fast bite right in front of a fish!
+    } else {
+      fishState.pendingCatch = rollLuckyFish();
+      fishState.waitTarget = 4.0 + Math.random() * 5.0; // Normal luck-based wait
+    }
+
     myAngler.bobber.position.set(bx, 0.04, bz);
     myAngler.bobber.visible = true;
     myAngler.lineObj.visible = true;
     spawnSplashRing(bx, bz, 0x38bdf8);
     playFx('splash');
     updateFishingUI();
-    sendTcp({ type: 'CAST', id: getMyId(), x: +bx.toFixed(2), bz: +bz.toFixed(2) });
+    sendTcp({ type: 'CAST', id: getMyId(), x: +bx.toFixed(2), bz: +bz.toFixed(2), yaw: +fishState.rodYaw.toFixed(2) });
   }
 
   function startLiftToBucket() {
     const caught = fishState.pendingCatch || rollLuckyFish();
     fishState.phase = 'lifting';
     fishState.liftT = 0;
+    fishState.luredFish = null;
     if (fishState.biteFishMesh) { scene.remove(fishState.biteFishMesh); fishState.biteFishMesh = null; }
     const bx = myAngler ? myAngler.bobber.position.x : 0;
     const bz = myAngler ? myAngler.bobber.position.z : -3.5;
@@ -1241,12 +1398,22 @@
     if (me.score > bestScore) saveBest(me.score);
 
     const bonusTxt = mult > 1 ? ` 🔥x${mult}` : '';
-    showBanner(`🪣 ${caught.name} (${caught.kg}) in Bucket! +${earned} pts${bonusTxt}`);
+    showBanner(`🪣 ${caught.name} (${caught.kg}) +${earned} pts${bonusTxt}`);
+    if (myAngler) {
+      spawnFloatPoints(new THREE.Vector3(myAngler.group.position.x + 0.64, 1.4, myAngler.group.position.z), `+${earned}`);
+    }
+    // Every 5th catch, a passerby admires your bucket with "Say SubhanAllah! Wow, MashaAllah, so many fish!"
+    if (me.catches > 0 && me.catches % 5 === 0 && visitorState.phase === 'none') {
+      startVisitorTalk('Say SubhanAllah! Wow, MashaAllah, so many fish!');
+    }
+
     renderLeaderboard();
     updateFishingUI();
     sendTcp({
       type: 'CATCH', id: myId, score: me.score, catches: me.catches,
       x: +(myAngler ? myAngler.group.position.x : 0).toFixed(2),
+      bx: +(fishState.liftStart ? fishState.liftStart.x : 0).toFixed(2),
+      bz: +(fishState.liftStart ? fishState.liftStart.z : -3.5).toFixed(2),
       name: caught.name, pts: earned, spId: caught.id
     });
   }
@@ -1255,10 +1422,10 @@
     if (derby.finished) { startNewDerbyRound(true); return; }
     if (fishState.phase === 'idle') startCast();
     else if (fishState.phase === 'bite') startLiftToBucket();
-    else if (fishState.phase === 'waiting') showBanner('⏳ Tip: Tap any sea spot or ◀ ▶ ↶ ↷ to move borshi!');
+    else if (fishState.phase === 'waiting') showBanner('Tip: Move your borshi right in front of a fish for a faster bite!');
   }
 
-  // === MOVEMENT & BORSHI AIM INPUT (PHONE + PC) ===
+  // === MOVEMENT & BORSHI AIM INPUT (PHONE + PC + OVERHEAD BUTTON) ===
   const keys = { left: false, right: false, aimL: false, aimR: false };
   let moveSyncAcc = 0;
 
@@ -1289,8 +1456,8 @@
   });
 
   document.getElementById('btnCast').addEventListener('click', onCastOrReelClick);
+  document.getElementById('anglerFab').addEventListener('click', onCastOrReelClick);
 
-  // Tap/Click directly on the 3D Ocean to Cast OR Reposition Borshi anywhere left/right/near/far!
   glCanvas.addEventListener('pointerdown', e => {
     if (derby.finished) return;
     if (fishState.phase === 'bite') { startLiftToBucket(); return; }
@@ -1306,7 +1473,6 @@
       if (fishState.phase === 'idle') {
         startCast(hit);
       } else if (fishState.phase === 'waiting') {
-        // Reposition borshi & bait live to the tapped spot!
         const bx = Math.max(-13, Math.min(13, hit.x));
         const bz = Math.max(-9.5, Math.min(-1.5, hit.z));
         const dx = myAngler.group.position.x - bx;
@@ -1316,6 +1482,7 @@
         myAngler.bobber.position.set(bx, 0.04, bz);
         spawnSplashRing(bx, bz, 0x7dd3fc);
         playFx('splash');
+        checkSmartFishLure();
       }
     } else if (fishState.phase === 'idle') {
       startCast();
@@ -1332,7 +1499,7 @@
 
   document.getElementById('btnReset').addEventListener('click', () => startNewDerbyRound(true));
 
-  // === REAL-TIME PEER SYNC ===
+  // === REAL-TIME PEER SYNC WITH FULL REMOTE CATCH ANIMATIONS ===
   function handlePeerMsg(data) {
     if (!data || !data.type || !data.id) return;
     const st = ensurePlayer(data.id);
@@ -1342,18 +1509,29 @@
     syncRemoteAnglers();
     const ra = remoteAnglers[data.id];
     if (data.type === 'CAST' && ra) {
-      ra.bobber.position.set(st.targetX, 0.04, data.bz || -3.5);
+      const bx = typeof data.x === 'number' ? data.x : ra.group.position.x;
+      const bz = data.bz || -3.5;
+      ra.bobber.position.set(bx, 0.04, bz);
       ra.bobber.visible = true;
       ra.lineObj.visible = true;
-      spawnSplashRing(st.targetX, data.bz || -3.5, 0x7dd3fc);
+      ra.rodPivot.rotation.y = data.yaw || 0;
+      spawnSplashRing(bx, bz, 0x7dd3fc);
     } else if (data.type === 'CATCH' && ra) {
       ra.bobber.visible = false;
-      ra.lineObj.visible = false;
-      spawnSplashRing(st.targetX, -3.5, 0xf5c962);
       const sp = OCEAN_SPECIES.find(s => s.id === data.spId) || OCEAN_SPECIES[0];
-      addFishToBucket(ra, sp);
+      const sx = typeof data.bx === 'number' ? data.bx : ra.group.position.x;
+      const sz = typeof data.bz === 'number' ? data.bz : -3.5;
+      spawnSplashRing(sx, sz, 0xf5c962);
+      // Animate remote rival's 3D rod lifting & fish flying into their bucket!
+      if (ra.liftAnim && ra.liftAnim.mesh) scene.remove(ra.liftAnim.mesh);
+      const rMesh = createDetailedOceanFish(sp, 1.15);
+      rMesh.position.set(sx, 0.1, sz);
+      scene.add(rMesh);
+      ra.liftAnim = { mesh: rMesh, sx, sz, t: 0, sp };
+      ra.lineObj.visible = true;
       if (data.name && data.pts) showBanner(`🔥 Rival caught ${data.name} (+${data.pts} pts)!`);
     } else if (data.type === 'NEW_ROUND') {
+      if (typeof data.dur === 'number') roundDuration = data.dur;
       startNewDerbyRound(false);
     }
     renderLeaderboard();
@@ -1398,6 +1576,8 @@
 
   // === HIGH-PERFORMANCE 60 FPS RENDER LOOP ===
   let lastTs = 0;
+  const fabEl = document.getElementById('anglerFab');
+
   function animate(ts) {
     requestAnimationFrame(animate);
     if (!renderer || !scene || !camera || minimized) return;
@@ -1406,64 +1586,77 @@
     lastTs = ts;
     const t = ts / 1000;
 
-    // 1. Smooth Ocean Waves
+    // 1. Ocean Waves & High Gliding Seabirds
     if (waterGeo) {
       const pos = waterGeo.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         const vx = pos.getX(i);
         const vy = pos.getY(i);
-        pos.setZ(i, Math.sin(vx * 0.38 + t * 2.2) * 0.09 + Math.cos(vy * 0.48 + t * 1.8) * 0.07);
+        pos.setZ(i, Math.sin(vx * 0.38 + t * 2.1) * 0.085 + Math.cos(vy * 0.48 + t * 1.7) * 0.065);
       }
       pos.needsUpdate = true;
     }
+    for (const sb of seaBirds) {
+      sb.obj.g.position.x += sb.speed * dt;
+      if (sb.obj.g.position.x > 22) sb.obj.g.position.x = -22;
+      const flap = Math.sin(t * 4.5 + sb.phase) * 0.38;
+      sb.obj.wL.rotation.z = flap; sb.obj.wR.rotation.z = -flap;
+    }
 
-    // 2. Player Movement & Anytime Borshi ("বড়শি") Position Control!
+    // 2. Player Movement WITH HARD COLLISION PREVENTION (Never merge with other anglers!)
     if (myAngler) {
       const moveDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
       if (moveDir !== 0 && fishState.phase !== 'lifting') {
-        const dx = moveDir * 5.2 * dt;
-        myAngler.group.position.x = Math.max(-11.5, Math.min(11.5, myAngler.group.position.x + dx));
-        // Shift bobber right along with angler if line is in water!
-        if (myAngler.bobber.visible) {
-          myAngler.bobber.position.x = Math.max(-13, Math.min(13, myAngler.bobber.position.x + dx));
+        const prevX = myAngler.group.position.x;
+        let nextX = Math.max(-11.5, Math.min(11.5, prevX + moveDir * 5.0 * dt));
+        // Enforce safe distance from every remote angler so humans NEVER merge!
+        for (const ra of Object.values(remoteAnglers)) {
+          const rx = ra.group.position.x;
+          if (Math.abs(nextX - rx) < MIN_ANGLER_GAP) {
+            nextX = prevX < rx ? Math.min(prevX, rx - MIN_ANGLER_GAP) : Math.max(prevX, rx + MIN_ANGLER_GAP);
+          }
         }
-        myAngler.legL.rotation.x = Math.sin(t * 11) * 0.45;
-        myAngler.legR.rotation.x = -Math.sin(t * 11) * 0.45;
-        moveSyncAcc += dt;
-        if (moveSyncAcc > 0.14) {
-          moveSyncAcc = 0;
-          const me = ensurePlayer(getMyId());
-          me.x = myAngler.group.position.x;
-          me.targetX = me.x;
-          sendTcp({ type: 'MOVE', id: getMyId(), x: +me.x.toFixed(2) });
+        const actualDx = nextX - prevX;
+        myAngler.group.position.x = nextX;
+        if (Math.abs(actualDx) > 0.0005) {
+          if (myAngler.bobber.visible) {
+            myAngler.bobber.position.x = Math.max(-13, Math.min(13, myAngler.bobber.position.x + actualDx));
+            checkSmartFishLure();
+          }
+          myAngler.legL.rotation.x = Math.sin(t * 11) * 0.45;
+          myAngler.legR.rotation.x = -Math.sin(t * 11) * 0.45;
+          moveSyncAcc += dt;
+          if (moveSyncAcc > 0.14) {
+            moveSyncAcc = 0;
+            const me = ensurePlayer(getMyId());
+            me.x = nextX; me.targetX = nextX;
+            sendTcp({ type: 'MOVE', id: getMyId(), x: +nextX.toFixed(2) });
+          }
+        } else {
+          myAngler.legL.rotation.x *= 0.85; myAngler.legR.rotation.x *= 0.85;
         }
       } else {
-        myAngler.legL.rotation.x *= 0.85;
-        myAngler.legR.rotation.x *= 0.85;
+        myAngler.legL.rotation.x *= 0.85; myAngler.legR.rotation.x *= 0.85;
       }
 
-      // Swing borshi left/right smoothly anytime with ↶/↷ or Q/E
       const aimDir = (keys.aimL ? 1 : 0) - (keys.aimR ? 1 : 0);
-      if (aimDir !== 0 && fishState.phase !== 'lifting') {
-        shiftBorshiAim(aimDir * 1.65 * dt);
-      }
+      if (aimDir !== 0 && fishState.phase !== 'lifting') shiftBorshiAim(aimDir * 1.65 * dt);
 
       camera.position.x += (myAngler.group.position.x * 0.55 - camera.position.x) * Math.min(1, dt * 4.5);
       camera.lookAt(myAngler.group.position.x * 0.35, 0.85, -3.5);
 
-      // Rod yaw (left/right borshi angle) + lift pitch
       myAngler.rodPivot.rotation.y += (fishState.rodYaw - myAngler.rodPivot.rotation.y) * Math.min(1, dt * 10);
       let targetRodRot = 0;
       if (fishState.phase === 'waiting') targetRodRot = -0.06;
       else if (fishState.phase === 'bite') targetRodRot = -0.22 + Math.sin(t * 28) * 0.1;
-      else if (fishState.phase === 'lifting') targetRodRot = 0.62;
+      else if (fishState.phase === 'lifting') targetRodRot = 0.64;
       myAngler.rodPivot.rotation.x += (targetRodRot - myAngler.rodPivot.rotation.x) * Math.min(1, dt * 10);
 
       if (myAngler.lineObj.visible) {
-        const rodLiftOffset = Math.max(0, myAngler.rodPivot.rotation.x) * 1.4;
+        const liftOff = Math.max(0, myAngler.rodPivot.rotation.x) * 1.4;
         const tipX = myAngler.group.position.x + 0.14 - Math.sin(myAngler.rodPivot.rotation.y) * 2.1;
-        const tipY = 3.15 + rodLiftOffset;
-        const tipZ = myAngler.group.position.z - Math.cos(myAngler.rodPivot.rotation.y) * (2.25 - rodLiftOffset * 0.7);
+        const tipY = 3.15 + liftOff;
+        const tipZ = myAngler.group.position.z - Math.cos(myAngler.rodPivot.rotation.y) * (2.25 - liftOff * 0.7);
         const pts = myAngler.lineObj.geometry.attributes.position;
         pts.setXYZ(0, tipX, tipY, tipZ);
         if (fishState.phase === 'lifting' && fishState.liftFishMesh) {
@@ -1474,36 +1667,73 @@
         }
         pts.needsUpdate = true;
       }
+
+      // Project Floating Overhead Action Button directly above the fisherman!
+      projVec.set(myAngler.group.position.x, myAngler.group.position.y + 2.35, myAngler.group.position.z);
+      projVec.project(camera);
+      const rect = worldBox.getBoundingClientRect();
+      const fx = Math.max(62, Math.min(rect.width - 62, (projVec.x * 0.5 + 0.5) * rect.width));
+      const fy = Math.max(95, Math.min(rect.height - 95, (-projVec.y * 0.5 + 0.5) * rect.height));
+      fabEl.style.left = `${fx}px`;
+      fabEl.style.top = `${fy}px`;
     }
 
-    // Remote Free4Talk anglers
+    // 3. Remote Free4Talk Anglers — Smooth Non-Overlapping Move + Full Rod-Lift & Bucket Animations!
     Object.entries(remoteAnglers).forEach(([id, ra]) => {
       const st = f4t.players[id];
       if (st && typeof st.targetX === 'number') {
-        ra.group.position.x += (st.targetX - ra.group.position.x) * Math.min(1, dt * 10);
+        let tx = st.targetX;
+        if (myAngler && Math.abs(tx - myAngler.group.position.x) < MIN_ANGLER_GAP) {
+          tx = tx < myAngler.group.position.x ? myAngler.group.position.x - MIN_ANGLER_GAP : myAngler.group.position.x + MIN_ANGLER_GAP;
+        }
+        const diff = tx - ra.group.position.x;
+        ra.group.position.x += diff * Math.min(1, dt * 8);
+        if (Math.abs(diff) > 0.04) {
+          ra.legL.rotation.x = Math.sin(t * 10) * 0.42; ra.legR.rotation.x = -Math.sin(t * 10) * 0.42;
+        } else {
+          ra.legL.rotation.x *= 0.85; ra.legR.rotation.x *= 0.85;
+        }
       }
-      if (ra.lineObj.visible) {
-        ra.bobber.position.y = 0.04 + Math.sin(t * 3.2) * 0.05;
+      if (ra.liftAnim) {
+        ra.liftAnim.t += dt;
+        const p = Math.min(1, ra.liftAnim.t / 1.1);
+        ra.rodPivot.rotation.x += (0.62 - ra.rodPivot.rotation.x) * Math.min(1, dt * 10);
+        const bx = ra.group.position.x + 0.64;
+        const bz = ra.group.position.z + 0.08;
+        ra.liftAnim.mesh.position.x = ra.liftAnim.sx + (bx - ra.liftAnim.sx) * p;
+        ra.liftAnim.mesh.position.z = ra.liftAnim.sz + (bz - ra.liftAnim.sz) * p;
+        ra.liftAnim.mesh.position.y = 0.4 + Math.sin(p * Math.PI) * 3.0;
+        ra.liftAnim.mesh.rotation.y += dt * 7;
         const pts = ra.lineObj.geometry.attributes.position;
-        pts.setXYZ(0, ra.group.position.x + 0.16, 3.15, ra.group.position.z - 2.25);
-        pts.setXYZ(1, ra.bobber.position.x, ra.bobber.position.y, ra.bobber.position.z);
+        pts.setXYZ(0, ra.group.position.x + 0.16, 4.1, ra.group.position.z - 1.5);
+        pts.setXYZ(1, ra.liftAnim.mesh.position.x, ra.liftAnim.mesh.position.y, ra.liftAnim.mesh.position.z);
         pts.needsUpdate = true;
+        if (p >= 1) {
+          scene.remove(ra.liftAnim.mesh);
+          addFishToBucket(ra, ra.liftAnim.sp);
+          ra.liftAnim = null;
+          ra.lineObj.visible = false;
+        }
+      } else {
+        ra.rodPivot.rotation.x += ((ra.bobber.visible ? -0.06 : 0) - ra.rodPivot.rotation.x) * Math.min(1, dt * 8);
+        if (ra.lineObj.visible && ra.bobber.visible) {
+          ra.bobber.position.y = 0.04 + Math.sin(t * 3.2) * 0.05;
+          const pts = ra.lineObj.geometry.attributes.position;
+          pts.setXYZ(0, ra.group.position.x + 0.16, 3.15, ra.group.position.z - 2.25);
+          pts.setXYZ(1, ra.bobber.position.x, ra.bobber.position.y, ra.bobber.position.z);
+          pts.needsUpdate = true;
+        }
       }
     });
 
-    // 3. Competition Derby Timer
+    // 4. Competition Timer
     if (!derby.finished) {
       derby.timeLeft -= dt;
-      if (derby.timeLeft <= 0) {
-        derby.timeLeft = 0;
-        updateTimerUI();
-        showPodium();
-      } else {
-        updateTimerUI();
-      }
+      if (derby.timeLeft <= 0) { derby.timeLeft = 0; updateTimerUI(); showPodium(); }
+      else updateTimerUI();
     }
 
-    // 4. Fishing State Machine
+    // 5. Fishing State Machine
     if (!derby.finished && fishState.phase === 'waiting') {
       fishState.waitElapsed += dt;
       if (fishState.waitElapsed >= fishState.waitTarget) {
@@ -1531,10 +1761,12 @@
         fishState.biteFishMesh.position.x = bx + 0.22 + Math.sin(t * 20) * 0.14;
         fishState.biteFishMesh.position.y = -0.12 + Math.sin(t * 16) * 0.08;
         fishState.biteFishMesh.position.z = bz;
+        if (fishState.biteFishMesh.userData.tailPivot) {
+          fishState.biteFishMesh.userData.tailPivot.rotation.y = Math.sin(t * 26) * 0.55;
+        }
       }
       if (fishState.biteLeft <= 0) {
-        fishState.phase = 'idle';
-        derby.streak = 0;
+        fishState.phase = 'idle'; derby.streak = 0; fishState.luredFish = null;
         clearActiveFishMeshes();
         if (myAngler) { myAngler.bobber.visible = false; myAngler.lineObj.visible = false; }
         showBanner('💨 Fish swam off! Cast again!');
@@ -1544,25 +1776,27 @@
       fishState.liftT += dt;
       const p = Math.min(1, fishState.liftT / 1.1);
       if (fishState.liftFishMesh && myAngler) {
-        const bx = myAngler.group.position.x + 0.68;
+        const bx = myAngler.group.position.x + 0.64;
         const bz = myAngler.group.position.z + 0.08;
         fishState.liftFishMesh.position.x = fishState.liftStart.x + (bx - fishState.liftStart.x) * p;
         fishState.liftFishMesh.position.z = fishState.liftStart.z + (bz - fishState.liftStart.z) * p;
         fishState.liftFishMesh.position.y = 0.4 + Math.sin(p * Math.PI) * 3.1;
         fishState.liftFishMesh.rotation.y += dt * 7;
-        fishState.liftFishMesh.rotation.z = Math.sin(t * 22) * 0.25;
+        if (fishState.liftFishMesh.userData.tailPivot) {
+          fishState.liftFishMesh.userData.tailPivot.rotation.y = Math.sin(t * 28) * 0.6;
+        }
       }
       if (p >= 1) finishPlaceInBucket();
     }
 
-    // 5. Passerby Walks Up to Fisherman Every 3 Minutes (Mosque Salah Reminder!)
+    // 6. 3-Minute Visitor Walks Up to Fisherman (Respecting Non-Overlap Distance!)
     if (visitorState.phase === 'none') {
       visitorState.countdown -= dt;
-      if (visitorState.countdown <= 0) startVisitorSalahReminder();
+      if (visitorState.countdown <= 0) startVisitorTalk(null);
     } else if (visitorState.walker && myAngler) {
       const vw = visitorState.walker;
-      const targetX = myAngler.group.position.x - 1.25;
-      const targetZ = 2.65;
+      const targetX = myAngler.group.position.x - 1.55; // Keeps safe non-overlapping gap!
+      const targetZ = 2.75;
       if (visitorState.phase === 'approach') {
         const dx = targetX - vw.obj.group.position.x;
         const dz = targetZ - vw.obj.group.position.z;
@@ -1570,20 +1804,18 @@
         if (dist < 0.22) {
           visitorState.phase = 'talk';
           visitorState.talkLeft = 8.5;
-          // Turn cleanly to face the fisherman
           vw.obj.group.rotation.y = Math.atan2(-(myAngler.group.position.x - vw.obj.group.position.x), -(myAngler.group.position.z - vw.obj.group.position.z));
           const bub = document.getElementById('salahBubble');
-          bub.textContent = SALAH_MESSAGES[salahIdx % SALAH_MESSAGES.length];
-          salahIdx++;
+          bub.textContent = visitorState.customText || SALAH_MESSAGES[salahIdx++ % SALAH_MESSAGES.length];
           bub.classList.add('show');
         } else {
-          const step = Math.min(dist, 2.3 * dt);
+          const step = Math.min(dist, 1.9 * dt);
           vw.obj.group.position.x += (dx / dist) * step;
           vw.obj.group.position.z += (dz / dist) * step;
           vw.obj.group.rotation.y = Math.atan2(-dx, -dz);
-          const sw = Math.sin(t * 8) * 0.48;
+          const sw = Math.sin(t * 6.5) * 0.44;
           vw.obj.legL.rotation.x = sw; vw.obj.legR.rotation.x = -sw;
-          vw.obj.armL.rotation.x = -sw * 0.7; vw.obj.armR.rotation.x = sw * 0.7;
+          vw.obj.armL.rotation.x = -sw * 0.65; vw.obj.armR.rotation.x = sw * 0.65;
         }
       } else if (visitorState.phase === 'talk') {
         vw.obj.legL.rotation.x *= 0.85; vw.obj.legR.rotation.x *= 0.85;
@@ -1598,42 +1830,101 @@
         if (Math.abs(dz) < 0.15) {
           vw.obj.group.position.z = visitorState.origZ;
           vw.obj.group.rotation.y = vw.dir === 1 ? -Math.PI / 2 : Math.PI / 2;
-          visitorState.phase = 'none';
-          visitorState.walker = null;
+          visitorState.phase = 'none'; visitorState.walker = null;
         } else {
-          const step = Math.sign(dz) * Math.min(Math.abs(dz), 2.1 * dt);
+          const step = Math.sign(dz) * Math.min(Math.abs(dz), 1.8 * dt);
           vw.obj.group.position.z += step;
           vw.obj.group.rotation.y = Math.atan2(0, -dz);
-          const sw = Math.sin(t * 8) * 0.48;
+          const sw = Math.sin(t * 6.5) * 0.44;
           vw.obj.legL.rotation.x = sw; vw.obj.legR.rotation.x = -sw;
-          vw.obj.armL.rotation.x = -sw * 0.7; vw.obj.armR.rotation.x = sw * 0.7;
+          vw.obj.armL.rotation.x = -sw * 0.65; vw.obj.armR.rotation.x = sw * 0.65;
         }
       }
     }
 
-    // 6. Road Walkers (Forward Walking!)
+    // 7. Occasional Calm Road Walkers + Soft Footstep Sound When Nearby
     for (const w of roadWalkers) {
       if (w === visitorState.walker && visitorState.phase !== 'none') continue;
-      w.obj.group.position.x += w.dir * w.speed * dt;
-      const sw = Math.sin(t * 7 + w.phase) * 0.48;
-      w.obj.legL.rotation.x = sw; w.obj.legR.rotation.x = -sw;
-      w.obj.armL.rotation.x = -sw * 0.7; w.obj.armR.rotation.x = sw * 0.7;
-      if (w.dir === 1 && w.obj.group.position.x > 17) { w.dir = -1; w.obj.group.rotation.y = Math.PI / 2; }
-      if (w.dir === -1 && w.obj.group.position.x < -17) { w.dir = 1; w.obj.group.rotation.y = -Math.PI / 2; }
+      if (!w.active) {
+        w.cooldown -= dt;
+        if (w.cooldown <= 0) {
+          w.active = true;
+          w.obj.group.visible = true;
+          w.obj.group.position.x = w.dir === 1 ? -18 : 18;
+          w.obj.group.rotation.y = w.dir === 1 ? -Math.PI / 2 : Math.PI / 2;
+        }
+        continue;
+      }
+      // Keep safe spacing from any other walker on the same lane
+      const blocked = roadWalkers.some(o => o !== w && o.active && Math.abs(o.laneZ - w.laneZ) < 0.5 && (o.obj.group.position.x - w.obj.group.position.x) * w.dir > 0 && Math.abs(o.obj.group.position.x - w.obj.group.position.x) < 2.4);
+      if (!blocked) {
+        w.obj.group.position.x += w.dir * w.speed * dt;
+        const sw = Math.sin(t * 5.2 + w.phase) * 0.42;
+        w.obj.legL.rotation.x = sw; w.obj.legR.rotation.x = -sw;
+        w.obj.armL.rotation.x = -sw * 0.65; w.obj.armR.rotation.x = sw * 0.65;
+        // Subtle soft footstep tap when strolling near camera center
+        if (myAngler && Math.abs(w.obj.group.position.x - myAngler.group.position.x) < 4.5) {
+          w.stepAcc += dt;
+          if (w.stepAcc > 0.62) { w.stepAcc = 0; playFx('step'); }
+        }
+      }
+      if ((w.dir === 1 && w.obj.group.position.x > 19) || (w.dir === -1 && w.obj.group.position.x < -19)) {
+        w.active = false;
+        w.obj.group.visible = false;
+        w.cooldown = 12 + Math.random() * 14; // calm gap before next passerby strolls by
+      }
     }
 
-    // 7. Distinct Underwater Ocean Fish
-    for (const uf of underFish) {
-      uf.mesh.position.x += uf.dir * uf.speed * dt;
-      uf.mesh.position.z = uf.baseZ + Math.sin(t * 1.4 + uf.phase) * 0.35;
-      if (uf.dir === 1 && uf.mesh.position.x > 16) uf.mesh.position.x = -16;
-      if (uf.dir === -1 && uf.mesh.position.x < -16) uf.mesh.position.x = 16;
+    // 8. Selective Realistic Ocean Fish (Organic Curves, Tail Wag, Surfacing/Diving, Lure Toward Bait!)
+    for (const sf of seaFish) {
+      sf.visibleCycle += dt;
+      // Smoothly surface into clear view then dive deeper so NOT all fish are visible at once
+      const depthWave = Math.sin(sf.visibleCycle * 0.28 + sf.depthPhase);
+      const yDepth = -0.68 + depthWave * 0.42; // ranges -1.10 (hidden deep) to -0.26 (clearly visible)
+      sf.mesh.visible = yDepth > -0.82;
+      sf.mesh.position.y = yDepth;
+
+      if (sf === fishState.luredFish && fishState.phase === 'waiting' && myAngler && myAngler.bobber.visible) {
+        // Swim directly toward the player's bait!
+        const dx = myAngler.bobber.position.x - sf.mesh.position.x;
+        const dz = myAngler.bobber.position.z - sf.mesh.position.z;
+        const dist = Math.hypot(dx, dz) || 1;
+        sf.vx += ((dx / dist) * 1.9 - sf.vx) * Math.min(1, dt * 4);
+        sf.vz += ((dz / dist) * 1.9 - sf.vz) * Math.min(1, dt * 4);
+        sf.mesh.visible = true;
+        sf.mesh.position.y = -0.24;
+      } else {
+        sf.turnTimer -= dt;
+        if (sf.turnTimer <= 0) {
+          sf.turnTimer = 2.5 + Math.random() * 4.5;
+          const ang = Math.atan2(sf.vz, sf.vx) + (Math.random() - 0.5) * 1.3;
+          const spd = 0.65 + Math.random() * 1.15;
+          sf.vx = Math.cos(ang) * spd;
+          sf.vz = Math.sin(ang) * spd;
+        }
+        // Soft ocean boundary steering
+        if (sf.mesh.position.x > 13) sf.vx -= 1.2 * dt;
+        if (sf.mesh.position.x < -13) sf.vx += 1.2 * dt;
+        if (sf.mesh.position.z > -1.6) sf.vz -= 1.2 * dt;
+        if (sf.mesh.position.z < -9.5) sf.vz += 1.2 * dt;
+      }
+
+      sf.mesh.position.x += sf.vx * dt;
+      sf.mesh.position.z += sf.vz * dt;
+      // Rotate fish body smoothly along its exact swimming heading
+      const heading = Math.atan2(-sf.vz, sf.vx);
+      sf.mesh.rotation.y = heading;
+      // Realistic tail wagging proportional to swim speed!
+      const spdMag = Math.hypot(sf.vx, sf.vz);
+      if (sf.mesh.userData.tailPivot) {
+        sf.mesh.userData.tailPivot.rotation.y = Math.sin(t * (7 + spdMag * 5) + sf.tailPhase) * 0.42;
+      }
     }
 
-    // 8. Periodic Ocean Fish Jumps (every 30s)
+    // 9. Periodic Ocean Fish Jumps (every 25–30s)
     fishState.nextJumpIn -= dt;
     if (fishState.nextJumpIn <= 0) {
-      fishState.nextJumpIn = 30;
+      fishState.nextJumpIn = 25 + Math.random() * 5;
       spawnJumpingFish(Math.random() < 0.5 ? 1 : 2);
     }
     for (let i = jumpFish.length - 1; i >= 0; i--) {
@@ -1651,17 +1942,14 @@
       }
     }
 
-    // 9. Splash Ripples
+    // 10. Splash Ripples
     for (let i = splashRings.length - 1; i >= 0; i--) {
       const sr = splashRings[i];
       sr.age += dt;
       const s = 1 + sr.age * 4.5;
       sr.mesh.scale.set(s, s, 1);
       sr.mesh.material.opacity = Math.max(0, 0.92 - sr.age * 1.1);
-      if (sr.age >= 0.85) {
-        scene.remove(sr.mesh);
-        splashRings.splice(i, 1);
-      }
+      if (sr.age >= 0.85) { scene.remove(sr.mesh); splashRings.splice(i, 1); }
     }
 
     renderer.render(scene, camera);
