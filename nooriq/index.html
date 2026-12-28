@@ -2120,10 +2120,11 @@
       });
     }
 
-    myAngler = createAnglerMesh(0x0284c7, true);
+    myAngler = createAnglerMesh(0x0284c7, true, myGender);
     myAngler.group.position.set(0, 0.58, 2.35);
     scene.add(myAngler.group);
 
+    syncRemoteAnglers();
     resize3D();
   }
 
@@ -2342,7 +2343,9 @@
     }
     unlockMobileSpeech();
     document.getElementById('genderOverlay').classList.remove('show');
+    syncRemoteAnglers();
     broadcastMySync();
+    setTimeout(broadcastMySync, 600);
   }
 
   function setRoundDuration(secs) {
