@@ -386,8 +386,106 @@
     .bp-stat { display: inline-flex; align-items: center; gap: 3px; }
     .bp-gold { color: #ffd60a; font-weight: 800; }
     .app-footer {
-      font-size: 7.5px; font-weight: 700; letter-spacing: 0.16em;
-      color: rgba(255, 255, 255, 0.74); text-shadow: 0 1px 3px rgba(0,0,0,0.45);
+      pointer-events: auto;
+      padding: 2.5px 11px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(254, 240, 138, 0.22));
+      backdrop-filter: blur(22px) saturate(210%);
+      -webkit-backdrop-filter: blur(22px) saturate(210%);
+      border: 1px solid rgba(254, 240, 138, 0.72);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 4px 14px rgba(250, 204, 21, 0.28);
+      font-size: 8.5px; font-weight: 900; letter-spacing: 0.18em;
+      color: #ffffff; text-shadow: 0 1px 8px rgba(250, 204, 21, 0.65);
+    }
+    .frenzy-pill {
+      pointer-events: none;
+      display: none; align-items: center; gap: 6px;
+      padding: 3px 12px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.36), rgba(56, 189, 248, 0.42));
+      backdrop-filter: blur(26px) saturate(220%);
+      -webkit-backdrop-filter: blur(26px) saturate(220%);
+      border: 1.2px solid rgba(255, 255, 255, 0.78);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 8px 24px rgba(2, 132, 199, 0.35);
+      color: #ffffff; font-size: 10px; font-weight: 800; letter-spacing: -0.01em;
+      text-shadow: 0 1px 6px rgba(4, 18, 42, 0.3);
+      animation: iosPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .frenzy-pill.show { display: inline-flex; }
+    @keyframes iosPopIn {
+      0% { opacity: 0; transform: scale(0.86) translateY(-6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    /* Subtle Futuristic Spatial Overhead User Profile & Activity Tags */
+    .overhead-layer {
+      position: absolute; inset: 0; pointer-events: none; z-index: 9; overflow: hidden;
+    }
+    .overhead-layer.hidden { display: none; }
+    .overhead-tag {
+      position: absolute; transform: translate(-50%, -100%);
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2.5px 7px 2.5px 3px; border-radius: 999px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(10, 25, 48, 0.52));
+      backdrop-filter: blur(20px) saturate(200%);
+      -webkit-backdrop-filter: blur(20px) saturate(200%);
+      border: 1px solid rgba(186, 230, 253, 0.52);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.58), 0 6px 18px rgba(4, 14, 34, 0.28), 0 0 12px rgba(56, 189, 248, 0.16);
+      white-space: nowrap;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .overhead-tag.is-active {
+      border-color: rgba(125, 211, 252, 0.85);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 6px 18px rgba(4, 14, 34, 0.32), 0 0 14px rgba(56, 189, 248, 0.34);
+    }
+    .overhead-tag::after {
+      content: ''; position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%);
+      width: 4px; height: 4px; border-radius: 50%;
+      background: rgba(186, 230, 253, 0.9);
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.85);
+    }
+    .ot-av {
+      width: 17px; height: 17px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 7.5px; font-weight: 800; color: #04101f;
+      border: 1px solid rgba(255,255,255,0.68);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+    }
+    .ot-meta { display: flex; flex-direction: column; line-height: 1.05; text-align: left; }
+    .ot-name { font-size: 8.5px; font-weight: 700; color: #ffffff; max-width: 78px; overflow: hidden; text-overflow: ellipsis; }
+    .ot-act {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 7.2px; font-weight: 700; color: rgba(224, 242, 254, 0.92);
+      letter-spacing: 0.01em;
+    }
+    .ot-dot {
+      width: 4.5px; height: 4.5px; border-radius: 50%; background: #34d399;
+      box-shadow: 0 0 6px #34d399; flex-shrink: 0;
+    }
+    .ot-dot.bite { background: #facc15; box-shadow: 0 0 7px #facc15; }
+    .ot-dot.cast { background: #38bdf8; box-shadow: 0 0 7px #38bdf8; }
+    .gender-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 2px;
+    }
+    .gender-card {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      padding: 14px 10px; border-radius: 22px; cursor: pointer;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1.5px solid rgba(255, 255, 255, 0.56);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 8px 20px rgba(4, 18, 42, 0.16);
+      color: #ffffff; text-align: center;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.22s ease;
+    }
+    .gender-card:hover {
+      background: rgba(255, 255, 255, 0.34);
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 12px 26px rgba(4, 18, 42, 0.22);
+    }
+    .gender-card:active { transform: scale(0.95); }
+    .gender-card .gc-title { font-size: 13px; font-weight: 800; color: #ffffff; }
+    .gender-card .gc-sub { font-size: 9.5px; font-weight: 600; color: rgba(255,255,255,0.86); line-height: 1.3; }
+    .gender-ico {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, 0.90); color: #0f172a;
+      box-shadow: 0 4px 12px rgba(4, 18, 42, 0.14);
     }
 
     /* Liquid Glass Modals */
@@ -398,6 +496,7 @@
       display: none; align-items: center; justify-content: center; padding: 12px;
     }
     .modal-overlay.show { display: flex; }
+    .modal-overlay.show .modal-card { animation: iosPopIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .modal-card {
       width: min(352px, 94%); border-radius: 30px; padding: 18px 18px 16px;
       background: linear-gradient(155deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.14));
@@ -512,8 +611,9 @@
         </div>
         <div id="boardScroll" class="board-scroll"></div>
         <div class="hdr-right">
-          <button id="timerPill" type="button" class="timer-chip ios-pill tabular" title="Click to change round time">🏆 02:00</button>
+          <button id="timerPill" type="button" class="timer-chip ios-pill tabular" title="Click to change round time">🏆 03:00</button>
           <button id="btnRankToggle" type="button" class="pill-btn ios-pill active" title="Show/Hide Live Leaderboard"><svg class="sf-ico-sm" viewBox="0 0 24 24"><path d="M8 21V11M16 21V7M12 21V3"/></svg>Ranks</button>
+          <button id="btnTagsToggle" type="button" class="pill-btn ios-pill active" title="Show/Hide Overhead User Profiles"><svg class="sf-ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Tags</button>
           <button id="btnRules" type="button" class="pill-btn ios-pill"><svg class="sf-ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>Rules</button>
           <button id="btnSfx" type="button" class="pill-btn ios-pill active"><svg class="sf-ico-sm" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>SFX</button>
           <button id="btnReset" type="button" class="pill-btn pill-circle ios-pill" title="Reset Round"><svg class="sf-ico-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
@@ -521,7 +621,11 @@
       </header>
 
       <div id="statusPill" class="status-pill liquid-glass">Cast near a fish for an instant bite!</div>
+      <div id="frenzyPill" class="frenzy-pill tabular">🐟 FISH FRENZY! 2x Points • 18s</div>
     </div>
+
+    <!-- Subtle Futuristic Floating Overhead User Profiles & Activity Layer -->
+    <div id="overheadLayer" class="overhead-layer" aria-label="Player Overhead Profiles"></div>
 
     <!-- Left-Side Floating iOS 27 Liquid Glass Animated Live Leaderboard -->
     <aside id="rankPanel" class="rank-panel" aria-label="Live Player Rankings">
@@ -570,6 +674,26 @@
       <div class="app-footer">MADE BY JAN NAT</div>
     </div>
 
+    <!-- Start-of-Game Male / Female (Full Hijab) Selection Modal -->
+    <div id="genderOverlay" class="modal-overlay show" role="dialog" aria-label="Choose Your Angler">
+      <div class="modal-card">
+        <div class="modal-title">Choose Your Angler</div>
+        <div class="modal-sub">Select Male or Female before starting your 3-minute ocean fishing derby</div>
+        <div class="gender-grid">
+          <button id="btnPickMale" type="button" class="gender-card">
+            <span class="gender-ico"><svg class="sf-ico" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg></span>
+            <span class="gc-title">Male</span>
+            <span class="gc-sub">Casual outfit &amp; fitted cap</span>
+          </button>
+          <button id="btnPickFemale" type="button" class="gender-card">
+            <span class="gender-ico"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M12 3a5 5 0 0 0-5 5v4c0 2-1.5 5-2.5 9h15c-1-4-2.5-7-2.5-9V8a5 5 0 0 0-5-5z"/></svg></span>
+            <span class="gc-title">Female</span>
+            <span class="gc-sub">Full modest Hijab &amp; Abaya</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Competition Winner Podium Modal -->
     <div id="podiumOverlay" class="modal-overlay" role="dialog" aria-label="Competition Results">
       <div class="modal-card">
@@ -588,8 +712,8 @@
       <div class="modal-card">
         <div class="modal-title">Controls &amp; Competition Rules</div>
         <div class="dur-row" aria-label="Select Competition Duration">
-          <button id="dur2" type="button" class="dur-btn active">2 Min Derby</button>
-          <button id="dur3" type="button" class="dur-btn">3 Min Derby</button>
+          <button id="dur2" type="button" class="dur-btn">2 Min Derby</button>
+          <button id="dur3" type="button" class="dur-btn active">3 Min Derby</button>
           <button id="dur5" type="button" class="dur-btn">5 Min Derby</button>
         </div>
         <div class="rules-list">
@@ -598,7 +722,10 @@
           <div><b>PC &amp; Phone Controls:</b> <b>A/D</b> or <b>◀/▶</b> walk without overlapping other players. <b>Q/E</b> or <b>↶/↷</b> swing your borshi anytime.</div>
           <div><b>Live Multiplayer:</b> Watch rivals cast, lift their rods, and fill their buckets in real time!</div>
         </div>
-        <button id="btnCloseRules" type="button" class="modal-btn">Start Fishing</button>
+        <div class="modal-actions">
+          <button id="btnSwitchGender" type="button" class="modal-btn-ghost">Change Angler</button>
+          <button id="btnCloseRules" type="button" class="modal-btn">Start Fishing</button>
+        </div>
       </div>
     </div>
   </div>
@@ -980,9 +1107,9 @@
 
   // === PASSERBY SALAH (EVERY 3 MIN) + SUBHANALLAH / MASHAALLAH ADMIRATION ===
   const SALAH_MESSAGES = [
-    'Hey, how many fish did you get? Why are you wasting your prayer time? You need to go pray Salah in the mosque!',
-    'Say SubhanAllah! Wow, MashaAllah, so many fish! Remember to go pray Salah in the mosque on time.',
-    'MashaAllah, great catch! Do not waste your prayer time — let us go pray Salah in the mosque!'
+    'Hey! Why are you playing a game instead of praying Salah? You need to go pray Salah in the mosque!',
+    'Hey, how many fish did you get? Why are you wasting your prayer time? Go pray Salah in the mosque!',
+    'Say SubhanAllah! MashaAllah, great catch — do not skip your Salah, let us go pray in the mosque!'
   ];
   let salahIdx = 0;
   const visitorState = {
@@ -1024,14 +1151,14 @@
   const projVec = new THREE.Vector3();
 
   const OCEAN_SPECIES = [
-    { id: 'clown',   name: 'Coral Clownfish',  pts: 12, kg: '0.5kg', body: 0xf97316, fin: 0xffffff, stripe: 0xffffff, shape: 'plump',   weight: 22 },
-    { id: 'mackerel',name: 'Striped Mackerel', pts: 16, kg: '1.2kg', body: 0x38bdf8, fin: 0x0ea5e9, stripe: 0x0f172a, shape: 'sleek',   weight: 22 },
-    { id: 'pomfret', name: 'Silver Pomfret',   pts: 22, kg: '1.5kg', body: 0xe2e8f0, fin: 0x94a3b8, stripe: null,     shape: 'diamond', weight: 18 },
-    { id: 'snapper', name: 'Red Snapper',      pts: 28, kg: '2.6kg', body: 0xef4444, fin: 0xfca5a5, stripe: null,     shape: 'deep',    weight: 14 },
-    { id: 'parrot',  name: 'Emerald Parrot',   pts: 35, kg: '3.1kg', body: 0x10b981, fin: 0xfacc15, stripe: 0x06b6d4, shape: 'plump',   weight: 10 },
-    { id: 'dorado',  name: 'Golden Dorado',    pts: 45, kg: '4.4kg', body: 0xfacc15, fin: 0x22c55e, stripe: 0xf59e0b, shape: 'sleek',   weight: 7 },
-    { id: 'tuna',    name: 'Bluefin Tuna',     pts: 60, kg: '7.8kg', body: 0x1d4ed8, fin: 0xfef08a, stripe: 0x93c5fd, shape: 'torpedo', weight: 5 },
-    { id: 'sword',   name: 'Royal Swordfish',  pts: 85, kg: '11.2kg',body: 0x312e81, fin: 0x38bdf8, stripe: 0xcbd5e1, shape: 'sword',   weight: 2 }
+    { id: 'pomfret',  name: 'Silver Pomfret',   pts: 14, kg: '1.1kg', top: '#4b6b82', mid: '#c8d8e4', belly: '#f1f5f9', fin: '#7f9cb0', shape: 'diamond', weight: 22 },
+    { id: 'mackerel', name: 'King Mackerel',    pts: 18, kg: '1.6kg', top: '#1e4e68', mid: '#7ea8be', belly: '#e2ecf2', fin: '#496e84', shape: 'sleek',   weight: 22 },
+    { id: 'seabass',  name: 'Coastal Sea Bass', pts: 24, kg: '2.3kg', top: '#3d5245', mid: '#98a89d', belly: '#e8eee9', fin: '#5b6f63', shape: 'deep',    weight: 18 },
+    { id: 'snapper',  name: 'Red Snapper',      pts: 30, kg: '2.9kg', top: '#9f362c', mid: '#d87a6a', belly: '#f5ddd8', fin: '#b4483d', shape: 'deep',    weight: 14 },
+    { id: 'barracuda',name: 'Silver Barracuda', pts: 38, kg: '3.8kg', top: '#2c4257', mid: '#a4b7c7', belly: '#eef4f8', fin: '#526b82', shape: 'sleek',   weight: 10 },
+    { id: 'dorado',   name: 'Golden Mahi-Mahi', pts: 48, kg: '4.9kg', top: '#2b6a4e', mid: '#c9a63b', belly: '#efe7c2', fin: '#3b7d60', shape: 'torpedo', weight: 7 },
+    { id: 'tuna',     name: 'Bluefin Tuna',     pts: 64, kg: '8.4kg', top: '#162d4c', mid: '#56789c', belly: '#dfe8f0', fin: '#2e4a6d', shape: 'torpedo', weight: 5 },
+    { id: 'sword',    name: 'Ocean Swordfish',  pts: 90, kg: '12.5kg',top: '#1e2c44', mid: '#6e86a0', belly: '#e5ecf2', fin: '#334866', shape: 'sword',   weight: 2 }
   ];
   const SPECIES_W = OCEAN_SPECIES.reduce((s, c) => s + c.weight, 0);
   function rollLuckyFish() {
@@ -1040,58 +1167,98 @@
     return OCEAN_SPECIES[0];
   }
 
-  // Realistic 3D Ocean Fish with Articulated Wagging Tail!
+  const fishTexCache = {};
+  function getFishScaleTexture(sp) {
+    if (fishTexCache[sp.id]) return fishTexCache[sp.id];
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 64;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, 64);
+    g.addColorStop(0.0, sp.top);
+    g.addColorStop(0.44, sp.mid);
+    g.addColorStop(0.76, sp.belly);
+    g.addColorStop(1.0, '#ffffff');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 64);
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = 0.8;
+    for (let y = 6; y < 58; y += 6) {
+      for (let x = (y % 12 === 0 ? 0 : 4); x < 128; x += 8) {
+        ctx.beginPath(); ctx.arc(x, y, 3.6, -Math.PI * 0.4, Math.PI * 0.4); ctx.stroke();
+      }
+    }
+    ctx.strokeStyle = 'rgba(15,23,42,0.22)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(22, 30); ctx.quadraticCurveTo(64, 24, 114, 31); ctx.stroke();
+    ctx.strokeStyle = 'rgba(15,23,42,0.34)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(92, 32, 11, Math.PI * 0.65, Math.PI * 1.35); ctx.stroke();
+    const tex = new THREE.CanvasTexture(c);
+    fishTexCache[sp.id] = tex;
+    return tex;
+  }
+
   function createDetailedOceanFish(sp, scale) {
     const g = new THREE.Group();
     const sc = scale || 1.0;
-    const bodyMat = new THREE.MeshStandardMaterial({ color: sp.body, roughness: 0.2, metalness: 0.38 });
-    const bellyMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.28, metalness: 0.2 });
-    const finMat = new THREE.MeshStandardMaterial({ color: sp.fin, roughness: 0.32, metalness: 0.22 });
+    const bodyMat = new THREE.MeshStandardMaterial({
+      map: getFishScaleTexture(sp), roughness: 0.24, metalness: 0.42
+    });
+    const finMat = new THREE.MeshStandardMaterial({
+      color: sp.fin, roughness: 0.36, metalness: 0.22, transparent: true, opacity: 0.86
+    });
 
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.32 * sc, 12, 8), bodyMat);
-    if (sp.shape === 'diamond') body.scale.set(1.35, 1.15, 0.30);
-    else if (sp.shape === 'torpedo') body.scale.set(2.05, 0.76, 0.52);
-    else if (sp.shape === 'sword') body.scale.set(2.15, 0.62, 0.42);
-    else if (sp.shape === 'deep') body.scale.set(1.55, 0.96, 0.42);
-    else if (sp.shape === 'sleek') body.scale.set(1.9, 0.60, 0.40);
-    else body.scale.set(1.5, 0.85, 0.48);
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.30 * sc, 18, 12), bodyMat);
+    if (sp.shape === 'diamond') body.scale.set(1.42, 1.08, 0.26);
+    else if (sp.shape === 'torpedo') body.scale.set(2.25, 0.68, 0.42);
+    else if (sp.shape === 'sword') body.scale.set(2.35, 0.58, 0.36);
+    else if (sp.shape === 'deep') body.scale.set(1.68, 0.88, 0.36);
+    else body.scale.set(2.08, 0.56, 0.34);
     g.add(body);
 
-    const belly = new THREE.Mesh(new THREE.SphereGeometry(0.24 * sc, 8, 6), bellyMat);
-    belly.scale.set(1.4, 0.5, 0.36); belly.position.y = -0.1 * sc; g.add(belly);
+    const ped = new THREE.Mesh(new THREE.ConeGeometry(0.11 * sc, 0.36 * sc, 10), bodyMat);
+    ped.rotation.z = Math.PI / 2;
+    ped.position.set(-0.44 * sc, 0, 0);
+    g.add(ped);
 
-    if (sp.stripe) {
-      const stMat = new THREE.MeshStandardMaterial({ color: sp.stripe, roughness: 0.3 });
-      for (let s = -1; s <= 1; s++) {
-        const band = new THREE.Mesh(new THREE.TorusGeometry(0.21 * sc, 0.036 * sc, 5, 10), stMat);
-        band.rotation.y = Math.PI / 2; band.scale.set(0.7, 1.1, 1); band.position.x = s * 0.19 * sc;
-        g.add(band);
-      }
-    }
-
-    const dorsal = new THREE.Mesh(new THREE.ConeGeometry(0.18 * sc, 0.38 * sc, 4), finMat);
-    dorsal.position.set(0.02 * sc, 0.3 * sc, 0); dorsal.rotation.z = 0.25; dorsal.scale.set(1.3, 1, 0.26);
+    const dorsal = new THREE.Mesh(new THREE.ConeGeometry(0.14 * sc, 0.32 * sc, 6), finMat);
+    dorsal.position.set(0.02 * sc, 0.24 * sc, 0); dorsal.rotation.z = 0.42; dorsal.scale.set(1.6, 0.88, 0.16);
     g.add(dorsal);
 
-    const pFinL = new THREE.Mesh(new THREE.ConeGeometry(0.1 * sc, 0.26 * sc, 4), finMat);
-    pFinL.position.set(0.08 * sc, -0.04 * sc, 0.2 * sc); pFinL.rotation.set(0.8, 0, -0.5); g.add(pFinL);
-    const pFinR = pFinL.clone(); pFinR.position.z = -0.2 * sc; pFinR.rotation.x = -0.8; g.add(pFinR);
+    const anal = new THREE.Mesh(new THREE.ConeGeometry(0.08 * sc, 0.18 * sc, 5), finMat);
+    anal.position.set(-0.14 * sc, -0.18 * sc, 0); anal.rotation.z = Math.PI - 0.35; anal.scale.set(1.2, 0.8, 0.16);
+    g.add(anal);
 
-    // Articulated Tail Pivot for natural swimming tail-wag!
+    const pFinL = new THREE.Mesh(new THREE.ConeGeometry(0.075 * sc, 0.25 * sc, 5), finMat);
+    pFinL.position.set(0.10 * sc, -0.05 * sc, 0.14 * sc); pFinL.rotation.set(0.85, 0.15, -0.55); pFinL.scale.set(0.8, 1, 0.22);
+    g.add(pFinL);
+    const pFinR = pFinL.clone(); pFinR.position.z = -0.14 * sc; pFinR.rotation.x = -0.85; g.add(pFinR);
+
     const tailPivot = new THREE.Group();
-    const tailX = (sp.shape === 'torpedo' || sp.shape === 'sword') ? -0.54 * sc : -0.40 * sc;
+    const tailX = (sp.shape === 'torpedo' || sp.shape === 'sword') ? -0.58 * sc : -0.46 * sc;
     tailPivot.position.set(tailX, 0, 0);
-    const tUp = new THREE.Mesh(new THREE.ConeGeometry(0.11 * sc, 0.34 * sc, 4), finMat);
-    tUp.position.set(-0.14 * sc, 0.1 * sc, 0); tUp.rotation.z = -Math.PI * 0.36; tUp.scale.set(1, 1, 0.28); tailPivot.add(tUp);
-    const tDn = new THREE.Mesh(new THREE.ConeGeometry(0.11 * sc, 0.34 * sc, 4), finMat);
-    tDn.position.set(-0.14 * sc, -0.1 * sc, 0); tDn.rotation.z = -Math.PI * 0.64; tDn.scale.set(1, 1, 0.28); tailPivot.add(tDn);
+    const tUp = new THREE.Mesh(new THREE.ConeGeometry(0.085 * sc, 0.34 * sc, 6), finMat);
+    tUp.position.set(-0.13 * sc, 0.11 * sc, 0); tUp.rotation.z = -Math.PI * 0.38; tUp.scale.set(0.85, 1, 0.18); tailPivot.add(tUp);
+    const tDn = new THREE.Mesh(new THREE.ConeGeometry(0.085 * sc, 0.34 * sc, 6), finMat);
+    tDn.position.set(-0.13 * sc, -0.11 * sc, 0); tDn.rotation.z = -Math.PI * 0.62; tDn.scale.set(0.85, 1, 0.18); tailPivot.add(tDn);
     g.add(tailPivot);
     g.userData.tailPivot = tailPivot;
 
     if (sp.shape === 'sword') {
-      const bill = new THREE.Mesh(new THREE.ConeGeometry(0.035 * sc, 0.65 * sc, 6), bodyMat);
-      bill.rotation.z = -Math.PI / 2; bill.position.x = 0.92 * sc; g.add(bill);
+      const bill = new THREE.Mesh(new THREE.ConeGeometry(0.022 * sc, 0.56 * sc, 6), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.25, metalness: 0.45 }));
+      bill.rotation.z = -Math.PI / 2; bill.position.set(0.84 * sc, 0.02 * sc, 0); g.add(bill);
     }
+
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.1, metalness: 0.7 });
+    const irisMat = new THREE.MeshStandardMaterial({ color: 0xd4d4d8, roughness: 0.2, metalness: 0.5 });
+    const eyeX = (sp.shape === 'torpedo' || sp.shape === 'sword') ? 0.44 * sc : 0.32 * sc;
+    const eyeZ = sp.shape === 'diamond' ? 0.078 * sc : 0.105 * sc;
+    [-1, 1].forEach(side => {
+      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.036 * sc, 8, 6), irisMat);
+      iris.position.set(eyeX, 0.04 * sc, side * eyeZ); g.add(iris);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.024 * sc, 8, 6), eyeMat);
+      pupil.position.set(eyeX + 0.008 * sc, 0.04 * sc, side * (eyeZ + 0.014 * sc)); g.add(pupil);
+    });
     return g;
   }
 
@@ -1148,7 +1315,10 @@
     angler.bucketFishHolder.add(mini);
   }
 
-  function createAnglerMesh(shirtColor, withRod) {
+  const ABAYA_COLORS = [0x172554, 0x1e293b, 0x14532d, 0x3b0764, 0x312e81];
+  const HIJAB_COLORS = [0x0f172a, 0x334155, 0x475569, 0x1e3a5f, 0x3f3f46];
+  function createAnglerMesh(shirtColor, withRod, gender) {
+    const isFemale = gender === 'female';
     const group = new THREE.Group();
     const vIdx = humanVariantIdx++;
     const pantMat = new THREE.MeshStandardMaterial({ color: PANT_COLORS[vIdx % PANT_COLORS.length], roughness: 0.85 });
@@ -1178,33 +1348,51 @@
     const legR = buildLeg(0.13);
     group.add(legL, legR);
 
-    const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.22, 0.16, 10), pantMat);
-    hips.scale.set(1.08, 1, 0.78); hips.position.y = 0.92; group.add(hips);
-    const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.215, 0.055, 10), beltMat);
-    belt.scale.set(1.09, 1, 0.8); belt.position.y = 1.0; group.add(belt);
-
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.20, 0.56, 12), shirtMat);
-    torso.scale.set(1.12, 1, 0.76); torso.position.y = 1.29; group.add(torso);
-    const shL = new THREE.Mesh(new THREE.SphereGeometry(0.105, 8, 6), shirtMat);
-    shL.position.set(-0.27, 1.50, 0); group.add(shL);
-    const shR = new THREE.Mesh(new THREE.SphereGeometry(0.105, 8, 6), shirtMat);
-    shR.position.set(0.27, 1.50, 0); group.add(shR);
-
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.082, 0.14, 8), skinMat);
-    neck.position.y = 1.62; group.add(neck);
-
     const headGrp = new THREE.Group();
     headGrp.position.y = 1.79;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.175, 12, 10), skinMat);
-    head.scale.set(0.92, 1.06, 0.94); headGrp.add(head);
+    if (isFemale) {
+      const abayaMat = new THREE.MeshStandardMaterial({ color: ABAYA_COLORS[vIdx % ABAYA_COLORS.length], roughness: 0.84 });
+      const hijabMat = new THREE.MeshStandardMaterial({ color: HIJAB_COLORS[vIdx % HIJAB_COLORS.length], roughness: 0.78 });
+      shirtMat.color.copy(abayaMat.color);
+      pantMat.color.copy(abayaMat.color);
+      const abaya = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.44, 1.48, 16), abayaMat);
+      abaya.scale.set(1.06, 1, 0.92); abaya.position.y = 0.82; group.add(abaya);
+      const khimar = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.36, 0.64, 16), hijabMat);
+      khimar.scale.set(1.06, 1, 0.96); khimar.position.y = 1.38; group.add(khimar);
+      const neckWrap = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 0.20, 12), hijabMat);
+      neckWrap.position.y = 1.66; group.add(neckWrap);
+      const hijabHead = new THREE.Mesh(new THREE.SphereGeometry(0.205, 14, 12), hijabMat);
+      hijabHead.scale.set(0.98, 1.06, 1.04); headGrp.add(hijabHead);
+      const hijabBack = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.36, 12), hijabMat);
+      hijabBack.position.set(0, -0.16, 0.05); headGrp.add(hijabBack);
+      group.add(headGrp);
+    } else {
+      const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.22, 0.16, 10), pantMat);
+      hips.scale.set(1.08, 1, 0.78); hips.position.y = 0.92; group.add(hips);
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.215, 0.055, 10), beltMat);
+      belt.scale.set(1.09, 1, 0.8); belt.position.y = 1.0; group.add(belt);
 
-    const capDome = new THREE.Mesh(new THREE.SphereGeometry(0.186, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.54), capMat);
-    capDome.scale.set(0.95, 1.04, 0.98); capDome.position.y = 0.025; headGrp.add(capDome);
-    const capBand = new THREE.Mesh(new THREE.TorusGeometry(0.176, 0.016, 6, 14), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 }));
-    capBand.rotation.x = Math.PI / 2; capBand.position.y = 0.032; headGrp.add(capBand);
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.024, 0.18), capMat);
-    visor.position.set(0, 0.035, -0.18); visor.rotation.x = 0.12; headGrp.add(visor);
-    group.add(headGrp);
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.20, 0.56, 12), shirtMat);
+      torso.scale.set(1.12, 1, 0.76); torso.position.y = 1.29; group.add(torso);
+      const shL = new THREE.Mesh(new THREE.SphereGeometry(0.105, 8, 6), shirtMat);
+      shL.position.set(-0.27, 1.50, 0); group.add(shL);
+      const shR = new THREE.Mesh(new THREE.SphereGeometry(0.105, 8, 6), shirtMat);
+      shR.position.set(0.27, 1.50, 0); group.add(shR);
+
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.082, 0.14, 8), skinMat);
+      neck.position.y = 1.62; group.add(neck);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.175, 12, 10), skinMat);
+      head.scale.set(0.92, 1.06, 0.94); headGrp.add(head);
+
+      const capDome = new THREE.Mesh(new THREE.SphereGeometry(0.186, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.54), capMat);
+      capDome.scale.set(0.95, 1.04, 0.98); capDome.position.y = 0.025; headGrp.add(capDome);
+      const capBand = new THREE.Mesh(new THREE.TorusGeometry(0.176, 0.016, 6, 14), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 }));
+      capBand.rotation.x = Math.PI / 2; capBand.position.y = 0.032; headGrp.add(capBand);
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.024, 0.18), capMat);
+      visor.position.set(0, 0.035, -0.18); visor.rotation.x = 0.12; headGrp.add(visor);
+      group.add(headGrp);
+    }
 
     function buildArm(sideX, poseForRod) {
       const sh = new THREE.Group();
@@ -1312,32 +1500,102 @@
     return tex;
   }
 
+  function makeSunGlowTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(128, 128, 6, 128, 128, 126);
+    g.addColorStop(0.0, 'rgba(255, 255, 250, 1.0)');
+    g.addColorStop(0.14, 'rgba(255, 250, 224, 0.96)');
+    g.addColorStop(0.28, 'rgba(254, 232, 160, 0.52)');
+    g.addColorStop(0.55, 'rgba(253, 210, 115, 0.16)');
+    g.addColorStop(1.0, 'rgba(253, 210, 115, 0.0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+    return new THREE.CanvasTexture(c);
+  }
+
+  function makeCloudTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 128;
+    const ctx = c.getContext('2d');
+    const puffs = [
+      [78, 72, 46, 0.46], [116, 56, 54, 0.56], [156, 66, 48, 0.48],
+      [190, 76, 36, 0.34], [52, 80, 32, 0.30], [128, 78, 64, 0.36]
+    ];
+    for (const [x, y, r, a] of puffs) {
+      const g = ctx.createRadialGradient(x, y, r * 0.12, x, y, r);
+      g.addColorStop(0.0, `rgba(255,255,255,${a})`);
+      g.addColorStop(0.6, `rgba(241,247,255,${a * 0.55})`);
+      g.addColorStop(1.0, 'rgba(241,247,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    return new THREE.CanvasTexture(c);
+  }
+
   function createSeaBird() {
     const g = new THREE.Group();
-    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
-    const wL = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.14), mat);
-    wL.position.x = -0.22;
-    const wR = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.14), mat);
-    wR.position.x = 0.22;
-    g.add(wL, wR);
-    return { g, wL, wR };
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.72 });
+    const greyMat = new THREE.MeshStandardMaterial({ color: 0xb8c5d0, roughness: 0.74 });
+    const tipMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 });
+    const beakMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.45 });
+
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 8), whiteMat);
+    body.scale.set(2.3, 0.72, 0.78);
+    g.add(body);
+    const mantle = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), greyMat);
+    mantle.scale.set(1.65, 0.55, 0.72); mantle.position.set(-0.02, 0.04, 0);
+    g.add(mantle);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), whiteMat);
+    head.position.set(0.32, 0.045, 0); g.add(head);
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.11, 6), beakMat);
+    beak.rotation.z = -Math.PI / 2; beak.position.set(0.43, 0.035, 0); g.add(beak);
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.24, 5), whiteMat);
+    tail.rotation.z = Math.PI / 2; tail.scale.set(1, 1, 0.22); tail.position.set(-0.36, 0.01, 0); g.add(tail);
+
+    function buildWing(sideZ) {
+      const root = new THREE.Group();
+      root.position.set(0.04, 0.04, sideZ * 0.08);
+      const inner = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.024, 0.46), greyMat);
+      inner.position.set(-0.02, 0, sideZ * 0.22);
+      inner.rotation.y = sideZ * 0.14;
+      root.add(inner);
+      const outer = new THREE.Group();
+      outer.position.set(-0.06, 0, sideZ * 0.44);
+      const mid = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.018, 0.36), greyMat);
+      mid.position.set(-0.04, 0, sideZ * 0.16);
+      mid.rotation.y = sideZ * 0.28;
+      outer.add(mid);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.24, 5), tipMat);
+      tip.rotation.x = sideZ * Math.PI / 2;
+      tip.scale.set(1, 1, 0.24);
+      tip.position.set(-0.11, 0, sideZ * 0.38);
+      outer.add(tip);
+      root.add(outer);
+      return { root, outer };
+    }
+    const wingL = buildWing(-1);
+    const wingR = buildWing(1);
+    g.add(wingL.root, wingR.root);
+    return { g, wL: wingL.root, wR: wingR.root, oL: wingL.outer, oR: wingR.outer };
   }
 
   function init3D() {
     if (typeof THREE === 'undefined') return;
     scene = new THREE.Scene();
-    // Procedural Realistic Sky Gradient Backdrop (Deep Azure -> Warm Sunlit Horizon)
     const skyC = document.createElement('canvas');
     skyC.width = 16; skyC.height = 256;
     const skyG = skyC.getContext('2d');
     const grad = skyG.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0.0, '#1e88e5');
-    grad.addColorStop(0.42, '#5ec2f7');
-    grad.addColorStop(0.76, '#bce7fd');
-    grad.addColorStop(1.0, '#fef3c7');
+    grad.addColorStop(0.0, '#1a66b8');
+    grad.addColorStop(0.38, '#4fa3e3');
+    grad.addColorStop(0.72, '#a7d6f2');
+    grad.addColorStop(0.92, '#e4eff5');
+    grad.addColorStop(1.0, '#f8ecd4');
     skyG.fillStyle = grad; skyG.fillRect(0, 0, 16, 256);
     scene.background = new THREE.CanvasTexture(skyC);
-    scene.fog = new THREE.FogExp2(0xa6ddf8, 0.0095);
+    scene.fog = new THREE.FogExp2(0xb8dcf0, 0.0085);
 
     camera = new THREE.PerspectiveCamera(46, 16 / 9, 0.1, 150);
     camera.position.set(0, 6.7, 11.4);
@@ -1346,37 +1604,44 @@
     renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
 
-    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0c4a6e, 1.1));
-    const sunLight = new THREE.DirectionalLight(0xfff7e6, 1.3);
-    sunLight.position.set(14, 16, -18);
+    scene.add(new THREE.HemisphereLight(0xe6f3ff, 0x0a3d5c, 1.15));
+    const sunLight = new THREE.DirectionalLight(0xfff5e0, 1.35);
+    sunLight.position.set(14, 16, -22);
     scene.add(sunLight);
 
-    // Visible Sun + Halo + Golden Ocean Glint
-    const sunCore = new THREE.Mesh(new THREE.SphereGeometry(2.0, 18, 14), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-    sunCore.position.set(11.2, 6.6, -34); scene.add(sunCore);
-    const sunHalo = new THREE.Mesh(new THREE.SphereGeometry(3.0, 18, 14), new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.28 }));
-    sunHalo.position.copy(sunCore.position); scene.add(sunHalo);
+    const sunMat = new THREE.SpriteMaterial({
+      map: makeSunGlowTexture(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const sunSprite = new THREE.Sprite(sunMat);
+    sunSprite.position.set(11.4, 7.2, -36);
+    sunSprite.scale.set(14.5, 14.5, 1);
+    scene.add(sunSprite);
 
-    for (let r = 0; r < 6; r++) {
-      const glint = new THREE.Mesh(new THREE.PlaneGeometry(3.5 - r * 0.35, 0.5), new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.28 - r * 0.03 }));
-      glint.rotation.x = -Math.PI / 2; glint.position.set(8.6 - r * 0.45, 0.05, -24 + r * 3.4); scene.add(glint);
+    const glintTex = makeSunGlowTexture();
+    for (let r = 0; r < 9; r++) {
+      const glint = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.2 - r * 0.24, 1.4),
+        new THREE.MeshBasicMaterial({ map: glintTex, transparent: true, opacity: 0.22 - r * 0.015, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      glint.rotation.x = -Math.PI / 2;
+      glint.position.set(9.2 - r * 0.36, 0.06, -28 + r * 2.7);
+      scene.add(glint);
     }
 
-    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
-    [[-13, 6.6, -33], [-4.5, 7.3, -35], [4.0, 6.9, -34]].forEach(([cx, cy, cz]) => {
-      const cg = new THREE.Group();
-      const b1 = new THREE.Mesh(new THREE.SphereGeometry(1.3, 8, 6), cloudMat);
-      const b2 = new THREE.Mesh(new THREE.SphereGeometry(1.0, 8, 6), cloudMat); b2.position.set(1.15, -0.2, 0.1);
-      const b3 = new THREE.Mesh(new THREE.SphereGeometry(0.95, 8, 6), cloudMat); b3.position.set(-1.1, -0.22, 0.1);
-      cg.add(b1, b2, b3); cg.position.set(cx, cy, cz); cg.scale.set(1.6, 0.65, 0.7); scene.add(cg);
+    const cTex = makeCloudTexture();
+    [[-14, 7.2, -35, 11, 4.4], [-3.2, 8.0, -37, 13, 4.8], [6.5, 7.6, -36, 9.5, 3.8], [16.5, 6.9, -35, 10, 4.0]].forEach(([cx, cy, cz, sx, sy]) => {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cTex, transparent: true, opacity: 0.82, depthWrite: false }));
+      sp.position.set(cx, cy, cz);
+      sp.scale.set(sx, sy, 1);
+      scene.add(sp);
     });
 
-    // Two serene high-gliding distant seabirds
-    for (let b = 0; b < 2; b++) {
+    for (let b = 0; b < 3; b++) {
       const sb = createSeaBird();
-      sb.g.position.set(-14 + b * 12, 5.4 + b * 0.9, -24 - b * 4);
+      sb.g.position.set(-15 + b * 11, 5.2 + b * 0.85, -21 - b * 4.5);
+      sb.g.scale.setScalar(1.05 - b * 0.12);
       scene.add(sb.g);
-      seaBirds.push({ obj: sb, speed: 1.4 + b * 0.4, phase: b * 2.5 });
+      seaBirds.push({ obj: sb, speed: 1.65 + b * 0.35, phase: b * 2.3, baseY: 5.2 + b * 0.85 });
     }
 
     const seabed = new THREE.Mesh(new THREE.PlaneGeometry(90, 56), new THREE.MeshStandardMaterial({ color: 0x064e6e, roughness: 1 }));
@@ -1512,8 +1777,10 @@
     const myId = getMyId();
     getAllPlayersSorted().forEach(p => {
       if (p.id === myId || p.id === 'local_me') return;
-      if (!remoteAnglers[p.id]) {
-        const ang = createAnglerMesh(SHIRT_COLORS[p.colorIdx % SHIRT_COLORS.length], true);
+      if (!remoteAnglers[p.id] || remoteAnglers[p.id].gender !== (p.gender || 'male')) {
+        if (remoteAnglers[p.id]) scene.remove(remoteAnglers[p.id].group);
+        const ang = createAnglerMesh(SHIRT_COLORS[p.colorIdx % SHIRT_COLORS.length], true, p.gender || 'male');
+        ang.gender = p.gender || 'male';
         ang.group.position.set(p.x, 0.58, 2.35);
         scene.add(ang.group);
         remoteAnglers[p.id] = ang;
@@ -1531,9 +1798,130 @@
     camera.updateProjectionMatrix();
   }
 
-  // === COMPETITION DERBY (SELECTABLE 2m / 3m / 5m ROUNDS) ===
-  let roundDuration = 120;
-  const derby = { timeLeft: 120, finished: false, streak: 0, lastTimerStr: '' };
+  // === COMPETITION DERBY (DEFAULT 3-MINUTE ROUND, SELECTABLE 2m / 3m / 5m) ===
+  let roundDuration = 180;
+  const derby = { timeLeft: 180, finished: false, streak: 0, lastTimerStr: '', salahTriggered: false };
+  let myGender = 'male';
+  let showOverheadTags = true;
+  const overheadTagEls = {};
+  const frenzyState = { active: false, timeLeft: 0, nextIn: 34, extraFish: [] };
+
+  function getOrCreateOverheadTag(id, isMe) {
+    if (overheadTagEls[id]) return overheadTagEls[id];
+    const layer = document.getElementById('overheadLayer');
+    if (!layer) return null;
+    const p = ensurePlayer(id);
+    const el = document.createElement('div');
+    el.className = 'overhead-tag';
+    const av = document.createElement('div');
+    av.className = 'ot-av';
+    av.style.background = isMe ? '#38bdf8' : ['#a78bfa','#34d399','#fb923c','#f472b6','#facc15'][p.colorIdx % 5];
+    if (f4t.inF4T && id !== 'local_me') {
+      av.appendChild(makeClientIframe('avatar', id, 17, 17));
+    } else {
+      av.textContent = isMe ? 'ME' : `P${(p.colorIdx % 9) + 1}`;
+    }
+    const meta = document.createElement('div');
+    meta.className = 'ot-meta';
+    const nameEl = document.createElement('div');
+    nameEl.className = 'ot-name';
+    if (f4t.inF4T && id !== 'local_me') {
+      nameEl.appendChild(makeClientIframe('name', id, 68, 12));
+    } else {
+      nameEl.textContent = isMe ? 'You' : (p.name || 'Angler');
+    }
+    const actEl = document.createElement('div');
+    actEl.className = 'ot-act tabular';
+    const dot = document.createElement('span');
+    dot.className = 'ot-dot';
+    const txt = document.createElement('span');
+    txt.textContent = 'Ready • 0';
+    actEl.append(dot, txt);
+    meta.append(nameEl, actEl);
+    el.append(av, meta);
+    layer.appendChild(el);
+    overheadTagEls[id] = { el, dot, txt };
+    return overheadTagEls[id];
+  }
+
+  function updateOverheadTagPosition(id, anglerObj, isMe, actLabel, actMode, score) {
+    if (!showOverheadTags || !anglerObj || !camera) return;
+    const tag = getOrCreateOverheadTag(id, isMe);
+    if (!tag) return;
+    const yOff = isMe ? 2.98 : 2.52;
+    projVec.set(anglerObj.group.position.x, anglerObj.group.position.y + yOff, anglerObj.group.position.z);
+    projVec.project(camera);
+    const rect = worldBox.getBoundingClientRect();
+    const tx = Math.max(54, Math.min(rect.width - 54, (projVec.x * 0.5 + 0.5) * rect.width));
+    const ty = Math.max(56, Math.min(rect.height - 96, (-projVec.y * 0.5 + 0.5) * rect.height));
+    tag.el.style.left = `${tx}px`;
+    tag.el.style.top = `${ty}px`;
+    tag.txt.textContent = `${actLabel} • ${score}`;
+    tag.dot.className = 'ot-dot' + (actMode ? ' ' + actMode : '');
+    tag.el.classList.toggle('is-active', actMode === 'bite' || actMode === 'cast');
+  }
+
+  function startFishFrenzy() {
+    if (!scene || frenzyState.active) return;
+    frenzyState.active = true;
+    frenzyState.timeLeft = 18;
+    const fp = document.getElementById('frenzyPill');
+    if (fp) { fp.textContent = '🐟 FISH FRENZY! 2x Points • 18s'; fp.classList.add('show'); }
+    showBanner('🌊 Huge School of Fish Arrived! Catch fast for 2x Points!');
+    playFx('splash');
+    for (let i = 0; i < 11; i++) {
+      const sp = rollLuckyFish();
+      const mesh = createDetailedOceanFish(sp, 0.84 + Math.random() * 0.34);
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const sx = -10 + Math.random() * 20;
+      const sz = -2.2 - Math.random() * 5.2;
+      mesh.position.set(sx, -0.34, sz);
+      mesh.rotation.y = dir === 1 ? 0 : Math.PI;
+      scene.add(mesh);
+      const entry = {
+        sp, mesh, dir, x: sx, baseZ: sz, z: sz,
+        speed: 1.55 + Math.random() * 1.15,
+        phase: Math.random() * Math.PI * 2,
+        curveAmp: 0.45 + Math.random() * 0.65,
+        curveFreq: 0.45 + Math.random() * 0.4,
+        depthBase: -0.30, depthAmp: 0.14, depthFreq: 0.6,
+        lured: false, isFrenzy: true
+      };
+      seaFish.push(entry);
+      frenzyState.extraFish.push(entry);
+      if (i % 3 === 0) spawnSplashRing(sx, sz);
+    }
+  }
+
+  function endFishFrenzy() {
+    frenzyState.active = false;
+    frenzyState.nextIn = 42 + Math.random() * 20;
+    const fp = document.getElementById('frenzyPill');
+    if (fp) fp.classList.remove('show');
+    for (const ef of frenzyState.extraFish) {
+      if (ef.mesh && scene) scene.remove(ef.mesh);
+      const idx = seaFish.indexOf(ef);
+      if (idx !== -1) seaFish.splice(idx, 1);
+    }
+    frenzyState.extraFish.length = 0;
+  }
+
+  function applyMyGender(g) {
+    myGender = g === 'female' ? 'female' : 'male';
+    const me = ensurePlayer(getMyId());
+    me.gender = myGender;
+    if (scene && myAngler) {
+      const oldPos = myAngler.group.position.clone();
+      const oldBucketCount = myAngler.bucketFish ? myAngler.bucketFish.length : 0;
+      scene.remove(myAngler.group);
+      myAngler = createAnglerMesh(0x0284c7, true, myGender);
+      myAngler.group.position.copy(oldPos);
+      scene.add(myAngler.group);
+      for (let i = 0; i < Math.min(oldBucketCount, 12); i++) addFishToBucket(myAngler, rollLuckyFish());
+    }
+    document.getElementById('genderOverlay').classList.remove('show');
+    sendTcp({ type: 'MOVE', id: getMyId(), x: +(myAngler ? myAngler.group.position.x : 0).toFixed(2), gender: myGender });
+  }
 
   function setRoundDuration(secs) {
     roundDuration = secs;
@@ -1603,6 +1991,9 @@
     derby.timeLeft = roundDuration;
     derby.finished = false;
     derby.streak = 0;
+    derby.salahTriggered = false;
+    if (frenzyState.active) endFishFrenzy();
+    frenzyState.nextIn = 32 + Math.random() * 16;
     derby.lastTimerStr = '';
     document.getElementById('podiumOverlay').classList.remove('show');
     Object.values(f4t.players).forEach(p => { p.score = 0; p.catches = 0; });
@@ -1629,6 +2020,17 @@
   });
   document.getElementById('btnRules').addEventListener('click', () => document.getElementById('rulesOverlay').classList.add('show'));
   document.getElementById('btnCloseRules').addEventListener('click', () => document.getElementById('rulesOverlay').classList.remove('show'));
+  document.getElementById('btnPickMale').addEventListener('click', () => applyMyGender('male'));
+  document.getElementById('btnPickFemale').addEventListener('click', () => applyMyGender('female'));
+  document.getElementById('btnSwitchGender').addEventListener('click', () => {
+    document.getElementById('rulesOverlay').classList.remove('show');
+    document.getElementById('genderOverlay').classList.add('show');
+  });
+  document.getElementById('btnTagsToggle').addEventListener('click', () => {
+    showOverheadTags = !showOverheadTags;
+    document.getElementById('overheadLayer').classList.toggle('hidden', !showOverheadTags);
+    document.getElementById('btnTagsToggle').classList.toggle('active', showOverheadTags);
+  });
 
   // === DYNAMIC BORSHI AIM + SMART FAST CATCH WHEN NEAR VISIBLE FISH ===
   function computeBobberTarget() {
@@ -1753,7 +2155,7 @@
       fishState.nearFish = true;
       fishState.luredFish = near;
       fishState.pendingCatch = near.sp;
-      fishState.waitTarget = 1.4 + Math.random() * 1.0; // Instant fast bite right in front of a fish!
+      fishState.waitTarget = frenzyState.active ? 0.75 + Math.random() * 0.55 : 1.4 + Math.random() * 1.0;
     } else {
       fishState.pendingCatch = rollLuckyFish();
       fishState.waitTarget = 4.0 + Math.random() * 5.0; // Normal luck-based wait
@@ -1799,7 +2201,9 @@
     }
     fishState.phase = 'idle';
     derby.streak += 1;
-    const mult = derby.streak >= 3 ? 2 : 1;
+    const streakMult = derby.streak >= 3 ? 2 : 1;
+    const frenzyMult = frenzyState.active ? 2 : 1;
+    const mult = streakMult * frenzyMult;
     const earned = caught.pts * mult;
 
     const myId = getMyId();
@@ -1917,6 +2321,7 @@
   function handlePeerMsg(data) {
     if (!data || !data.type || !data.id) return;
     const st = ensurePlayer(data.id);
+    if (data.gender) st.gender = data.gender;
     if (typeof data.x === 'number') st.targetX = data.x;
     if (typeof data.score === 'number') st.score = Math.max(st.score, data.score);
     if (typeof data.catches === 'number') st.catches = Math.max(st.catches, data.catches);
@@ -2017,9 +2422,15 @@
     }
     for (const sb of seaBirds) {
       sb.obj.g.position.x += sb.speed * dt;
-      if (sb.obj.g.position.x > 22) sb.obj.g.position.x = -22;
-      const flap = Math.sin(t * 4.5 + sb.phase) * 0.38;
-      sb.obj.wL.rotation.z = flap; sb.obj.wR.rotation.z = -flap;
+      if (sb.obj.g.position.x > 24) sb.obj.g.position.x = -24;
+      const glideGate = Math.max(0.15, Math.sin(t * 0.55 + sb.phase) * 0.5 + 0.5);
+      const flap = Math.sin(t * 5.2 + sb.phase) * 0.42 * glideGate;
+      sb.obj.wL.rotation.x = flap;
+      sb.obj.wR.rotation.x = -flap;
+      sb.obj.oL.rotation.x = flap * 0.65;
+      sb.obj.oR.rotation.x = -flap * 0.65;
+      sb.obj.g.position.y = sb.baseY + Math.sin(t * 1.1 + sb.phase) * 0.28;
+      sb.obj.g.rotation.x = Math.sin(t * 0.8 + sb.phase) * 0.08;
     }
 
     // 2. Player Movement WITH HARD COLLISION PREVENTION (Never merge with other anglers!)
@@ -2088,13 +2499,19 @@
       }
 
       // Project Floating Overhead Action Button directly above the fisherman!
-      projVec.set(myAngler.group.position.x, myAngler.group.position.y + 2.35, myAngler.group.position.z);
+      projVec.set(myAngler.group.position.x, myAngler.group.position.y + 2.22, myAngler.group.position.z);
       projVec.project(camera);
       const rect = worldBox.getBoundingClientRect();
       const fx = Math.max(62, Math.min(rect.width - 62, (projVec.x * 0.5 + 0.5) * rect.width));
       const fy = Math.max(95, Math.min(rect.height - 95, (-projVec.y * 0.5 + 0.5) * rect.height));
       fabEl.style.left = `${fx}px`;
       fabEl.style.top = `${fy}px`;
+
+      // Project Subtle Futuristic Overhead User Profile + Live Activity Tag above local player!
+      const myP = ensurePlayer(getMyId());
+      const myAct = fishState.phase === 'bite' ? 'Bite!' : fishState.phase === 'lifting' ? 'Reeling' : fishState.phase === 'waiting' ? (keys.aimL || keys.aimR ? 'Aiming' : 'Fishing') : 'Ready';
+      const myMode = fishState.phase === 'bite' ? 'bite' : (fishState.phase === 'waiting' || fishState.phase === 'lifting') ? 'cast' : '';
+      updateOverheadTagPosition(getMyId(), myAngler, true, myAct, myMode, myP.score);
     }
 
     // 3. Remote Free4Talk Anglers — Smooth Non-Overlapping Move + Full Rod-Lift & Bucket Animations!
@@ -2113,6 +2530,9 @@
           ra.legL.rotation.x *= 0.85; ra.legR.rotation.x *= 0.85;
         }
       }
+      const rAct = ra.liftAnim ? 'Reeling' : (ra.bobber && ra.bobber.visible ? 'Fishing' : 'Ready');
+      const rMode = ra.liftAnim ? 'bite' : (ra.bobber && ra.bobber.visible ? 'cast' : '');
+      updateOverheadTagPosition(id, ra, false, rAct, rMode, st ? st.score : 0);
       if (ra.liftAnim) {
         ra.liftAnim.t += dt;
         const p = Math.min(1, ra.liftAnim.t / 1.1);
@@ -2208,10 +2628,28 @@
       if (p >= 1) finishPlaceInBucket();
     }
 
-    // 6. 3-Minute Visitor Walks Up to Fisherman (Respecting Non-Overlap Distance!)
+    // 5b. Sudden Fish Frenzy Event (Large school rushes in for 2x points!)
+    if (!derby.finished) {
+      if (frenzyState.active) {
+        frenzyState.timeLeft -= dt;
+        const fp = document.getElementById('frenzyPill');
+        if (fp) fp.textContent = `🐟 FISH FRENZY! 2x Points • ${Math.max(1, Math.ceil(frenzyState.timeLeft))}s`;
+        if (frenzyState.timeLeft <= 0) endFishFrenzy();
+      } else {
+        frenzyState.nextIn -= dt;
+        if (frenzyState.nextIn <= 0) startFishFrenzy();
+      }
+    }
+
+    // 6. 3-Minute Visitor Walks Up to Fisherman (Near end of 3-min timer + every 3 mins!)
     if (visitorState.phase === 'none') {
       visitorState.countdown -= dt;
-      if (visitorState.countdown <= 0) startVisitorTalk(null);
+      if (!derby.finished && !derby.salahTriggered && derby.timeLeft <= 24 && derby.timeLeft > 4) {
+        derby.salahTriggered = true;
+        startVisitorTalk('Hey! Why are you playing a game instead of praying Salah? You need to go pray Salah in the mosque!');
+      } else if (visitorState.countdown <= 0) {
+        startVisitorTalk(null);
+      }
     } else if (visitorState.walker && myAngler) {
       const vw = visitorState.walker;
       const targetX = myAngler.group.position.x - 1.55; // Keeps safe non-overlapping gap!
