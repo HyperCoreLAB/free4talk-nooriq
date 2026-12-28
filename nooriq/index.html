@@ -189,6 +189,38 @@
       color: rgba(245,201,98,0.52); flex-shrink: 0;
     }
 
+    .hud-pill.timer-pill { border-color: rgba(56, 189, 248, 0.55); color: #7dd3fc; }
+    .hud-pill.timer-pill.urgent { border-color: #fb7185; color: #fecdd3; animation: pulseBite 0.5s ease-in-out infinite alternate; }
+    .podium-overlay {
+      position: absolute; inset: 0; z-index: 20;
+      background: rgba(4, 11, 24, 0.84); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 10px;
+    }
+    .podium-overlay.show { display: flex; }
+    .podium-card {
+      width: min(340px, 94%); border-radius: 16px; padding: 14px 16px;
+      background: linear-gradient(160deg, rgba(15, 29, 54, 0.98), rgba(7, 15, 32, 0.98));
+      border: 1.5px solid rgba(245, 201, 98, 0.55);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6);
+      text-align: center; display: flex; flex-direction: column; gap: 8px;
+    }
+    .podium-title { font-size: 15px; font-weight: 900; color: #fef08a; letter-spacing: 0.02em; }
+    .podium-sub { font-size: 11px; color: #94a3b8; font-weight: 700; }
+    .podium-list { display: flex; flex-direction: column; gap: 5px; max-height: 150px; overflow-y: auto; }
+    .podium-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 10px; border-radius: 10px;
+      background: rgba(30, 41, 59, 0.72); border: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 11.5px; font-weight: 800;
+    }
+    .podium-row.top1 { background: rgba(245, 201, 98, 0.16); border-color: rgba(245, 201, 98, 0.55); }
+    .podium-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .podium-btn {
+      height: 34px; border-radius: 10px; border: none; cursor: pointer;
+      background: linear-gradient(90deg, #38bdf8, #34d399, #f5c962);
+      color: #04101f; font-size: 12px; font-weight: 900;
+    }
+
     @media (max-width: 760px), (max-height: 540px) {
       .app-shell { padding: 3px 4px 2px; gap: 3px; }
       .hdr { padding: 2.5px 6px; border-radius: 10px; }
@@ -230,12 +262,23 @@
     <div id="worldBox" class="world-box">
       <canvas id="glCanvas"></canvas>
       <div class="hud-top">
-        <div id="statusPill" class="hud-pill">🎣 Walk road (◀ ▶) &amp; Cast Rod!</div>
-        <div id="luckPill" class="hud-pill gold tabular">🐟 0 • ⭐ 0</div>
+        <div id="statusPill" class="hud-pill">🎣 Tap Water or Cast Rod!</div>
+        <div style="display:flex;gap:5px;align-items:center;">
+          <div id="timerPill" class="hud-pill timer-pill tabular">🏆 02:00</div>
+          <div id="luckPill" class="hud-pill gold tabular">🐟 0 • ⭐ 0</div>
+        </div>
       </div>
       <div id="catchBanner" class="catch-banner">🐟 Caught Golden Rui +35!</div>
       <div id="waitBarWrap" class="wait-bar-wrap" style="opacity:0">
         <div class="wait-track"><div id="waitFill" class="wait-fill"></div></div>
+      </div>
+      <div id="podiumOverlay" class="podium-overlay" role="dialog" aria-label="Competition Results">
+        <div class="podium-card">
+          <div class="podium-title">🏆 Fishing Derby Complete!</div>
+          <div id="podiumSub" class="podium-sub">Top Anglers This Round</div>
+          <div id="podiumList" class="podium-list"></div>
+          <button id="btnNextRound" type="button" class="podium-btn">🎣 Start Next Competition Round</button>
+        </div>
       </div>
     </div>
 
@@ -362,7 +405,7 @@
     try { window.parent.postMessage({ cmd: 'MESSAGE', protocol: 'TCP', to: to.join('|'), data }, parentOrigin); } catch (_) {}
   }
 
-  function rankTxt(n) { return n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`; }
+  function rankTxt(n) { return n === 1 ? '👑1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`; }
 
   function renderLeaderboard() {
     const list = getAllPlayersSorted();
@@ -496,46 +539,156 @@
     return g;
   }
 
+  const SKIN_TONES = [0xf1c27d, 0xe0ac69, 0xc68642, 0xffdbac, 0xd49b6a];
+  const PANT_COLORS = [0x1e293b, 0x334155, 0x1e3a5f, 0x3f3f46, 0x292524];
+  const HAIR_COLORS = [0x1c1917, 0x292524, 0x451a03, 0x18181b];
+  let humanVariantIdx = 0;
+
   function createAnglerMesh(shirtColor, withRod) {
     const group = new THREE.Group();
-    const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
-    const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.55 });
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.65 });
-    const hatMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.7 });
+    const vIdx = humanVariantIdx++;
+    const pantMat = new THREE.MeshStandardMaterial({ color: PANT_COLORS[vIdx % PANT_COLORS.length], roughness: 0.85 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.7 });
+    const soleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9 });
+    const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.62 });
+    const beltMat = new THREE.MeshStandardMaterial({ color: 0x3f2305, roughness: 0.6 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: SKIN_TONES[vIdx % SKIN_TONES.length], roughness: 0.68 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: HAIR_COLORS[vIdx % HAIR_COLORS.length], roughness: 0.8 });
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
 
-    // Legs
-    const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.72, 8), legMat);
-    legL.position.set(-0.14, 0.36, 0); group.add(legL);
-    const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.72, 8), legMat);
-    legR.position.set(0.14, 0.36, 0); group.add(legR);
+    // Articulated Legs pivoted at hip (y = 0.88) for realistic walking
+    function buildLeg(sideX) {
+      const hip = new THREE.Group();
+      hip.position.set(sideX, 0.88, 0);
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.088, 0.44, 10), pantMat);
+      thigh.position.y = -0.22;
+      hip.add(thigh);
+      const knee = new THREE.Mesh(new THREE.SphereGeometry(0.086, 8, 8), pantMat);
+      knee.position.y = -0.44;
+      hip.add(knee);
+      const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.084, 0.068, 0.38, 10), pantMat);
+      calf.position.y = -0.63;
+      hip.add(calf);
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.25), shoeMat);
+      shoe.position.set(0, -0.83, -0.04);
+      hip.add(shoe);
+      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.025, 0.26), soleMat);
+      sole.position.set(0, -0.87, -0.04);
+      hip.add(sole);
+      return hip;
+    }
+    const legL = buildLeg(-0.13);
+    const legR = buildLeg(0.13);
+    group.add(legL, legR);
 
-    // Torso
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.72, 10), shirtMat);
-    torso.position.set(0, 1.05, 0); group.add(torso);
+    // Pelvis + Belt + Sculpted Realistic Torso
+    const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.22, 0.16, 12), pantMat);
+    hips.scale.set(1.08, 1, 0.78);
+    hips.position.y = 0.92;
+    group.add(hips);
+    const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.215, 0.055, 12), beltMat);
+    belt.scale.set(1.09, 1, 0.8);
+    belt.position.y = 1.0;
+    group.add(belt);
 
-    // Head & Sun Hat
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 10), skinMat);
-    head.position.set(0, 1.62, 0); group.add(head);
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.36, 0.05, 12), hatMat);
-    brim.position.set(0, 1.78, 0); group.add(brim);
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.14, 10), hatMat);
-    crown.position.set(0, 1.86, 0); group.add(crown);
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.20, 0.56, 14), shirtMat);
+    torso.scale.set(1.12, 1, 0.76);
+    torso.position.y = 1.29;
+    group.add(torso);
 
-    // Arms
-    const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.07, 0.56, 8), shirtMat);
-    armR.position.set(0.28, 1.12, -0.18);
-    armR.rotation.x = Math.PI * 0.35;
-    group.add(armR);
+    // Rounded Shoulders & Shirt Collar
+    const shL = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 8), shirtMat);
+    shL.position.set(-0.27, 1.50, 0); group.add(shL);
+    const shR = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 8), shirtMat);
+    shR.position.set(0.27, 1.50, 0); group.add(shR);
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.028, 8, 14), shirtMat);
+    collar.rotation.x = Math.PI / 2;
+    collar.position.y = 1.57; group.add(collar);
+
+    // Neck + Realistic Oval Head + Ears + Facial Features + Hair / Cap
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.082, 0.14, 10), skinMat);
+    neck.position.y = 1.62; group.add(neck);
+
+    const headGrp = new THREE.Group();
+    headGrp.position.y = 1.79;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.175, 14, 12), skinMat);
+    head.scale.set(0.92, 1.08, 0.95);
+    headGrp.add(head);
+
+    // Ears
+    const earL = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), skinMat);
+    earL.scale.set(0.5, 1.1, 0.8); earL.position.set(-0.16, -0.01, 0); headGrp.add(earL);
+    const earR = earL.clone(); earR.position.x = 0.16; headGrp.add(earR);
+
+    // Eyes & Nose (facing -Z toward river for anglers, or walking direction for walkers)
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), eyeMat);
+    eyeL.position.set(-0.058, 0.025, -0.155); headGrp.add(eyeL);
+    const eyeR = eyeL.clone(); eyeR.position.x = 0.058; headGrp.add(eyeR);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.055, 6), skinMat);
+    nose.rotation.x = -Math.PI / 2;
+    nose.position.set(0, -0.01, -0.175); headGrp.add(nose);
+
+    // Sculpted Hair
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.182, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+    hair.scale.set(0.95, 1.06, 0.98);
+    hair.position.set(0, 0.02, 0.015);
+    headGrp.add(hair);
+
+    // Anglers wear a realistic baseball cap; some road walkers wear a cap or natural hair
+    if (withRod || vIdx % 2 === 0) {
+      const capMat = new THREE.MeshStandardMaterial({ color: withRod ? 0x1d4ed8 : 0x475569, roughness: 0.7 });
+      const capDome = new THREE.Mesh(new THREE.SphereGeometry(0.188, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.48), capMat);
+      capDome.position.y = 0.035;
+      headGrp.add(capDome);
+      const visor = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 0.022, 10, 1, false, -Math.PI * 0.4, Math.PI * 0.8), capMat);
+      visor.rotation.y = Math.PI;
+      visor.position.set(0, 0.045, -0.11);
+      headGrp.add(visor);
+    }
+    group.add(headGrp);
+
+    // Articulated Arms (upper sleeve + skin forearm + hand) pivoted at shoulder
+    function buildArm(sideX, poseForRod) {
+      const sh = new THREE.Group();
+      sh.position.set(sideX, 1.48, 0);
+      const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.062, 0.28, 10), shirtMat);
+      upper.position.y = -0.14;
+      sh.add(upper);
+      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.048, 0.28, 10), skinMat);
+      forearm.position.set(0, -0.36, poseForRod ? -0.1 : 0);
+      if (poseForRod) forearm.rotation.x = 0.65;
+      sh.add(forearm);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 8), skinMat);
+      hand.position.set(0, poseForRod ? -0.45 : -0.52, poseForRod ? -0.22 : 0);
+      sh.add(hand);
+      return sh;
+    }
+    const armL = buildArm(-0.30, withRod);
+    const armR = buildArm(0.30, withRod);
+    if (withRod) {
+      armR.rotation.x = 0.72;
+      armR.rotation.z = -0.18;
+      armL.rotation.x = 0.58;
+      armL.rotation.z = 0.24;
+    }
+    group.add(armL, armR);
 
     let rodPivot = null, lineObj = null, bobber = null;
     if (withRod) {
       rodPivot = new THREE.Group();
-      rodPivot.position.set(0.28, 1.15, -0.35);
-      // Realistic tapered fishing rod ("ছিপ")
-      const rodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.5, metalness: 0.2 });
-      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.045, 3.3, 8), rodMat);
-      rod.position.set(0, 1.2, -1.05);
-      rod.rotation.x = -Math.PI * 0.26;
+      rodPivot.position.set(0.14, 1.24, -0.34);
+      // Cork handle + metallic reel + realistic tapered fishing rod ("ছিপ")
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.04, 0.45, 8), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85 }));
+      handle.rotation.x = -Math.PI * 0.28;
+      rodPivot.add(handle);
+      const reel = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 10), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.75, roughness: 0.25 }));
+      reel.rotation.z = Math.PI / 2;
+      reel.position.set(0.05, 0.08, -0.16);
+      rodPivot.add(reel);
+      const rodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.4, metalness: 0.25 });
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.036, 3.3, 8), rodMat);
+      rod.position.set(0, 1.18, -1.08);
+      rod.rotation.x = -Math.PI * 0.28;
       rodPivot.add(rod);
       group.add(rodPivot);
 
@@ -544,22 +697,22 @@
         new THREE.Vector3(0, 0, 0),
         new THREE.Vector3(0, -1, -2)
       ]);
-      const lineMat = new THREE.LineBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.85 });
+      const lineMat = new THREE.LineBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.88 });
       lineObj = new THREE.Line(lineGeo, lineMat);
       lineObj.visible = false;
       scene.add(lineObj);
 
-      // Red & White Floating Bobber
+      // High-visibility Red & White Floating Bobber
       bobber = new THREE.Group();
-      const bTop = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d }));
-      const bBot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-      bBot.position.y = -0.06;
+      const bTop = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b }));
+      const bBot = new THREE.Mesh(new THREE.SphereGeometry(0.125, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+      bBot.position.y = -0.07;
       bobber.add(bTop, bBot);
       bobber.visible = false;
       scene.add(bobber);
     }
 
-    return { group, legL, legR, rodPivot, lineObj, bobber };
+    return { group, legL, legR, armL, armR, rodPivot, lineObj, bobber };
   }
 
   function spawnSplashRing(x, z, colorHex) {
@@ -791,50 +944,123 @@
     camera.updateProjectionMatrix();
   }
 
-  // === FISHING MECHANICS (5s–15s LUCK WAIT + 5s EASY REEL WINDOW) ===
+  // === COMPETITION DERBY STATE (2-MINUTE LIVE ROUNDS + STREAK BONUS) ===
+  const ROUND_SECS = 120;
+  const derby = { timeLeft: ROUND_SECS, finished: false, streak: 0 };
+  const caughtFlyFish = [];
+
+  function formatTimer(s) {
+    const t = Math.max(0, Math.ceil(s));
+    const m = Math.floor(t / 60);
+    const sec = t % 60;
+    return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+  }
+
+  function updateTimerUI() {
+    const el = document.getElementById('timerPill');
+    if (!el) return;
+    el.textContent = `🏆 ${formatTimer(derby.timeLeft)}`;
+    el.classList.toggle('urgent', derby.timeLeft <= 15 && !derby.finished);
+  }
+
+  function showPodium() {
+    derby.finished = true;
+    const list = getAllPlayersSorted();
+    const myId = getMyId();
+    const pList = document.getElementById('podiumList');
+    pList.innerHTML = '';
+    list.slice(0, 6).forEach((p, idx) => {
+      const row = document.createElement('div');
+      row.className = 'podium-row' + (idx === 0 ? ' top1' : '');
+      const left = document.createElement('div');
+      left.className = 'podium-left';
+      const rk = document.createElement('span');
+      rk.textContent = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+      left.appendChild(rk);
+      if (p.id !== 'local_me') {
+        left.appendChild(makeClientIframe('name', p.id, {
+          color: '#f8fafc', fontSize: '11px', fontWeight: '800', lineHeight: '16px',
+          whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '110px', height: '16px'
+        }));
+      } else {
+        const nm = document.createElement('span');
+        nm.textContent = p.id === myId ? 'You' : p.id;
+        left.appendChild(nm);
+      }
+      const right = document.createElement('span');
+      right.className = 'tabular';
+      right.style.color = '#fef08a';
+      right.textContent = `🐟${p.catches} • ${p.score} pts`;
+      row.append(left, right);
+      pList.appendChild(row);
+    });
+    const winner = list[0];
+    document.getElementById('podiumSub').textContent = winner && winner.score > 0
+      ? (winner.id === myId ? '🎉 You won this Fishing Derby round!' : '🔥 Great match! Ready for the next round?')
+      : 'Round ended — jump into the next derby!';
+    document.getElementById('podiumOverlay').classList.add('show');
+  }
+
+  function startNewDerbyRound(broadcast) {
+    derby.timeLeft = ROUND_SECS;
+    derby.finished = false;
+    derby.streak = 0;
+    document.getElementById('podiumOverlay').classList.remove('show');
+    Object.values(f4t.players).forEach(p => { p.score = 0; p.catches = 0; });
+    fishState.phase = 'idle';
+    if (myAngler) { myAngler.bobber.visible = false; myAngler.lineObj.visible = false; }
+    renderLeaderboard();
+    updateFishingUI();
+    updateTimerUI();
+    if (broadcast) sendTcp({ type: 'NEW_ROUND', id: getMyId() });
+  }
+  document.getElementById('btnNextRound').addEventListener('click', () => startNewDerbyRound(true));
+
+  // === EASY & FAST FISHING MECHANICS (3s–8.5s LUCK WAIT + 8s EASY REEL WINDOW) ===
   function updateFishingUI() {
     const status = document.getElementById('statusPill');
     const btn = document.getElementById('btnCast');
     const wrap = document.getElementById('waitBarWrap');
     const fill = document.getElementById('waitFill');
+    const streakTxt = derby.streak >= 2 ? ` • 🔥x${Math.min(3, derby.streak)}` : '';
 
     if (fishState.phase === 'idle') {
       status.className = 'hud-pill';
-      status.textContent = '🎣 Walk road (◀ ▶) & Cast Rod!';
+      status.textContent = `🎣 Tap Water or Cast Rod!${streakTxt}`;
       btn.className = 'cast-btn';
-      btn.textContent = '🎣 Cast Fishing Rod';
+      btn.textContent = '🎣 Cast Fishing Rod (Easy!)';
       wrap.style.opacity = '0';
     } else if (fishState.phase === 'waiting') {
       const rem = Math.max(1, Math.ceil(fishState.waitTarget - fishState.waitElapsed));
       status.className = 'hud-pill';
-      status.textContent = `⏳ Waiting for fish... (${rem}s)`;
+      status.textContent = `⏳ Fish approaching... (${rem}s)`;
       btn.className = 'cast-btn';
-      btn.textContent = `⏳ Waiting... (${rem}s)`;
+      btn.textContent = `⏳ Fish coming... (${rem}s)`;
       wrap.style.opacity = '1';
       fill.className = 'wait-fill';
       fill.style.width = `${Math.min(100, (fishState.waitElapsed / fishState.waitTarget) * 100)}%`;
     } else if (fishState.phase === 'bite') {
       const rem = Math.max(0.1, fishState.biteLeft).toFixed(1);
       status.className = 'hud-pill bite';
-      status.textContent = `⚡ FISH BITE! REEL NOW (${rem}s)`;
+      status.textContent = `⚡ BITE! TAP ANYWHERE (${rem}s)`;
       btn.className = 'cast-btn is-bite';
-      btn.textContent = `⚡ REEL IN FISH! (${rem}s)`;
+      btn.textContent = `⚡ TAP TO CATCH FISH! (${rem}s)`;
       wrap.style.opacity = '1';
       fill.className = 'wait-fill bite-mode';
-      fill.style.width = `${Math.max(0, (fishState.biteLeft / 5) * 100)}%`;
+      fill.style.width = `${Math.max(0, (fishState.biteLeft / 8) * 100)}%`;
     }
   }
 
   function startCast() {
-    if (!myAngler) return;
-    // Luck-based wait: between 5s and 15s (sabar bhaggo ek hobe na!)
+    if (!myAngler || derby.finished) return;
+    // Fast luck-based wait: 3.0s to 8.5s (sabar bhaggo ek hobe na, but super fun & snappy!)
     fishState.phase = 'waiting';
-    fishState.waitTarget = 5 + Math.random() * 10;
+    fishState.waitTarget = 3.0 + Math.random() * 5.5;
     fishState.waitElapsed = 0;
     fishState.pendingCatch = rollLuckyFish();
 
     const bx = myAngler.group.position.x;
-    const bz = -3.2 - Math.random() * 2.2;
+    const bz = -3.0 - Math.random() * 2.2;
     myAngler.bobber.position.set(bx, 0.04, bz);
     myAngler.bobber.visible = true;
     myAngler.lineObj.visible = true;
@@ -844,33 +1070,48 @@
     sendTcp({ type: 'CAST', id: getMyId(), x: +bx.toFixed(2), bz: +bz.toFixed(2) });
   }
 
+  function spawnCaughtFlyFish(colorHex, startX, startZ, targetX, targetZ) {
+    const mesh = create3DFishMesh(colorHex, 1.15);
+    mesh.position.set(startX, 0.1, startZ);
+    scene.add(mesh);
+    caughtFlyFish.push({ mesh, sx: startX, sz: startZ, tx: targetX, tz: targetZ, t: 0, dur: 0.72 });
+  }
+
   function reelInFish() {
     const caught = fishState.pendingCatch || rollLuckyFish();
     fishState.phase = 'idle';
+    derby.streak += 1;
+    const mult = derby.streak >= 4 ? 2 : 1;
+    const earned = caught.pts * mult;
+
     if (myAngler) {
+      const bx = myAngler.bobber.position.x;
+      const bz = myAngler.bobber.position.z;
       myAngler.bobber.visible = false;
       myAngler.lineObj.visible = false;
-      spawnSplashRing(myAngler.bobber.position.x, myAngler.bobber.position.z, 0xf5c962);
+      spawnSplashRing(bx, bz, 0xf5c962);
+      spawnCaughtFlyFish(caught.color, bx, bz, myAngler.group.position.x, myAngler.group.position.z - 0.5);
     }
     const myId = getMyId();
     const me = ensurePlayer(myId);
-    me.score += caught.pts;
+    me.score += earned;
     me.catches += 1;
     if (me.score > bestScore) saveBest(me.score);
 
     playFx('catch');
-    showBanner(`🐟 ${caught.name} (${caught.kg}) +${caught.pts} pts!`);
+    const bonusTxt = mult > 1 ? ` 🔥x${mult}` : '';
+    showBanner(`🐟 ${caught.name} (${caught.kg}) +${earned} pts!${bonusTxt}`);
     renderLeaderboard();
     updateFishingUI();
-    sendTcp({ type: 'CATCH', id: myId, score: me.score, catches: me.catches, x: +(myAngler ? myAngler.group.position.x : 0).toFixed(2), name: caught.name, pts: caught.pts });
+    sendTcp({ type: 'CATCH', id: myId, score: me.score, catches: me.catches, x: +(myAngler ? myAngler.group.position.x : 0).toFixed(2), name: caught.name, pts: earned });
   }
 
   function onCastOrReelClick() {
+    if (derby.finished) { startNewDerbyRound(true); return; }
     if (fishState.phase === 'idle') startCast();
     else if (fishState.phase === 'bite') reelInFish();
     else {
-      // Gently remind player to wait for the bite
-      showBanner('⏳ Hold on—wait for the bobber bite!');
+      showBanner('⏳ Almost biting—get ready to tap!');
     }
   }
 
@@ -912,14 +1153,7 @@
   });
 
   document.getElementById('btnReset').addEventListener('click', () => {
-    const myId = getMyId();
-    const me = ensurePlayer(myId);
-    me.score = 0; me.catches = 0;
-    fishState.phase = 'idle';
-    if (myAngler) { myAngler.bobber.visible = false; myAngler.lineObj.visible = false; }
-    renderLeaderboard();
-    updateFishingUI();
-    sendTcp({ type: 'SYNC', id: myId, score: 0, catches: 0, x: +(myAngler ? myAngler.group.position.x : 0).toFixed(2) });
+    startNewDerbyRound(true);
   });
 
   // === PEER SYNC ===
@@ -940,6 +1174,9 @@
       ra.bobber.visible = false;
       ra.lineObj.visible = false;
       spawnSplashRing(st.x, -3.5, 0xf5c962);
+      if (data.name && data.pts) showBanner(`🔥 Rival caught ${data.name} (+${data.pts} pts)!`);
+    } else if (data.type === 'NEW_ROUND') {
+      startNewDerbyRound(false);
     }
     renderLeaderboard();
   }
@@ -1048,31 +1285,70 @@
       }
     });
 
-    // 3. Fishing Timers (5–15s luck wait -> 5s easy bite window)
-    if (fishState.phase === 'waiting') {
+    // 2b. Competition Derby Countdown
+    if (!derby.finished) {
+      derby.timeLeft -= dt;
+      if (derby.timeLeft <= 0) {
+        derby.timeLeft = 0;
+        updateTimerUI();
+        showPodium();
+      } else {
+        updateTimerUI();
+      }
+    }
+
+    // Rod bend feedback during bite
+    if (myAngler && myAngler.rodPivot) {
+      myAngler.rodPivot.rotation.x = fishState.phase === 'bite' ? (-0.18 + Math.sin(t * 26) * 0.09) : (fishState.phase === 'waiting' ? -0.05 : 0);
+    }
+
+    // 3. Fishing Timers (3–8.5s luck wait -> generous 8s easy bite window)
+    if (!derby.finished && fishState.phase === 'waiting') {
       fishState.waitElapsed += dt;
       if (fishState.waitElapsed >= fishState.waitTarget) {
         fishState.phase = 'bite';
-        fishState.biteLeft = 5.0;
+        fishState.biteLeft = 8.0;
         playFx('bite');
         if (myAngler) spawnSplashRing(myAngler.bobber.position.x, myAngler.bobber.position.z, 0xfacc15);
       }
       updateFishingUI();
-    } else if (fishState.phase === 'bite') {
+    } else if (!derby.finished && fishState.phase === 'bite') {
       fishState.biteLeft -= dt;
       if (fishState.biteLeft <= 0) {
         fishState.phase = 'idle';
+        derby.streak = 0;
         if (myAngler) { myAngler.bobber.visible = false; myAngler.lineObj.visible = false; }
-        showBanner('💨 Fish slipped away! Cast again!');
+        showBanner('💨 Fish slipped! Cast again!');
       }
       updateFishingUI();
     }
 
-    // 4. Road Walkers ("রাস্তা দিয়ে মানুষ যাওয়া আসা করবে")
+    // Caught 3D fish flying from river to angler
+    for (let i = caughtFlyFish.length - 1; i >= 0; i--) {
+      const cf = caughtFlyFish[i];
+      cf.t += dt;
+      const p = cf.t / cf.dur;
+      if (p >= 1) {
+        scene.remove(cf.mesh);
+        caughtFlyFish.splice(i, 1);
+      } else {
+        cf.mesh.position.x = cf.sx + (cf.tx - cf.sx) * p;
+        cf.mesh.position.z = cf.sz + (cf.tz - cf.sz) * p;
+        cf.mesh.position.y = Math.sin(p * Math.PI) * 2.6 + 0.2;
+        cf.mesh.rotation.y += dt * 8;
+      }
+    }
+
+    // 4. Road Walkers ("রাস্তা দিয়ে মানুষ যাওয়া আসা করবে") with natural leg & arm swing
     for (const w of roadWalkers) {
       w.obj.group.position.x += w.dir * w.speed * dt;
-      w.obj.legL.rotation.x = Math.sin(t * 7 + w.phase) * 0.45;
-      w.obj.legR.rotation.x = -Math.sin(t * 7 + w.phase) * 0.45;
+      const sw = Math.sin(t * 7 + w.phase) * 0.48;
+      w.obj.legL.rotation.x = sw;
+      w.obj.legR.rotation.x = -sw;
+      if (w.obj.armL && w.obj.armR) {
+        w.obj.armL.rotation.x = -sw * 0.7;
+        w.obj.armR.rotation.x = sw * 0.7;
+      }
       if (w.dir === 1 && w.obj.group.position.x > 16) { w.dir = -1; w.obj.group.rotation.y = -Math.PI / 2; }
       if (w.dir === -1 && w.obj.group.position.x < -16) { w.dir = 1; w.obj.group.rotation.y = Math.PI / 2; }
     }
