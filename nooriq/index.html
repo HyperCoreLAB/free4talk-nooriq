@@ -1366,7 +1366,9 @@
     { id: 'snapper',  name: 'Red Snapper',         pts: 34, kg: '3.1kg', top: '#9c2d23', mid: '#d97362', belly: '#f7e0db', fin: '#b84336', bars: false, spot: false, shape: 'deep',    weight: 12 },
     { id: 'dorado',   name: 'Golden Mahi-Mahi',    pts: 50, kg: '4.9kg', top: '#1d664c', mid: '#cfb142', belly: '#f2ebc8', fin: '#2e7d62', bars: false, spot: false, shape: 'torpedo', weight: 7 },
     { id: 'tuna',     name: 'Bluefin Tuna',        pts: 68, kg: '8.6kg', top: '#122746', mid: '#5c7ea3', belly: '#e4ecf3', fin: '#2a466b', bars: false, spot: false, shape: 'torpedo', weight: 5 },
-    { id: 'sword',    name: 'Ocean Swordfish',     pts: 95, kg: '12.8kg',top: '#18253c', mid: '#6e87a1', belly: '#e9eff5', fin: '#2d4260', bars: false, spot: false, shape: 'sword',   weight: 2 }
+    { id: 'sword',    name: 'Ocean Swordfish',     pts: 95, kg: '12.8kg',top: '#18253c', mid: '#6e87a1', belly: '#e9eff5', fin: '#2d4260', bars: false, spot: false, shape: 'sword',   weight: 2 },
+    { id: 'giant_tuna',   name: 'Colossal Bluefin King', pts: 160, kg: '48kg', top: '#0b1e3d', mid: '#5885b8', belly: '#f4f8fc', fin: '#d4a72c', bars: true,  spot: false, shape: 'torpedo', weight: 0, isGiant: true, giantScale: 2.35 },
+    { id: 'giant_marlin', name: 'Giant Golden Marlin',   pts: 220, kg: '64kg', top: '#0e3c5c', mid: '#e0b84c', belly: '#fef9e7', fin: '#1e6b8a', bars: false, spot: true,  shape: 'sword',   weight: 0, isGiant: true, giantScale: 2.55 }
   ];
   const SPECIES_W = OCEAN_SPECIES.reduce((s, c) => s + c.weight, 0);
   function rollLuckyFish() {
@@ -2393,7 +2395,7 @@
   let myGender = 'male';
   let showOverheadTags = true;
   const overheadTagEls = {};
-  const frenzyState = { active: false, timeLeft: 0, nextIn: 34, extraFish: [] };
+  const frenzyState = { active: false, timeLeft: 0, nextIn: 20, extraFish: [] };
 
   let customPlayerName = '';
   try { customPlayerName = (localStorage.getItem('nooriq_username') || '').trim(); } catch (_) {}
@@ -2478,38 +2480,62 @@
   function startFishFrenzy() {
     if (!scene || frenzyState.active) return;
     frenzyState.active = true;
-    frenzyState.timeLeft = 18;
+    frenzyState.timeLeft = 22;
     const fp = document.getElementById('frenzyPill');
-    if (fp) { fp.textContent = '🐟 FISH FRENZY! 2x Points • 18s'; fp.classList.add('show'); }
-    showBanner('🌊 Huge School of Fish Arrived! Catch fast for 2x Points!');
+    if (fp) { fp.textContent = '🐋 GIANT FISH FRENZY! 3x Points • 22s'; fp.classList.add('show'); }
+    showBanner('🐋 GIANT FISH & MEGA SWARM! Catch fast for 3x Points!');
     playFx('splash');
-    for (let i = 0; i < 11; i++) {
+    // Spawn 2 colossal Giant Boss Fish right in the fishing zone!
+    const giantSpecies = OCEAN_SPECIES.filter(s => s.isGiant);
+    giantSpecies.forEach((gsp, gi) => {
+      const gMesh = createDetailedOceanFish(gsp, gsp.giantScale || 2.4);
+      const dir = gi % 2 === 0 ? 1 : -1;
+      const sx = dir === 1 ? -7.5 - gi * 2.5 : 7.5 + gi * 2.5;
+      const sz = -2.3 - gi * 1.9;
+      gMesh.position.set(sx, -0.18, sz);
+      gMesh.rotation.y = dir === 1 ? 0 : Math.PI;
+      scene.add(gMesh);
+      const gEntry = {
+        sp: gsp, mesh: gMesh, dir, x: sx, baseZ: sz, z: sz,
+        speed: 1.05 + gi * 0.22,
+        phase: gi * 2.1,
+        curveAmp: 0.55,
+        curveFreq: 0.32,
+        depthBase: -0.16, depthAmp: 0.10, depthFreq: 0.45,
+        lured: false, isFrenzy: true, isGiant: true
+      };
+      seaFish.push(gEntry);
+      frenzyState.extraFish.push(gEntry);
+      spawnSplashRing(sx, sz, 0xfacc15);
+    });
+    // Spawn 18 swarming ocean fish so players catch tons of fish & huge scores!
+    for (let i = 0; i < 18; i++) {
       const sp = rollLuckyFish();
-      const mesh = createDetailedOceanFish(sp, 0.84 + Math.random() * 0.34);
+      const mesh = createDetailedOceanFish(sp, 0.90 + Math.random() * 0.45);
       const dir = Math.random() < 0.5 ? 1 : -1;
-      const sx = -10 + Math.random() * 20;
-      const sz = -2.2 - Math.random() * 5.2;
-      mesh.position.set(sx, -0.34, sz);
+      const sx = -10.5 + Math.random() * 21;
+      const sz = -1.7 - Math.random() * 5.4;
+      mesh.position.set(sx, -0.30, sz);
       mesh.rotation.y = dir === 1 ? 0 : Math.PI;
       scene.add(mesh);
       const entry = {
         sp, mesh, dir, x: sx, baseZ: sz, z: sz,
-        speed: 1.55 + Math.random() * 1.15,
+        speed: 1.45 + Math.random() * 1.15,
         phase: Math.random() * Math.PI * 2,
         curveAmp: 0.45 + Math.random() * 0.65,
         curveFreq: 0.45 + Math.random() * 0.4,
-        depthBase: -0.30, depthAmp: 0.14, depthFreq: 0.6,
+        depthBase: -0.26, depthAmp: 0.14, depthFreq: 0.6,
         lured: false, isFrenzy: true
       };
       seaFish.push(entry);
       frenzyState.extraFish.push(entry);
-      if (i % 3 === 0) spawnSplashRing(sx, sz);
+      if (i % 3 === 0) spawnSplashRing(sx, sz, 0x7dd3fc);
     }
   }
 
   function endFishFrenzy() {
     frenzyState.active = false;
-    frenzyState.nextIn = 42 + Math.random() * 20;
+    frenzyState.nextIn = 34 + Math.random() * 18;
     const fp = document.getElementById('frenzyPill');
     if (fp) fp.classList.remove('show');
     for (const ef of frenzyState.extraFish) {
@@ -2782,10 +2808,10 @@
       fishState.nearFish = true;
       fishState.luredFish = near;
       fishState.pendingCatch = near.sp;
-      fishState.waitTarget = frenzyState.active ? 0.75 + Math.random() * 0.55 : 1.4 + Math.random() * 1.0;
+      fishState.waitTarget = frenzyState.active ? 0.42 + Math.random() * 0.35 : 1.3 + Math.random() * 0.9;
     } else {
       fishState.pendingCatch = rollLuckyFish();
-      fishState.waitTarget = 4.0 + Math.random() * 5.0; // Normal luck-based wait
+      fishState.waitTarget = frenzyState.active ? 1.05 + Math.random() * 0.65 : 4.0 + Math.random() * 5.0;
     }
 
     myAngler.bobber.position.set(bx, 0.04, bz);
@@ -2829,7 +2855,7 @@
     fishState.phase = 'idle';
     derby.streak += 1;
     const streakMult = derby.streak >= 3 ? 2 : 1;
-    const frenzyMult = frenzyState.active ? 2 : 1;
+    const frenzyMult = frenzyState.active ? 3 : 1;
     const mult = streakMult * frenzyMult;
     const earned = caught.pts * mult;
 
@@ -3319,7 +3345,7 @@
       if (frenzyState.active) {
         frenzyState.timeLeft -= dt;
         const fp = document.getElementById('frenzyPill');
-        if (fp) fp.textContent = `🐟 FISH FRENZY! 2x Points • ${Math.max(1, Math.ceil(frenzyState.timeLeft))}s`;
+        if (fp) fp.textContent = `🐋 GIANT FISH FRENZY! 3x Points • ${Math.max(1, Math.ceil(frenzyState.timeLeft))}s`;
         if (frenzyState.timeLeft <= 0) endFishFrenzy();
       } else {
         frenzyState.nextIn -= dt;
