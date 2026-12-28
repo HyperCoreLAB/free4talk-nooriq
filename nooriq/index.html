@@ -461,6 +461,17 @@
     }
     .ot-dot.bite { background: #facc15; box-shadow: 0 0 7px #facc15; }
     .ot-dot.cast { background: #38bdf8; box-shadow: 0 0 7px #38bdf8; }
+    .name-input-wrap { margin-bottom: 2px; }
+    .ios-name-input {
+      width: 100%; height: 34px; padding: 0 13px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      border: 1.2px solid rgba(255, 255, 255, 0.58);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.65);
+      color: #ffffff; font-size: 12px; font-weight: 700; text-align: center;
+      outline: none;
+    }
+    .ios-name-input::placeholder { color: rgba(255, 255, 255, 0.72); font-weight: 600; }
+    .ios-name-input:focus { background: rgba(255, 255, 255, 0.34); border-color: #ffffff; }
     .gender-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 2px;
     }
@@ -679,6 +690,9 @@
       <div class="modal-card">
         <div class="modal-title">Choose Your Angler</div>
         <div class="modal-sub">Select Male or Female before starting your 3-minute ocean fishing derby</div>
+        <div id="nameInputWrap" class="name-input-wrap">
+          <input id="playerNameInput" type="text" class="ios-name-input" maxlength="16" placeholder="Enter your username" aria-label="Your Username" />
+        </div>
         <div class="gender-grid">
           <button id="btnPickMale" type="button" class="gender-card">
             <span class="gender-ico"><svg class="sf-ico" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg></span>
@@ -959,7 +973,7 @@
         if (p.id !== 'local_me') {
           av.appendChild(makeClientIframe('avatar', p.id, { width: '16px', height: '16px', overflow: 'hidden' }));
         } else {
-          av.textContent = 'ME';
+          av.textContent = getMyInitials();
         }
         card.appendChild(av);
 
@@ -969,7 +983,7 @@
             whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '50px', height: '14px'
           }));
         } else {
-          const nm = document.createElement('span'); nm.textContent = 'You'; card.appendChild(nm);
+          const nm = document.createElement('span'); nm.textContent = getMyDisplayName(); card.appendChild(nm);
         }
 
         const fEl = document.createElement('span');
@@ -1031,7 +1045,7 @@
           if (p.id !== 'local_me') {
             av.appendChild(makeClientIframe('avatar', p.id, { width: '18px', height: '18px', overflow: 'hidden' }));
           } else {
-            av.textContent = 'ME';
+            av.textContent = getMyInitials();
           }
           left.appendChild(av);
 
@@ -1043,7 +1057,7 @@
           } else {
             const nm = document.createElement('span');
             nm.className = 'rr-name';
-            nm.textContent = 'You';
+            nm.textContent = getMyDisplayName();
             left.appendChild(nm);
           }
 
@@ -1151,14 +1165,14 @@
   const projVec = new THREE.Vector3();
 
   const OCEAN_SPECIES = [
-    { id: 'pomfret',  name: 'Silver Pomfret',   pts: 14, kg: '1.1kg', top: '#4b6b82', mid: '#c8d8e4', belly: '#f1f5f9', fin: '#7f9cb0', shape: 'diamond', weight: 22 },
-    { id: 'mackerel', name: 'King Mackerel',    pts: 18, kg: '1.6kg', top: '#1e4e68', mid: '#7ea8be', belly: '#e2ecf2', fin: '#496e84', shape: 'sleek',   weight: 22 },
-    { id: 'seabass',  name: 'Coastal Sea Bass', pts: 24, kg: '2.3kg', top: '#3d5245', mid: '#98a89d', belly: '#e8eee9', fin: '#5b6f63', shape: 'deep',    weight: 18 },
-    { id: 'snapper',  name: 'Red Snapper',      pts: 30, kg: '2.9kg', top: '#9f362c', mid: '#d87a6a', belly: '#f5ddd8', fin: '#b4483d', shape: 'deep',    weight: 14 },
-    { id: 'barracuda',name: 'Silver Barracuda', pts: 38, kg: '3.8kg', top: '#2c4257', mid: '#a4b7c7', belly: '#eef4f8', fin: '#526b82', shape: 'sleek',   weight: 10 },
-    { id: 'dorado',   name: 'Golden Mahi-Mahi', pts: 48, kg: '4.9kg', top: '#2b6a4e', mid: '#c9a63b', belly: '#efe7c2', fin: '#3b7d60', shape: 'torpedo', weight: 7 },
-    { id: 'tuna',     name: 'Bluefin Tuna',     pts: 64, kg: '8.4kg', top: '#162d4c', mid: '#56789c', belly: '#dfe8f0', fin: '#2e4a6d', shape: 'torpedo', weight: 5 },
-    { id: 'sword',    name: 'Ocean Swordfish',  pts: 90, kg: '12.5kg',top: '#1e2c44', mid: '#6e86a0', belly: '#e5ecf2', fin: '#334866', shape: 'sword',   weight: 2 }
+    { id: 'hilsa',    name: 'Royal Hilsa (Ilish)', pts: 28, kg: '1.4kg', top: '#2b4d63', mid: '#c9d9e4', belly: '#f4f8fb', fin: '#8da3b4', bars: false, spot: true,  shape: 'deep',    weight: 18 },
+    { id: 'pomfret',  name: 'Silver Pomfret',      pts: 18, kg: '1.1kg', top: '#4a6478', mid: '#d5e0e8', belly: '#f8fafc', fin: '#90a4b4', bars: false, spot: false, shape: 'diamond', weight: 20 },
+    { id: 'mackerel', name: 'King Mackerel',       pts: 22, kg: '1.8kg', top: '#17435c', mid: '#8cb1c4', belly: '#ebf2f6', fin: '#486c80', bars: true,  spot: false, shape: 'sleek',   weight: 20 },
+    { id: 'seabass',  name: 'Coastal Sea Bass',    pts: 26, kg: '2.5kg', top: '#35493e', mid: '#9aa99e', belly: '#eef3ef', fin: '#5b6f63', bars: false, spot: false, shape: 'deep',    weight: 16 },
+    { id: 'snapper',  name: 'Red Snapper',         pts: 34, kg: '3.1kg', top: '#9c2d23', mid: '#d97362', belly: '#f7e0db', fin: '#b84336', bars: false, spot: false, shape: 'deep',    weight: 12 },
+    { id: 'dorado',   name: 'Golden Mahi-Mahi',    pts: 50, kg: '4.9kg', top: '#1d664c', mid: '#cfb142', belly: '#f2ebc8', fin: '#2e7d62', bars: false, spot: false, shape: 'torpedo', weight: 7 },
+    { id: 'tuna',     name: 'Bluefin Tuna',        pts: 68, kg: '8.6kg', top: '#122746', mid: '#5c7ea3', belly: '#e4ecf3', fin: '#2a466b', bars: false, spot: false, shape: 'torpedo', weight: 5 },
+    { id: 'sword',    name: 'Ocean Swordfish',     pts: 95, kg: '12.8kg',top: '#18253c', mid: '#6e87a1', belly: '#e9eff5', fin: '#2d4260', bars: false, spot: false, shape: 'sword',   weight: 2 }
   ];
   const SPECIES_W = OCEAN_SPECIES.reduce((s, c) => s + c.weight, 0);
   function rollLuckyFish() {
@@ -1167,97 +1181,205 @@
     return OCEAN_SPECIES[0];
   }
 
+  // Shared Fusiform Anatomical Fish Body Geometry (LatheGeometry rotated along +X)
+  let sharedFishBodyGeo = null;
+  let sharedDorsalGeo = null;
+  let sharedPectoralGeo = null;
+  let sharedAnalGeo = null;
+  let sharedTailGeo = null;
+  let sharedFinTex = null;
+
+  function ensureRealFishGeos() {
+    if (sharedFishBodyGeo) return;
+    // Lathe points around Y axis from tail peduncle (-0.54) to snout (+0.52), then rotated onto X axis
+    const pts = [
+      new THREE.Vector2(0.001, -0.54),
+      new THREE.Vector2(0.055, -0.46),
+      new THREE.Vector2(0.115, -0.34),
+      new THREE.Vector2(0.185, -0.18),
+      new THREE.Vector2(0.245, -0.02),
+      new THREE.Vector2(0.258,  0.14),
+      new THREE.Vector2(0.228,  0.28),
+      new THREE.Vector2(0.162,  0.40),
+      new THREE.Vector2(0.082,  0.48),
+      new THREE.Vector2(0.001,  0.53)
+    ];
+    sharedFishBodyGeo = new THREE.LatheGeometry(pts, 20);
+    sharedFishBodyGeo.rotateZ(-Math.PI / 2); // Now nose is at +X (+0.53), tail peduncle at -X (-0.54)
+
+    // Real curved swept Dorsal Fin (ShapeGeometry)
+    const dSh = new THREE.Shape();
+    dSh.moveTo(-0.22, 0);
+    dSh.quadraticCurveTo(-0.08, 0.24, 0.14, 0.20);
+    dSh.quadraticCurveTo(0.22, 0.10, 0.18, 0);
+    dSh.closePath();
+    sharedDorsalGeo = new THREE.ShapeGeometry(dSh, 10);
+
+    // Real curved Pectoral Fin
+    const pSh = new THREE.Shape();
+    pSh.moveTo(0, 0);
+    pSh.quadraticCurveTo(-0.14, 0.06, -0.26, -0.06);
+    pSh.quadraticCurveTo(-0.16, -0.13, 0, -0.06);
+    pSh.closePath();
+    sharedPectoralGeo = new THREE.ShapeGeometry(pSh, 8);
+
+    // Real curved Anal/Pelvic Fin
+    const aSh = new THREE.Shape();
+    aSh.moveTo(-0.14, 0);
+    aSh.quadraticCurveTo(-0.04, -0.14, 0.10, -0.11);
+    aSh.quadraticCurveTo(0.12, -0.04, 0.08, 0);
+    aSh.closePath();
+    sharedAnalGeo = new THREE.ShapeGeometry(aSh, 8);
+
+    // Real Deeply-Forked Crescent Caudal Tail Fin
+    const tSh = new THREE.Shape();
+    tSh.moveTo(0.02, 0.05);
+    tSh.quadraticCurveTo(-0.14, 0.18, -0.34, 0.28);
+    tSh.quadraticCurveTo(-0.22, 0.10, -0.16, 0.0);
+    tSh.quadraticCurveTo(-0.22, -0.10, -0.34, -0.28);
+    tSh.quadraticCurveTo(-0.14, -0.18, 0.02, -0.05);
+    tSh.closePath();
+    sharedTailGeo = new THREE.ShapeGeometry(tSh, 12);
+
+    // Translucent Skeletal Fin-Ray Texture
+    const fc = document.createElement('canvas');
+    fc.width = 128; fc.height = 128;
+    const fctx = fc.getContext('2d');
+    fctx.fillStyle = 'rgba(220, 234, 245, 0.72)';
+    fctx.fillRect(0, 0, 128, 128);
+    fctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    fctx.lineWidth = 2;
+    for (let i = 0; i < 16; i++) {
+      fctx.beginPath(); fctx.moveTo(128, 64); fctx.lineTo(0, i * 8.5); fctx.stroke();
+    }
+    sharedFinTex = new THREE.CanvasTexture(fc);
+  }
+
   const fishTexCache = {};
   function getFishScaleTexture(sp) {
     if (fishTexCache[sp.id]) return fishTexCache[sp.id];
     const c = document.createElement('canvas');
-    c.width = 128; c.height = 64;
+    c.width = 512; c.height = 256;
     const ctx = c.getContext('2d');
-    const g = ctx.createLinearGradient(0, 0, 0, 64);
-    g.addColorStop(0.0, sp.top);
-    g.addColorStop(0.44, sp.mid);
-    g.addColorStop(0.76, sp.belly);
-    g.addColorStop(1.0, '#ffffff');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 128, 64);
-    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-    ctx.lineWidth = 0.8;
-    for (let y = 6; y < 58; y += 6) {
-      for (let x = (y % 12 === 0 ? 0 : 4); x < 128; x += 8) {
-        ctx.beginPath(); ctx.arc(x, y, 3.6, -Math.PI * 0.4, Math.PI * 0.4); ctx.stroke();
+    // Lathe U wraps circumferentially around body (0..512), V runs tail->nose (256->0)
+    // Paint metallic natural countershading along circumference so top is dark, flanks iridescent, belly bright silver-white
+    const grad = ctx.createLinearGradient(0, 0, 512, 0);
+    grad.addColorStop(0.00, sp.belly);
+    grad.addColorStop(0.18, sp.mid);
+    grad.addColorStop(0.36, sp.top);
+    grad.addColorStop(0.50, sp.top);
+    grad.addColorStop(0.64, sp.top);
+    grad.addColorStop(0.82, sp.mid);
+    grad.addColorStop(1.00, sp.belly);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 256);
+
+    // Fine realistic overlapping diamond fish scales
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.lineWidth = 1.0;
+    for (let y = 18; y < 236; y += 10) {
+      for (let x = (y % 20 === 0 ? 0 : 6); x < 512; x += 12) {
+        ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI); ctx.stroke();
       }
     }
-    ctx.strokeStyle = 'rgba(15,23,42,0.22)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.moveTo(22, 30); ctx.quadraticCurveTo(64, 24, 114, 31); ctx.stroke();
-    ctx.strokeStyle = 'rgba(15,23,42,0.34)';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(92, 32, 11, Math.PI * 0.65, Math.PI * 1.35); ctx.stroke();
+    // Natural species dorsal tiger bars for King Mackerel
+    if (sp.bars) {
+      ctx.strokeStyle = 'rgba(12, 34, 52, 0.34)';
+      ctx.lineWidth = 4;
+      for (let y = 45; y < 215; y += 16) {
+        ctx.beginPath(); ctx.moveTo(155, y); ctx.quadraticCurveTo(256, y + 7, 357, y); ctx.stroke();
+      }
+    }
+    // Subtle dark gill operculum line near head (V near top)
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.42)';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(75, 70); ctx.quadraticCurveTo(256, 86, 437, 70); ctx.stroke();
+    // Subtle Hilsa shoulder spot
+    if (sp.spot) {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+      ctx.beginPath(); ctx.arc(140, 86, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(372, 86, 8, 0, Math.PI * 2); ctx.fill();
+    }
     const tex = new THREE.CanvasTexture(c);
     fishTexCache[sp.id] = tex;
     return tex;
   }
 
+  // Anatomically Sculpted Real 3D Ocean Fish with Translucent Ray-Finned Membranes
   function createDetailedOceanFish(sp, scale) {
+    ensureRealFishGeos();
     const g = new THREE.Group();
     const sc = scale || 1.0;
     const bodyMat = new THREE.MeshStandardMaterial({
-      map: getFishScaleTexture(sp), roughness: 0.24, metalness: 0.42
+      map: getFishScaleTexture(sp), roughness: 0.22, metalness: 0.48
     });
     const finMat = new THREE.MeshStandardMaterial({
-      color: sp.fin, roughness: 0.36, metalness: 0.22, transparent: true, opacity: 0.86
+      color: sp.fin, map: sharedFinTex, roughness: 0.32, metalness: 0.2,
+      transparent: true, opacity: 0.84, side: THREE.DoubleSide
     });
 
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.30 * sc, 18, 12), bodyMat);
-    if (sp.shape === 'diamond') body.scale.set(1.42, 1.08, 0.26);
-    else if (sp.shape === 'torpedo') body.scale.set(2.25, 0.68, 0.42);
-    else if (sp.shape === 'sword') body.scale.set(2.35, 0.58, 0.36);
-    else if (sp.shape === 'deep') body.scale.set(1.68, 0.88, 0.36);
-    else body.scale.set(2.08, 0.56, 0.34);
+    const body = new THREE.Mesh(sharedFishBodyGeo, bodyMat);
+    let sx = 1.25 * sc, sy = 1.0 * sc, sz = 0.46 * sc;
+    if (sp.shape === 'diamond') { sx = 1.05 * sc; sy = 1.38 * sc; sz = 0.28 * sc; }
+    else if (sp.shape === 'torpedo') { sx = 1.55 * sc; sy = 0.96 * sc; sz = 0.56 * sc; }
+    else if (sp.shape === 'sword') { sx = 1.62 * sc; sy = 0.88 * sc; sz = 0.48 * sc; }
+    else if (sp.shape === 'deep') { sx = 1.22 * sc; sy = 1.15 * sc; sz = 0.44 * sc; }
+    else if (sp.shape === 'sleek') { sx = 1.48 * sc; sy = 0.80 * sc; sz = 0.42 * sc; }
+    body.scale.set(sx, sy, sz);
     g.add(body);
 
-    const ped = new THREE.Mesh(new THREE.ConeGeometry(0.11 * sc, 0.36 * sc, 10), bodyMat);
-    ped.rotation.z = Math.PI / 2;
-    ped.position.set(-0.44 * sc, 0, 0);
-    g.add(ped);
-
-    const dorsal = new THREE.Mesh(new THREE.ConeGeometry(0.14 * sc, 0.32 * sc, 6), finMat);
-    dorsal.position.set(0.02 * sc, 0.24 * sc, 0); dorsal.rotation.z = 0.42; dorsal.scale.set(1.6, 0.88, 0.16);
+    // Swept Curved Dorsal Fin
+    const dorsal = new THREE.Mesh(sharedDorsalGeo, finMat);
+    dorsal.scale.set(sx * 0.95, sy * 0.95, 1);
+    dorsal.position.set(0.02 * sx, 0.20 * sy, 0);
     g.add(dorsal);
 
-    const anal = new THREE.Mesh(new THREE.ConeGeometry(0.08 * sc, 0.18 * sc, 5), finMat);
-    anal.position.set(-0.14 * sc, -0.18 * sc, 0); anal.rotation.z = Math.PI - 0.35; anal.scale.set(1.2, 0.8, 0.16);
+    // Curved Anal Fin
+    const anal = new THREE.Mesh(sharedAnalGeo, finMat);
+    anal.scale.set(sx * 0.85, sy * 0.85, 1);
+    anal.position.set(-0.12 * sx, -0.16 * sy, 0);
     g.add(anal);
 
-    const pFinL = new THREE.Mesh(new THREE.ConeGeometry(0.075 * sc, 0.25 * sc, 5), finMat);
-    pFinL.position.set(0.10 * sc, -0.05 * sc, 0.14 * sc); pFinL.rotation.set(0.85, 0.15, -0.55); pFinL.scale.set(0.8, 1, 0.22);
+    // Curved Translucent Pectoral Fins (Left & Right)
+    const pFinL = new THREE.Mesh(sharedPectoralGeo, finMat);
+    pFinL.scale.set(sx * 0.85, sy * 0.85, 1);
+    pFinL.position.set(0.14 * sx, -0.06 * sy, 0.16 * sz);
+    pFinL.rotation.set(0.35, -0.55, 0.1);
     g.add(pFinL);
-    const pFinR = pFinL.clone(); pFinR.position.z = -0.14 * sc; pFinR.rotation.x = -0.85; g.add(pFinR);
+    const pFinR = pFinL.clone();
+    pFinR.position.z = -0.16 * sz;
+    pFinR.rotation.set(-0.35, 0.55, 0.1);
+    g.add(pFinR);
 
+    // Articulated Forked Crescent Tail Fin
     const tailPivot = new THREE.Group();
-    const tailX = (sp.shape === 'torpedo' || sp.shape === 'sword') ? -0.58 * sc : -0.46 * sc;
-    tailPivot.position.set(tailX, 0, 0);
-    const tUp = new THREE.Mesh(new THREE.ConeGeometry(0.085 * sc, 0.34 * sc, 6), finMat);
-    tUp.position.set(-0.13 * sc, 0.11 * sc, 0); tUp.rotation.z = -Math.PI * 0.38; tUp.scale.set(0.85, 1, 0.18); tailPivot.add(tUp);
-    const tDn = new THREE.Mesh(new THREE.ConeGeometry(0.085 * sc, 0.34 * sc, 6), finMat);
-    tDn.position.set(-0.13 * sc, -0.11 * sc, 0); tDn.rotation.z = -Math.PI * 0.62; tDn.scale.set(0.85, 1, 0.18); tailPivot.add(tDn);
+    tailPivot.position.set(-0.50 * sx, 0, 0);
+    const tailMesh = new THREE.Mesh(sharedTailGeo, finMat);
+    tailMesh.scale.set(sx * 0.92, sy * 0.95, 1);
+    tailPivot.add(tailMesh);
     g.add(tailPivot);
     g.userData.tailPivot = tailPivot;
 
     if (sp.shape === 'sword') {
-      const bill = new THREE.Mesh(new THREE.ConeGeometry(0.022 * sc, 0.56 * sc, 6), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.25, metalness: 0.45 }));
-      bill.rotation.z = -Math.PI / 2; bill.position.set(0.84 * sc, 0.02 * sc, 0); g.add(bill);
+      const bill = new THREE.Mesh(new THREE.ConeGeometry(0.02 * sc, 0.62 * sc, 8), new THREE.MeshStandardMaterial({ color: 0x26354d, roughness: 0.22, metalness: 0.52 }));
+      bill.rotation.z = -Math.PI / 2; bill.position.set(0.52 * sx + 0.28 * sc, 0.02 * sy, 0); g.add(bill);
     }
 
-    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.1, metalness: 0.7 });
-    const irisMat = new THREE.MeshStandardMaterial({ color: 0xd4d4d8, roughness: 0.2, metalness: 0.5 });
-    const eyeX = (sp.shape === 'torpedo' || sp.shape === 'sword') ? 0.44 * sc : 0.32 * sc;
-    const eyeZ = sp.shape === 'diamond' ? 0.078 * sc : 0.105 * sc;
+    // Realistic Glossy Fish Eyes (Metallic Silver-Gold Iris + Deep Black Pupil)
+    const irisMat = new THREE.MeshStandardMaterial({ color: 0xe5dec9, roughness: 0.18, metalness: 0.62 });
+    const pupilMat = new THREE.MeshStandardMaterial({ color: 0x05080f, roughness: 0.08, metalness: 0.85 });
+    const eyeX = 0.34 * sx;
+    const eyeY = 0.045 * sy;
+    const eyeZ = 0.175 * sz;
     [-1, 1].forEach(side => {
-      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.036 * sc, 8, 6), irisMat);
-      iris.position.set(eyeX, 0.04 * sc, side * eyeZ); g.add(iris);
-      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.024 * sc, 8, 6), eyeMat);
-      pupil.position.set(eyeX + 0.008 * sc, 0.04 * sc, side * (eyeZ + 0.014 * sc)); g.add(pupil);
+      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.036 * sc, 10, 8), irisMat);
+      iris.scale.set(1, 1, 0.55);
+      iris.position.set(eyeX, eyeY, side * eyeZ);
+      g.add(iris);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.023 * sc, 10, 8), pupilMat);
+      pupil.scale.set(1, 1, 0.55);
+      pupil.position.set(eyeX + 0.005 * sc, eyeY, side * (eyeZ + 0.012 * sc));
+      g.add(pupil);
     });
     return g;
   }
@@ -1806,6 +1928,25 @@
   const overheadTagEls = {};
   const frenzyState = { active: false, timeLeft: 0, nextIn: 34, extraFish: [] };
 
+  let customPlayerName = '';
+  try { customPlayerName = (localStorage.getItem('nooriq_username') || '').trim(); } catch (_) {}
+  function getMyDisplayName() {
+    if (customPlayerName) return customPlayerName;
+    return 'Angler';
+  }
+  function getMyInitials() {
+    const n = getMyDisplayName().trim();
+    return n ? n.slice(0, 2).toUpperCase() : 'AN';
+  }
+  function clearOverheadTag(id) {
+    if (overheadTagEls[id]) {
+      if (overheadTagEls[id].el && overheadTagEls[id].el.parentNode) {
+        overheadTagEls[id].el.parentNode.removeChild(overheadTagEls[id].el);
+      }
+      delete overheadTagEls[id];
+    }
+  }
+
   function getOrCreateOverheadTag(id, isMe) {
     if (overheadTagEls[id]) return overheadTagEls[id];
     const layer = document.getElementById('overheadLayer');
@@ -1816,19 +1957,22 @@
     const av = document.createElement('div');
     av.className = 'ot-av';
     av.style.background = isMe ? '#38bdf8' : ['#a78bfa','#34d399','#fb923c','#f472b6','#facc15'][p.colorIdx % 5];
-    if (f4t.inF4T && id !== 'local_me') {
-      av.appendChild(makeClientIframe('avatar', id, 17, 17));
+    if (id !== 'local_me' && f4t.isEmbedded) {
+      av.appendChild(makeClientIframe('avatar', id, { width: '17px', height: '17px', overflow: 'hidden' }));
     } else {
-      av.textContent = isMe ? 'ME' : `P${(p.colorIdx % 9) + 1}`;
+      av.textContent = isMe ? getMyInitials() : (p.name ? p.name.slice(0, 2).toUpperCase() : `P${(p.colorIdx % 9) + 1}`);
     }
     const meta = document.createElement('div');
     meta.className = 'ot-meta';
     const nameEl = document.createElement('div');
     nameEl.className = 'ot-name';
-    if (f4t.inF4T && id !== 'local_me') {
-      nameEl.appendChild(makeClientIframe('name', id, 68, 12));
+    if (id !== 'local_me' && f4t.isEmbedded) {
+      nameEl.appendChild(makeClientIframe('name', id, {
+        color: '#ffffff', fontSize: '8.5px', fontWeight: '700', lineHeight: '11px',
+        whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '72px', height: '11px'
+      }));
     } else {
-      nameEl.textContent = isMe ? 'You' : (p.name || 'Angler');
+      nameEl.textContent = isMe ? getMyDisplayName() : (p.name || 'Angler');
     }
     const actEl = document.createElement('div');
     actEl.className = 'ot-act tabular';
@@ -1907,6 +2051,14 @@
   }
 
   function applyMyGender(g) {
+    const inp = document.getElementById('playerNameInput');
+    if (inp && inp.value.trim()) {
+      customPlayerName = inp.value.trim().slice(0, 16);
+      try { localStorage.setItem('nooriq_username', customPlayerName); } catch (_) {}
+      clearOverheadTag(getMyId());
+      const box = document.getElementById('boardScroll'); if (box) box.dataset.sig = '';
+      renderLeaderboard();
+    }
     myGender = g === 'female' ? 'female' : 'male';
     const me = ensurePlayer(getMyId());
     me.gender = myGender;
@@ -1967,7 +2119,7 @@
           whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '110px', height: '16px'
         }));
       } else {
-        const nm = document.createElement('span'); nm.textContent = 'You'; left.appendChild(nm);
+        const nm = document.createElement('span'); nm.textContent = getMyDisplayName(); left.appendChild(nm);
       }
       const right = document.createElement('span');
       right.className = 'tabular'; right.style.color = '#fef08a';
@@ -2369,8 +2521,19 @@
       const msg = ev.data;
       if (!msg || typeof msg !== 'object') return;
       if (msg.cmd === 'ME' && msg.data && msg.data.id) {
+        const prevLocal = f4t.players['local_me'];
         f4t.me = { id: msg.data.id, role: msg.data.role || 'GUEST' };
-        ensurePlayer(f4t.me.id);
+        const realMe = ensurePlayer(f4t.me.id);
+        if (prevLocal) {
+          realMe.score = Math.max(realMe.score, prevLocal.score || 0);
+          realMe.catches = Math.max(realMe.catches, prevLocal.catches || 0);
+          delete f4t.players['local_me'];
+        }
+        clearOverheadTag('local_me');
+        clearOverheadTag(f4t.me.id);
+        const nw = document.getElementById('nameInputWrap');
+        if (nw) nw.style.display = 'none';
+        const box = document.getElementById('boardScroll'); if (box) box.dataset.sig = '';
         renderLeaderboard();
       } else if (msg.cmd === 'PARTICIPANT_LIST' && Array.isArray(msg.data)) {
         f4t.participants = msg.data.filter(p => p && p.id);
@@ -2386,7 +2549,11 @@
         handlePeerMsg(msg.data);
       }
     });
+    const inp = document.getElementById('playerNameInput');
+    if (inp && customPlayerName) inp.value = customPlayerName;
     if (f4t.isEmbedded) {
+      const nw = document.getElementById('nameInputWrap');
+      if (nw) nw.style.display = 'none';
       try { window.parent.postMessage({ cmd: 'READY' }, parentOrigin); } catch (_) {
         try { window.parent.postMessage({ cmd: 'READY' }, '*'); } catch (_e) {}
       }
