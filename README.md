@@ -1,6 +1,6 @@
-# NoorIQ 3D Ocean Fishing (v25) — Free4Talk External App
+# NoorIQ 3D Ocean Fishing (v26) — iOS 27 / macOS Liquid Glass Edition
 
-Live 3D multiplayer Ocean Fishing Derby built for Free4Talk on both phone and desktop.
+Live 3D multiplayer Ocean Fishing Derby for Free4Talk (PC & Mobile).
 
 - **Endpoint**: `https://hypercorelab.github.io/free4talk-nooriq/nooriq`
-- **Features**: Open 3D ocean with visible sun, seafront road with forward-walking faceless passersby in caps, fishing bucket (`বাল্টি`) beside every angler, 8 distinct 3D ocean fish species, visible bait-nibbling before catch, rod-lift-to-bucket animation, PC & mobile controller + Rules modal, 4–5 minute English Salah reminder, and zero-latency Free4Talk multi-user competition scoreboard.
+- **Features**: Full-bleed 3D ocean with iOS 27 / macOS Liquid Glass floating compact rounded header & controller dock, anytime borshi/rod aiming (`◀`/`▶`, `↶`/`↷`, `A`/`D`, `Q`/`E`, or tap ocean), fishing bucket (`বাল্টি`) lift-and-drop catch animation, 8 distinct 3D ocean fish species, 3-minute passerby walk-up Mosque Salah reminder, and high-performance 60 FPS multi-user Free4Talk scoreboard.
