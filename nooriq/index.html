@@ -3160,9 +3160,15 @@
     if (f4t.isEmbedded) {
       const nw = document.getElementById('nameInputWrap');
       if (nw) nw.style.display = 'none';
-      try { window.parent.postMessage({ cmd: 'READY' }, parentOrigin); } catch (_) {
-        try { window.parent.postMessage({ cmd: 'READY' }, '*'); } catch (_e) {}
-      }
+      const sendF4tReady = () => {
+        try { window.parent.postMessage({ cmd: 'READY' }, parentOrigin); } catch (_) {
+          try { window.parent.postMessage({ cmd: 'READY' }, '*'); } catch (_e) {}
+        }
+      };
+      sendF4tReady();
+      setTimeout(() => { if (!f4t.ready) sendF4tReady(); }, 250);
+      setTimeout(() => { if (!f4t.ready) sendF4tReady(); }, 1000);
+      window.addEventListener('load', () => { if (!f4t.ready) sendF4tReady(); }, { once: true });
       setInterval(() => { if (!minimized && f4t.ready) broadcastMySync(); }, 4000);
     }
   }
