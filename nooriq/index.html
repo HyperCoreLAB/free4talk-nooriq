@@ -1957,10 +1957,10 @@
     });
   }
 
+  const sharedSplashGeo = new THREE.RingGeometry(0.16, 0.30, 18);
   function spawnSplashRing(x, z, colorHex) {
-    const geo = new THREE.RingGeometry(0.16, 0.30, 18);
     const mat = new THREE.MeshBasicMaterial({ color: colorHex || 0xe0f2fe, transparent: true, opacity: 0.92, side: THREE.DoubleSide });
-    const ring = new THREE.Mesh(geo, mat);
+    const ring = new THREE.Mesh(sharedSplashGeo, mat);
     ring.rotation.x = -Math.PI / 2; ring.position.set(x, 0.06, z);
     scene.add(ring);
     splashRings.push({ mesh: ring, age: 0 });
@@ -2158,7 +2158,7 @@
     camera.lookAt(0, 0.85, -3.5);
 
     renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
+    renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.06;
 
@@ -2422,11 +2422,15 @@
   }
 
   const camProfile = { y: 6.7, z: 11.4, lookY: 0.85, lookZ: -3.5 };
+  let worldW = window.innerWidth || 1280;
+  let worldH = window.innerHeight || 720;
   function resize3D() {
     if (!renderer || !camera) return;
     const rect = worldBox.getBoundingClientRect();
     const w = Math.max(220, Math.floor(rect.width));
     const h = Math.max(140, Math.floor(rect.height));
+    worldW = w;
+    worldH = h;
     renderer.setSize(w, h, false);
     const aspect = w / h;
     camera.aspect = aspect;
@@ -2525,33 +2529,45 @@
     const yOff = 1.06;
     projVec.set(anglerObj.group.position.x, anglerObj.group.position.y + yOff, anglerObj.group.position.z + 0.14);
     projVec.project(camera);
-    const rect = worldBox.getBoundingClientRect();
-    const tx = Math.max(28, Math.min(rect.width - 28, (projVec.x * 0.5 + 0.5) * rect.width));
-    const ty = Math.max(44, Math.min(rect.height - 56, (-projVec.y * 0.5 + 0.5) * rect.height));
-    tag.el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) translate(-50%, -50%)`;
+    const tx = Math.max(28, Math.min(worldW - 28, (projVec.x * 0.5 + 0.5) * worldW));
+    const ty = Math.max(44, Math.min(worldH - 56, (-projVec.y * 0.5 + 0.5) * worldH));
+    if (tag.lastTx === undefined || Math.abs(tx - tag.lastTx) >= 0.4 || Math.abs(ty - tag.lastTy) >= 0.4) {
+      tag.lastTx = tx;
+      tag.lastTy = ty;
+      tag.el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) translate(-50%, -50%)`;
+    }
     const pGen = isMe ? myGender : ((f4t.players[id] && f4t.players[id].gender === 'female') ? 'female' : 'male');
-    if (tag.gen) {
+    if (tag.gen && tag.lastGen !== pGen) {
+      tag.lastGen = pGen;
       tag.gen.className = 'ot-gen ' + pGen;
       tag.gen.textContent = pGen === 'female' ? '♀' : '♂';
     }
-    tag.dot.className = 'ot-dot' + (actMode ? ' ' + actMode : '');
-    tag.el.classList.toggle('is-active', actMode === 'bite' || actMode === 'cast');
+    if (tag.lastMode !== actMode) {
+      tag.lastMode = actMode;
+      tag.dot.className = 'ot-dot' + (actMode ? ' ' + actMode : '');
+      tag.el.classList.toggle('is-active', actMode === 'bite' || actMode === 'cast');
+    }
   }
 
+  let lastFrenzyTxt = '';
   function syncSingleTopPill() {
     const status = document.getElementById('statusPill');
     const fp = document.getElementById('frenzyPill');
     if (!status || !fp) return;
     const isBite = fishState.phase === 'bite';
     if (frenzyState.active && !isBite) {
-      syncSingleTopPill();
-    const streakTxt = derby.streak >= 2 ? ` • 🔥x${Math.min(3, derby.streak)}` : '';
-      fp.textContent = `🐋 GIANT FISH FRENZY! 3x Points • ${Math.max(1, Math.ceil(frenzyState.timeLeft))}s${streakTxt}`;
-      fp.classList.add('show');
-      status.style.display = 'none';
+      const streakTxt = derby.streak >= 2 ? ` • 🔥x${Math.min(3, derby.streak)}` : '';
+      const txt = `🐋 GIANT FISH FRENZY! 3x Points • ${Math.max(1, Math.ceil(frenzyState.timeLeft))}s${streakTxt}`;
+      if (txt !== lastFrenzyTxt) {
+        lastFrenzyTxt = txt;
+        fp.textContent = txt;
+      }
+      if (!fp.classList.contains('show')) fp.classList.add('show');
+      if (status.style.display !== 'none') status.style.display = 'none';
     } else {
-      fp.classList.remove('show');
-      status.style.display = '';
+      lastFrenzyTxt = '';
+      if (fp.classList.contains('show')) fp.classList.remove('show');
+      if (status.style.display !== '') status.style.display = '';
     }
   }
 
@@ -3292,11 +3308,14 @@
       // Project Floating Overhead Action Button directly above the fisherman!
       projVec.set(myAngler.group.position.x, myAngler.group.position.y + 2.72, myAngler.group.position.z);
       projVec.project(camera);
-      const rect = worldBox.getBoundingClientRect();
-      const fx = Math.max(62, Math.min(rect.width - 62, (projVec.x * 0.5 + 0.5) * rect.width));
-      const fy = Math.max(95, Math.min(rect.height - 95, (-projVec.y * 0.5 + 0.5) * rect.height));
-      fabEl.style.left = `${fx}px`;
-      fabEl.style.top = `${fy}px`;
+      const fx = Math.max(62, Math.min(worldW - 62, (projVec.x * 0.5 + 0.5) * worldW));
+      const fy = Math.max(95, Math.min(worldH - 95, (-projVec.y * 0.5 + 0.5) * worldH));
+      if (Math.abs(fx - (fabEl._lastX || -999)) >= 0.5 || Math.abs(fy - (fabEl._lastY || -999)) >= 0.5) {
+        fabEl._lastX = fx;
+        fabEl._lastY = fy;
+        fabEl.style.left = `${fx.toFixed(1)}px`;
+        fabEl.style.top = `${fy.toFixed(1)}px`;
+      }
 
       // Project Subtle Futuristic Overhead User Profile + Live Activity Tag above local player!
       const myP = ensurePlayer(getMyId());
@@ -3641,7 +3660,11 @@
       const s = 1 + sr.age * 4.5;
       sr.mesh.scale.set(s, s, 1);
       sr.mesh.material.opacity = Math.max(0, 0.92 - sr.age * 1.1);
-      if (sr.age >= 0.85) { scene.remove(sr.mesh); splashRings.splice(i, 1); }
+      if (sr.age >= 0.85) {
+        scene.remove(sr.mesh);
+        sr.mesh.material.dispose();
+        splashRings.splice(i, 1);
+      }
     }
 
     // 11. Live Moving Fish Inside ALL Buckets (Balties) + Natural Human Breathing + Water Droplet VFX + Multi-Player Wide Camera
