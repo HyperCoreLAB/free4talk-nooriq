@@ -719,6 +719,51 @@
       box-shadow: 0 4px 12px rgba(152, 64, 97, 0.38);
     }
     .m3-btn-thanks:active { transform: scale(0.97); }
+    .m3-mode-list {
+      display: flex; flex-direction: column; gap: 8px;
+      margin-bottom: 14px; text-align: left;
+    }
+    .m3-mode-card {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 16px; cursor: pointer;
+      background: #f5ebf0; border: 1.5px solid transparent;
+      color: #1d1b20; font-family: inherit; text-align: left;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .m3-mode-card:hover { background: #efe0e8; }
+    .m3-mode-card:active { transform: scale(0.98); }
+    .m3-mode-card.active {
+      background: #ffd9e2; border-color: #984061;
+    }
+    .m3-mode-ico {
+      width: 34px; height: 34px; border-radius: 12px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: #ffffff; font-size: 17px;
+      box-shadow: 0 2px 6px rgba(152, 64, 97, 0.14);
+    }
+    .m3-mode-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .m3-mode-name { font-size: 13px; font-weight: 700; color: #1d1b20; }
+    .m3-mode-desc { font-size: 11px; color: #523f49; line-height: 1.3; }
+    .m3-dur-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      margin-bottom: 16px;
+    }
+    .m3-dur-chip {
+      height: 34px; border-radius: 12px; cursor: pointer;
+      border: 1.5px solid #e6d3dc; background: #fff8fb;
+      color: #523f49; font-family: inherit; font-size: 12px; font-weight: 700;
+      transition: all 0.14s ease;
+    }
+    .m3-dur-chip.active {
+      background: #984061; border-color: #984061; color: #ffffff;
+    }
+    .m3-btn-row { display: flex; gap: 8px; }
+    .m3-btn-tonal {
+      flex: 0.7; height: 44px; border: none; border-radius: 9999px; cursor: pointer;
+      background: #f5ebf0; color: #523f49;
+      font-family: inherit; font-size: 13.5px; font-weight: 600;
+    }
+    .m3-btn-tonal:hover { background: #eadbe3; }
 
     @media (max-width: 720px), (max-height: 520px) {
       .top-stack { top: 8px; gap: 4px; width: calc(100% - 14px); }
@@ -769,7 +814,8 @@
         </div>
         <div id="boardScroll" class="board-scroll"></div>
         <div class="hdr-right">
-          <button id="timerPill" type="button" class="timer-chip ios-pill tabular" title="Click to change round time">🏆 03:00</button>
+          <button id="timerPill" type="button" class="timer-chip ios-pill tabular" title="Open Fish Competitions">🏆 03:00</button>
+          <button id="btnCompete" type="button" class="pill-btn ios-pill" title="Fish Competition Modes">🎯 Compete</button>
           <button id="btnRankToggle" type="button" class="pill-btn ios-pill active" title="Show/Hide Live Leaderboard"><svg class="sf-ico-sm" viewBox="0 0 24 24"><path d="M8 21V11M16 21V7M12 21V3"/></svg>Ranks</button>
           <button id="btnTagsToggle" type="button" class="pill-btn ios-pill active" title="Show/Hide Overhead User Profiles"><svg class="sf-ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Tags</button>
           <button id="btnRules" type="button" class="pill-btn ios-pill"><svg class="sf-ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>Rules</button>
@@ -868,6 +914,47 @@
         <div class="m3-author-chip">✨ <strong>JAN NAT</strong></div>
         <div class="m3-actions">
           <button id="btnNyThanks" type="button" class="m3-btn-thanks">Thanks</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Android Material 3 Fish Competition Center Modal -->
+    <div id="compOverlay" class="m3-scrim" role="dialog" aria-modal="true" aria-label="Fish Competition Center">
+      <div class="m3-dialog">
+        <div class="m3-eyebrow">🏆 LIVE FISH COMPETITION</div>
+        <div class="m3-title">Choose Competition</div>
+        <div class="m3-mode-list">
+          <button type="button" class="m3-mode-card active" data-cmode="classic">
+            <span class="m3-mode-ico">🏆</span>
+            <span class="m3-mode-info">
+              <span class="m3-mode-name">Points Derby</span>
+              <span class="m3-mode-desc">Highest score before time runs out wins!</span>
+            </span>
+          </button>
+          <button type="button" class="m3-mode-card" data-cmode="rush">
+            <span class="m3-mode-ico">🐟</span>
+            <span class="m3-mode-info">
+              <span class="m3-mode-name">Fish Rush (First to 10)</span>
+              <span class="m3-mode-desc">Race to catch 10 fish first for instant victory!</span>
+            </span>
+          </button>
+          <button type="button" class="m3-mode-card" data-cmode="sakura">
+            <span class="m3-mode-ico">🌸</span>
+            <span class="m3-mode-info">
+              <span class="m3-mode-name">Sakura Spirit Hunt (2x)</span>
+              <span class="m3-mode-desc">Sakura Spirit &amp; Giant fish give 2× bonus points!</span>
+            </span>
+          </button>
+        </div>
+        <div class="m3-dur-row" aria-label="Competition Duration">
+          <button type="button" class="m3-dur-chip" data-cdur="60">1 Min</button>
+          <button type="button" class="m3-dur-chip" data-cdur="120">2 Min</button>
+          <button type="button" class="m3-dur-chip active" data-cdur="180">3 Min</button>
+          <button type="button" class="m3-dur-chip" data-cdur="300">5 Min</button>
+        </div>
+        <div class="m3-btn-row">
+          <button id="btnCloseComp" type="button" class="m3-btn-tonal">Cancel</button>
+          <button id="btnStartComp" type="button" class="m3-btn-thanks" style="flex:1.3">Start Competition</button>
         </div>
       </div>
     </div>
@@ -2722,8 +2809,15 @@
     camera.updateProjectionMatrix();
   }
 
-  // === COMPETITION DERBY (DEFAULT 3-MINUTE ROUND, SELECTABLE 2m / 3m / 5m) ===
+  // === COMPETITION DERBY (3 MODES: POINTS DERBY, FISH RUSH TO 10, SAKURA HUNT 2X) ===
   let roundDuration = 180;
+  let compMode = 'classic'; // 'classic' | 'rush' | 'sakura'
+  const RUSH_TARGET = 10;
+  const COMP_META = {
+    classic: { icon: '🏆', label: 'Points Derby', winTitle: '🏆 Points Derby Winner!' },
+    rush:    { icon: '🐟', label: 'Fish Rush (10 Fish)', winTitle: '🐟 Fish Rush Champion!' },
+    sakura:  { icon: '🌸', label: 'Sakura Spirit Hunt', winTitle: '🌸 Sakura Hunt Winner!' }
+  };
   const derby = { timeLeft: 180, finished: false, streak: 0, lastTimerStr: '', salahTriggered: false };
   let myGender = 'male';
   let showOverheadTags = true;
@@ -2975,11 +3069,57 @@
   document.getElementById('dur2').addEventListener('click', () => setRoundDuration(120));
   document.getElementById('dur3').addEventListener('click', () => setRoundDuration(180));
   document.getElementById('dur5').addEventListener('click', () => setRoundDuration(300));
-  document.getElementById('timerPill').addEventListener('click', () => document.getElementById('rulesOverlay').classList.add('show'));
+
+  // Competition Center Modal Controls
+  const compOverlayEl = document.getElementById('compOverlay');
+  let pickedCompMode = compMode;
+  let pickedCompDur = roundDuration;
+  function openCompModal() {
+    pickedCompMode = compMode;
+    pickedCompDur = roundDuration;
+    document.querySelectorAll('.m3-mode-card').forEach(b => b.classList.toggle('active', b.dataset.cmode === pickedCompMode));
+    document.querySelectorAll('.m3-dur-chip').forEach(b => b.classList.toggle('active', Number(b.dataset.cdur) === pickedCompDur));
+    if (compOverlayEl) compOverlayEl.classList.add('show');
+  }
+  document.getElementById('timerPill').addEventListener('click', openCompModal);
+  const btnCompeteEl = document.getElementById('btnCompete');
+  if (btnCompeteEl) btnCompeteEl.addEventListener('click', openCompModal);
+  document.querySelectorAll('.m3-mode-card').forEach(b => {
+    b.addEventListener('click', () => {
+      pickedCompMode = b.dataset.cmode;
+      document.querySelectorAll('.m3-mode-card').forEach(x => x.classList.toggle('active', x === b));
+    });
+  });
+  document.querySelectorAll('.m3-dur-chip').forEach(b => {
+    b.addEventListener('click', () => {
+      pickedCompDur = Number(b.dataset.cdur);
+      document.querySelectorAll('.m3-dur-chip').forEach(x => x.classList.toggle('active', x === b));
+    });
+  });
+  const btnCloseCompEl = document.getElementById('btnCloseComp');
+  if (btnCloseCompEl) btnCloseCompEl.addEventListener('click', () => compOverlayEl && compOverlayEl.classList.remove('show'));
+  if (compOverlayEl) compOverlayEl.addEventListener('click', (e) => { if (e.target === compOverlayEl) compOverlayEl.classList.remove('show'); });
+  const btnStartCompEl = document.getElementById('btnStartComp');
+  if (btnStartCompEl) {
+    btnStartCompEl.addEventListener('click', () => {
+      compMode = pickedCompMode;
+      roundDuration = pickedCompDur;
+      if (compOverlayEl) compOverlayEl.classList.remove('show');
+      startNewDerbyRound(true);
+      const m = COMP_META[compMode] || COMP_META.classic;
+      showBanner(`${m.icon} ${m.label} Started! Good luck everyone!`);
+      playFx('splash');
+    });
+  }
 
   function updateTimerUI() {
     const t = Math.max(0, Math.ceil(derby.timeLeft));
-    const str = `🏆 ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+    const m = COMP_META[compMode] || COMP_META.classic;
+    const clock = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+    const me = f4t.players[getMyId()];
+    const str = compMode === 'rush'
+      ? `🐟 ${me ? me.catches : 0}/${RUSH_TARGET} • ${clock}`
+      : `${m.icon} ${clock}`;
     if (str === derby.lastTimerStr) return;
     derby.lastTimerStr = str;
     const el = document.getElementById('timerPill');
@@ -2993,6 +3133,9 @@
     derby.finished = true;
     const list = getAllPlayersSorted();
     const myId = getMyId();
+    const m = COMP_META[compMode] || COMP_META.classic;
+    const pTitle = document.querySelector('#podiumOverlay .modal-title');
+    if (pTitle) pTitle.textContent = m.winTitle;
     const pList = document.getElementById('podiumList');
     pList.innerHTML = '';
     list.slice(0, 6).forEach((p, idx) => {
@@ -3051,7 +3194,7 @@
     renderLeaderboard();
     updateFishingUI();
     updateTimerUI();
-    if (broadcast) sendTcp({ type: 'NEW_ROUND', id: getMyId(), dur: roundDuration });
+    if (broadcast) sendTcp({ type: 'NEW_ROUND', id: getMyId(), dur: roundDuration, mode: compMode });
   }
   document.getElementById('btnNextRound').addEventListener('click', () => startNewDerbyRound(true));
   document.getElementById('btnClosePodium').addEventListener('click', () => document.getElementById('podiumOverlay').classList.remove('show'));
@@ -3246,7 +3389,8 @@
     derby.streak += 1;
     const streakMult = derby.streak >= 3 ? 2 : 1;
     const frenzyMult = frenzyState.active ? 3 : 1;
-    const mult = streakMult * frenzyMult;
+    const compMult = (compMode === 'sakura' && (caught.shape === 'sakura' || caught.isGiant)) ? 2 : 1;
+    const mult = streakMult * frenzyMult * compMult;
     const earned = caught.pts * mult;
 
     const myId = getMyId();
@@ -3256,14 +3400,16 @@
     saveProgress(me.score, me.catches);
     if (me.score > bestScore) saveBest(me.score);
 
-    // Catch message banner intentionally omitted at catch time for clean view
+    if (compMult > 1) {
+      showBanner(`🌸 2x Sakura Competition Bonus! +${earned} pts!`);
+    }
     if (myAngler) {
       spawnFloatPoints(new THREE.Vector3(myAngler.group.position.x + 0.64, 1.4, myAngler.group.position.z), `+${earned}`);
     }
-    // Passerby speaks ONLY for the 3-minute Salah reminder
 
     renderLeaderboard();
     updateFishingUI();
+    updateTimerUI();
     sendTcp({
       type: 'CATCH', id: myId, score: me.score, catches: me.catches,
       x: +(myAngler ? myAngler.group.position.x : 0).toFixed(2),
@@ -3271,6 +3417,9 @@
       bz: +(fishState.liftStart ? fishState.liftStart.z : -3.5).toFixed(2),
       name: caught.name, pts: earned, spId: caught.id
     });
+    if (compMode === 'rush' && !derby.finished && me.catches >= RUSH_TARGET) {
+      showPodium();
+    }
   }
 
   function onCastOrReelClick() {
@@ -3399,10 +3548,15 @@
       scene.add(rMesh);
       ra.liftAnim = { mesh: rMesh, sx, sz, t: 0, sp };
       ra.lineObj.visible = true;
-      // Rival catch banner intentionally omitted at catch time
+      if (compMode === 'rush' && !derby.finished && st.catches >= RUSH_TARGET) {
+        showPodium();
+      }
     } else if (data.type === 'NEW_ROUND') {
       if (typeof data.dur === 'number') roundDuration = data.dur;
+      if (data.mode && COMP_META[data.mode]) compMode = data.mode;
       startNewDerbyRound(false);
+      const m = COMP_META[compMode] || COMP_META.classic;
+      showBanner(`${m.icon} ${m.label} Started!`);
     }
     renderLeaderboard();
   }
