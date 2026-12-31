@@ -1120,7 +1120,9 @@
   // === FREE4TALK REAL-TIME MULTI-USER SDK (ZERO OVERLAP SPAWNING) ===
   const SHIRT_COLORS = [0x0284c7, 0xd97706, 0x059669, 0x7c3aed, 0xe11d48, 0xea580c, 0x0d9488, 0x2563eb];
   const HEX_STR = ['#38bdf8', '#f5c962', '#34d399', '#a78bfa', '#fb7185', '#fb923c', '#2dd4bf', '#60a5fa'];
-  const MIN_ANGLER_GAP = 2.25; // Wide spacious pitch so 2-5+ anglers & multiple buckets never crowd!
+  const MIN_ANGLER_GAP = 2.25; // Wide spacious pitch so up to 50 anglers & multiple buckets never crowd!
+  const MAX_ANGLER_X = 62;     // 50+ dedicated fishing places (-62 to +62)
+  const MAX_BOBBER_X = 64;
   let parentOrigin = 'https://www.free4talk.com';
   const f4t = {
     isEmbedded: Boolean(window.parent && window.parent !== window),
@@ -1135,9 +1137,9 @@
     const taken = Object.entries(f4t.players)
       .filter(([id]) => id !== excludeId)
       .map(([, p]) => p.x);
-    for (let step = 0; step < 24; step++) {
-      const cand = step === 0 ? 0 : ((step % 2 === 1 ? 1 : -1) * Math.ceil(step / 2) * 2.55);
-      if (Math.abs(cand) > 14.5) continue;
+    for (let step = 0; step < 52; step++) {
+      const cand = step === 0 ? 0 : ((step % 2 === 1 ? 1 : -1) * Math.ceil(step / 2) * 2.45);
+      if (Math.abs(cand) > MAX_ANGLER_X) continue;
       if (taken.every(tx => Math.abs(tx - cand) >= MIN_ANGLER_GAP)) return cand;
     }
     return 0;
@@ -2295,7 +2297,7 @@
     scene.background = new THREE.CanvasTexture(skyC);
     scene.fog = new THREE.FogExp2(0xb8dcf0, 0.0085);
 
-    camera = new THREE.PerspectiveCamera(46, 16 / 9, 0.1, 150);
+    camera = new THREE.PerspectiveCamera(46, 16 / 9, 0.1, 220);
     camera.position.set(0, 6.7, 11.4);
     camera.lookAt(0, 0.85, -3.5);
 
@@ -2351,10 +2353,10 @@
       hill.position.set(mx, my - 0.6, mz); hill.scale.set(sx, sy, sz); scene.add(hill);
     });
 
-    const seabed = new THREE.Mesh(new THREE.PlaneGeometry(96, 58), new THREE.MeshStandardMaterial({ color: 0x053a54, roughness: 1 }));
+    const seabed = new THREE.Mesh(new THREE.PlaneGeometry(180, 58), new THREE.MeshStandardMaterial({ color: 0x053a54, roughness: 1 }));
     seabed.rotation.x = -Math.PI / 2; seabed.position.set(0, -1.18, -24); scene.add(seabed);
 
-    waterGeo = new THREE.PlaneGeometry(96, 54, 34, 20);
+    waterGeo = new THREE.PlaneGeometry(180, 54, 48, 18);
     window._waterTex = makeProceduralTexture('water');
     const waterMat = new THREE.MeshStandardMaterial({
       map: window._waterTex, roughness: 0.14, metalness: 0.38, transparent: true, opacity: 0.80
@@ -2386,46 +2388,48 @@
 
     window._foamTex = makeProceduralTexture('foam');
     window._foamMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(64, 0.88),
+      new THREE.PlaneGeometry(156, 0.88),
       new THREE.MeshBasicMaterial({ map: window._foamTex, transparent: true, opacity: 0.82, depthWrite: false })
     );
     window._foamMesh.rotation.x = -Math.PI / 2; window._foamMesh.position.set(0, 0.045, 0.92); scene.add(window._foamMesh);
 
-    const bank = new THREE.Mesh(new THREE.BoxGeometry(64, 0.88, 2.5), new THREE.MeshStandardMaterial({ map: makeProceduralTexture('grass'), roughness: 0.94 }));
+    const bank = new THREE.Mesh(new THREE.BoxGeometry(156, 0.88, 2.5), new THREE.MeshStandardMaterial({ map: makeProceduralTexture('grass'), roughness: 0.94 }));
     bank.position.set(0, 0.14, 2.55); scene.add(bank);
-    const seaWall = new THREE.Mesh(new THREE.BoxGeometry(64, 0.74, 0.34), new THREE.MeshStandardMaterial({ map: makeProceduralTexture('seawall'), roughness: 0.88 }));
+    const seaWall = new THREE.Mesh(new THREE.BoxGeometry(156, 0.74, 0.34), new THREE.MeshStandardMaterial({ map: makeProceduralTexture('seawall'), roughness: 0.88 }));
     seaWall.position.set(0, 0.16, 1.30); scene.add(seaWall);
 
-    const road = new THREE.Mesh(new THREE.BoxGeometry(64, 0.8, 3.6), new THREE.MeshStandardMaterial({ map: makeProceduralTexture('road'), roughness: 0.88 }));
+    const road = new THREE.Mesh(new THREE.BoxGeometry(156, 0.8, 3.6), new THREE.MeshStandardMaterial({ map: makeProceduralTexture('road'), roughness: 0.88 }));
     road.position.set(0, 0.16, 5.55); scene.add(road);
-    const curb = new THREE.Mesh(new THREE.BoxGeometry(64, 0.88, 0.24), new THREE.MeshStandardMaterial({ color: 0xb8c0c8, roughness: 0.86 }));
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(156, 0.88, 0.24), new THREE.MeshStandardMaterial({ color: 0xb8c0c8, roughness: 0.86 }));
     curb.position.set(0, 0.18, 3.76); scene.add(curb);
 
-    // Weathered Timber Pier Posts + Curved Catenary Hanging Hemp Ropes + Iron Caps
+    // Weathered Timber Pier Posts + Curved Catenary Hanging Hemp Ropes + Iron Caps across all 50 fishing spots
     const postMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.88 });
     const capMetalMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.38 });
     const ropeMat = new THREE.MeshStandardMaterial({ color: 0xc2a373, roughness: 0.92 });
     const lampMat = new THREE.MeshStandardMaterial({ color: 0x2d3a49, metalness: 0.58, roughness: 0.38 });
     const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4 });
-    for (let x = -20; x <= 20; x += 5) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.098, 0.86, 10), postMat);
+    const sharedPostGeo = new THREE.CylinderGeometry(0.082, 0.098, 0.86, 8);
+    const sharedCapGeo = new THREE.CylinderGeometry(0.092, 0.092, 0.05, 8);
+    for (let x = -65; x <= 65; x += 5) {
+      const post = new THREE.Mesh(sharedPostGeo, postMat);
       post.position.set(x, 0.86, 1.52); scene.add(post);
-      const pCap = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.092, 0.05, 10), capMetalMat);
+      const pCap = new THREE.Mesh(sharedCapGeo, capMetalMat);
       pCap.position.set(x, 1.30, 1.52); scene.add(pCap);
-      if (x < 20) {
+      if (x < 65) {
         const curve = new THREE.QuadraticBezierCurve3(
           new THREE.Vector3(x, 1.14, 1.52),
           new THREE.Vector3(x + 2.5, 0.90, 1.52),
           new THREE.Vector3(x + 5.0, 1.14, 1.52)
         );
-        const rope = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.024, 6, false), ropeMat);
+        const rope = new THREE.Mesh(new THREE.TubeGeometry(curve, 10, 0.024, 5, false), ropeMat);
         scene.add(rope);
       }
     }
 
-    // Lush 3D Coastal Palm Trees Framing Left & Right Promenade
+    // Lush 3D Coastal Palm Trees Framing the Extended 50-Spot Promenade
     const palmLeafMat = new THREE.MeshStandardMaterial({ color: 0x265c34, roughness: 0.82, side: THREE.DoubleSide });
-    [-11.5, -8.8, 8.8, 11.5].forEach((px, idx) => {
+    [-62, -48, -34, -20, -11.5, 11.5, 20, 34, 48, 62].forEach((px, idx) => {
       const pGrp = new THREE.Group();
       const lean = px < 0 ? 0.14 : -0.14;
       for (let seg = 0; seg < 4; seg++) {
@@ -2722,11 +2726,12 @@
     showBanner('🐋 GIANT FISH & MEGA SWARM! Catch fast for 3x Points!');
     playFx('splash');
     // Spawn 2 colossal Giant Boss Fish right in the fishing zone!
+    const fCenterX = myAngler ? myAngler.group.position.x : 0;
     const giantSpecies = OCEAN_SPECIES.filter(s => s.isGiant);
     giantSpecies.forEach((gsp, gi) => {
       const gMesh = createDetailedOceanFish(gsp, gsp.giantScale || 2.4);
       const dir = gi % 2 === 0 ? 1 : -1;
-      const sx = dir === 1 ? -7.5 - gi * 2.5 : 7.5 + gi * 2.5;
+      const sx = fCenterX + (dir === 1 ? -7.5 - gi * 2.5 : 7.5 + gi * 2.5);
       const sz = -2.3 - gi * 1.9;
       gMesh.position.set(sx, -0.18, sz);
       gMesh.rotation.y = dir === 1 ? 0 : Math.PI;
@@ -2750,7 +2755,7 @@
       const sp = rollLuckyFish();
       const mesh = createDetailedOceanFish(sp, 0.90 + Math.random() * 0.45);
       const dir = Math.random() < 0.5 ? 1 : -1;
-      const sx = -10.5 + Math.random() * 21;
+      const sx = fCenterX - 10.5 + Math.random() * 21;
       const sz = -1.7 - Math.random() * 5.4;
       mesh.position.set(sx, -0.30, sz);
       mesh.rotation.y = dir === 1 ? 0 : Math.PI;
@@ -2954,7 +2959,7 @@
     if (!myAngler) return { x: 0, z: -3.5 };
     const x = myAngler.group.position.x - Math.sin(fishState.rodYaw) * fishState.castDist;
     const z = myAngler.group.position.z - Math.cos(fishState.rodYaw) * fishState.castDist - 1.6;
-    return { x: Math.max(-13, Math.min(13, x)), z: Math.max(-9.5, Math.min(-1.5, z)) };
+    return { x: Math.max(-MAX_BOBBER_X, Math.min(MAX_BOBBER_X, x)), z: Math.max(-9.5, Math.min(-1.5, z)) };
   }
 
   function findNearbyVisibleFish(bx, bz) {
@@ -3056,7 +3061,7 @@
 
     let bx, bz;
     if (customTarget) {
-      bx = Math.max(-13, Math.min(13, customTarget.x));
+      bx = Math.max(-MAX_BOBBER_X, Math.min(MAX_BOBBER_X, customTarget.x));
       bz = Math.max(-9.5, Math.min(-1.5, customTarget.z));
       const dx = myAngler.group.position.x - bx;
       const dz = Math.max(1.2, myAngler.group.position.z - bz - 1.6);
@@ -3202,7 +3207,7 @@
       if (fishState.phase === 'idle') {
         startCast(hit);
       } else if (fishState.phase === 'waiting') {
-        const bx = Math.max(-13, Math.min(13, hit.x));
+        const bx = Math.max(-MAX_BOBBER_X, Math.min(MAX_BOBBER_X, hit.x));
         const bz = Math.max(-9.5, Math.min(-1.5, hit.z));
         const dx = myAngler.group.position.x - bx;
         const dz = Math.max(1.2, myAngler.group.position.z - bz - 1.6);
@@ -3414,7 +3419,7 @@
       const moveDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
       if (moveDir !== 0 && fishState.phase !== 'lifting') {
         const prevX = myAngler.group.position.x;
-        let nextX = Math.max(-11.5, Math.min(11.5, prevX + moveDir * 5.0 * dt));
+        let nextX = Math.max(-MAX_ANGLER_X, Math.min(MAX_ANGLER_X, prevX + moveDir * 5.0 * dt));
         // Enforce safe distance from every remote angler so humans NEVER merge!
         for (const ra of Object.values(remoteAnglers)) {
           const rx = ra.group.position.x;
@@ -3426,7 +3431,7 @@
         myAngler.group.position.x = nextX;
         if (Math.abs(actualDx) > 0.0005) {
           if (myAngler.bobber.visible) {
-            myAngler.bobber.position.x = Math.max(-13, Math.min(13, myAngler.bobber.position.x + actualDx));
+            myAngler.bobber.position.x = Math.max(-MAX_BOBBER_X, Math.min(MAX_BOBBER_X, myAngler.bobber.position.x + actualDx));
             checkSmartFishLure();
           }
           myAngler.legL.rotation.x = Math.sin(t * 11) * 0.45;
@@ -3449,10 +3454,10 @@
       if (aimDir !== 0 && fishState.phase !== 'lifting') shiftBorshiAim(aimDir * 1.65 * dt);
 
       const camLerp = 1 - Math.exp(-8.5 * dt);
-      camera.position.x += (myAngler.group.position.x * 0.52 - camera.position.x) * camLerp;
+      camera.position.x += (myAngler.group.position.x - camera.position.x) * camLerp;
       camera.position.y += (camProfile.y - camera.position.y) * camLerp;
       camera.position.z += (camProfile.z - camera.position.z) * camLerp;
-      camera.lookAt(myAngler.group.position.x * 0.32, camProfile.lookY, camProfile.lookZ);
+      camera.lookAt(myAngler.group.position.x, camProfile.lookY, camProfile.lookZ);
 
       myAngler.rodPivot.rotation.y += (fishState.rodYaw - myAngler.rodPivot.rotation.y) * Math.min(1, dt * 10);
       let targetRodRot = 0;
@@ -3749,9 +3754,10 @@
           sf.vx = Math.cos(ang) * spd;
           sf.vz = Math.sin(ang) * spd;
         }
-        // Soft ocean boundary steering
-        if (sf.mesh.position.x > 13) sf.vx -= 1.2 * dt;
-        if (sf.mesh.position.x < -13) sf.vx += 1.2 * dt;
+        // Soft ocean boundary steering centered around player's current fishing spot
+        const centerX = myAngler ? myAngler.group.position.x : 0;
+        if (sf.mesh.position.x > centerX + 14) sf.vx -= 1.2 * dt;
+        if (sf.mesh.position.x < centerX - 14) sf.vx += 1.2 * dt;
         if (sf.mesh.position.z > -1.6) sf.vz -= 1.2 * dt;
         if (sf.mesh.position.z < -9.5) sf.vz += 1.2 * dt;
       }
