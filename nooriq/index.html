@@ -640,6 +640,86 @@
     .modal-btn-ghost:hover { background: rgba(255, 255, 255, 0.34); }
     .modal-btn-ghost:active { transform: scale(0.96); }
 
+    /* Android Material 3 (Material You) Happy New Year Dialog */
+    .m3-scrim {
+      position: fixed; inset: 0; z-index: 40;
+      display: none; align-items: center; justify-content: center;
+      padding: 16px;
+      background: rgba(29, 27, 32, 0.46);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      font-family: 'Roboto', 'Google Sans', system-ui, -apple-system, sans-serif;
+    }
+    .m3-scrim.show { display: flex; animation: m3FadeIn 0.22s cubic-bezier(0.2, 0, 0, 1); }
+    @keyframes m3FadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes m3PopIn {
+      from { opacity: 0; transform: scale(0.92) translateY(12px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .m3-dialog {
+      width: min(340px, 92vw);
+      background: #fff8fb;
+      color: #1d1b20;
+      border-radius: 28px;
+      padding: 24px 24px 20px;
+      box-shadow: 0 12px 32px rgba(29, 27, 32, 0.26), 0 2px 8px rgba(152, 64, 97, 0.14);
+      border: 1px solid rgba(152, 64, 97, 0.14);
+      text-align: center;
+      animation: m3PopIn 0.28s cubic-bezier(0.05, 0.7, 0.1, 1);
+    }
+    .m3-avatar-ring {
+      width: 76px; height: 76px; margin: 0 auto 14px;
+      border-radius: 24px;
+      padding: 4px;
+      background: linear-gradient(135deg, #ffd9e2, #f8bbd0);
+      box-shadow: 0 4px 14px rgba(152, 64, 97, 0.22);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .m3-avatar-ring img {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 20px; display: block;
+    }
+    .m3-eyebrow {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 12px; border-radius: 9999px;
+      background: #ffd9e2; color: #3e001d;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.4px;
+      margin-bottom: 10px;
+    }
+    .m3-title {
+      font-size: 23px; font-weight: 700; line-height: 1.25;
+      color: #1d1b20; letter-spacing: -0.2px;
+      margin-bottom: 8px;
+    }
+    .m3-body {
+      font-size: 13.5px; line-height: 1.5;
+      color: #49454f; margin-bottom: 16px;
+    }
+    .m3-author-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 12px;
+      background: #f5ebf0;
+      border: 1px solid #e6d3dc;
+      color: #523f49;
+      font-size: 12.5px; font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .m3-author-chip strong { color: #984061; font-weight: 700; }
+    .m3-actions {
+      display: flex; justify-content: center;
+    }
+    .m3-btn-thanks {
+      width: 100%; height: 44px;
+      border: none; border-radius: 9999px; cursor: pointer;
+      background: #984061; color: #ffffff;
+      font-family: inherit; font-size: 14.5px; font-weight: 600; letter-spacing: 0.2px;
+      box-shadow: 0 2px 8px rgba(152, 64, 97, 0.30);
+      transition: background 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+    }
+    .m3-btn-thanks:hover {
+      background: #823351;
+      box-shadow: 0 4px 12px rgba(152, 64, 97, 0.38);
+    }
+    .m3-btn-thanks:active { transform: scale(0.97); }
+
     @media (max-width: 720px), (max-height: 520px) {
       .top-stack { top: 8px; gap: 4px; width: calc(100% - 14px); }
       .hdr { padding: 3px 7px 3px 5px; }
@@ -683,7 +763,7 @@
     <div class="top-stack">
       <header class="hdr" aria-label="NoorIQ Ocean Split iOS 27 Toolbar">
         <div class="brand ios-pill">
-          <div class="brand-logo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAESklEQVR42u2dvW4TQRDH91ZGAYnOoiBvQFAkl9DGokiXgjZ9gkTDA1DwADRImD4tRboUKLShjIQCbxCKKF2kgJCAas35vLe3HzOzs3szkiXHkfbj99//7MfZd0pJSEhIZIsGs/Anpz//1gLqy/xuw16AmoBTCdII+LxCNJjgzw/3qgE9WxyjCNFAw68JeqgYMSI0EODHAD1EjBAhtMBPC1v/Q+bEJhb+2MH7uMHHCVrg47nBxwla4OcVQacULpHOSfuOfoEfL4LLBVp2tzTRx1NDW0oijJuuMfVcH20Wk4p0baPOwOckQpADSs79JUDv8tW15H4bfC6CuDhWkYJcoLm7QtcMv7g5oLTVjy98DiL1rYb0WEY+V6foMcCXOYAJfI7C6bGNfG4iTEqFP795H1zG6f0X7Po1KQV+DPBumDJmCz4rPdYCmGus8xvc8nOKMeEMPked1EJoiPQACQEL/reTD9nbgLYKghABs9O+8HO4MFmA6f5lkgjYI64NP1QICjeA7gOujzaDhMDuXBv41u6B2to9YOdOEAGMC0JSUo6JlmOKRNsJu0SggN8d/T5xtrOxfFG1G0yArgs4bvuHwA99VpQD+kTgnHruPXi8fFG5l+QwzkzOVPBD0o8Z5V3o5m+bCyD7ASqALQ1JMHCARH+AnwVN9y+tky/EaaYt3jy6s/bZ8xP3/19//718//TzL3W2s6Fury5W0tDt1cXy/31zAcS50aSk0WKDCVmOgV60A1wuyAndFZ9+/FFKKfXsoV5xRrEClAK+TwhTfztVjWoSzgE/VztQBEhJP1zgU7WHzAE+F8S5wXe1C+rKmeYy+iHhf3z18v+S9O071k6QjVhNO2HX6J/uX1bzWzPIfpA4oH1GRCUCRhrCaL/GHv2+B3QUa+6UwGqfxhz1ffD7RhF0J7suiHWCaReGe1G+luIz6nOI0H7PAT6KA0KuCeQQgRN8pQDOgszoj70YYzrXvcpkOg+1/g4RgQI8mAAp8LtC2C71td2AuVPuuo5qtTbhAH/IDa7UFCOKK8VR71VYHkcPCYExX8jX0wegYHyjQn6gkQArRhCORyFFXRPmDpO1ALPF8dcIyNul151NgJhOD5XhCyVn3dkFgOj8UNl9MHLWnV0An86HNN5VXhdGzrpTY+XWujF3S+lrLIZlfUc4Zd2Bwi7fm9saJwlgaxTF5EUpOmSfbQJoqIacH+5tU60cMi9/1/qZMvdoqEapkQVUn3Xq6KeG3607p/gQda/d317uF402cNbyP1gKkiBOQRJEApT2Y+oS0s+gAFiP7JOw85UUxDEFtVWSNISz+glygIgAn/sHBZC5ADf3ezlAUhFe6omahEUEeE461DoiQhj8oVTu5QARAQe+UoGPs5WnqfqnHN9FTNAcYCt07G5IfZ6wPFEbcJIleaK2jwg1isHumfIhQoxxg0UqwBiFgDopQD1uqEkQOZqRkMCIf3uBac6mRTaUAAAAAElFTkSuQmCC" alt="NoorIQ Fish Logo" /></div>
+          <div class="brand-logo"><img src="icon.png" alt="NoorIQ Logo" style="object-fit:cover;border-radius:50%" /></div>
           <div class="brand-title">Noor<span>IQ</span></div>
           <span id="onlineBadge" class="live-pill tabular">1</span>
         </div>
@@ -693,6 +773,7 @@
           <button id="btnRankToggle" type="button" class="pill-btn ios-pill active" title="Show/Hide Live Leaderboard"><svg class="sf-ico-sm" viewBox="0 0 24 24"><path d="M8 21V11M16 21V7M12 21V3"/></svg>Ranks</button>
           <button id="btnTagsToggle" type="button" class="pill-btn ios-pill active" title="Show/Hide Overhead User Profiles"><svg class="sf-ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Tags</button>
           <button id="btnRules" type="button" class="pill-btn ios-pill"><svg class="sf-ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>Rules</button>
+          <button id="btnNewYear" type="button" class="pill-btn ios-pill" title="Happy New Year 2027">🎆 2027</button>
           <button id="btnSfx" type="button" class="pill-btn ios-pill active"><svg class="sf-ico-sm" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>SFX</button>
           <button id="btnReset" type="button" class="pill-btn pill-circle ios-pill" title="Reset Round"><svg class="sf-ico-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
         </div>
@@ -774,6 +855,22 @@
             <span class="gc-title">Female</span>
             <span class="gc-sub">Full modest Hijab &amp; Abaya</span>
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Android Material 3 Happy New Year 2027 Popup -->
+    <div id="nyOverlay" class="m3-scrim" role="dialog" aria-modal="true" aria-label="Happy New Year 2027">
+      <div class="m3-dialog">
+        <div class="m3-avatar-ring">
+          <img src="icon.png" alt="NoorIQ Sakura Spirit" />
+        </div>
+        <div class="m3-eyebrow">🎆 NEW YEAR CELEBRATION</div>
+        <div class="m3-title">Happy New Year 2027!</div>
+        <div class="m3-body">Wishing you peace, happiness, and lucky catches all year long! Look out for the new <strong>Sakura Spirit Fish 🌸</strong> swimming in the ocean.</div>
+        <div class="m3-author-chip">✨ Made by <strong>JAN NAT</strong></div>
+        <div class="m3-actions">
+          <button id="btnNyThanks" type="button" class="m3-btn-thanks">Thanks</button>
         </div>
       </div>
     </div>
@@ -1359,6 +1456,7 @@
     { id: 'dorado',   name: 'Golden Mahi-Mahi',    pts: 50, kg: '4.9kg', top: '#1d664c', mid: '#cfb142', belly: '#f2ebc8', fin: '#2e7d62', bars: false, spot: false, shape: 'torpedo', weight: 7 },
     { id: 'tuna',     name: 'Bluefin Tuna',        pts: 68, kg: '8.6kg', top: '#122746', mid: '#5c7ea3', belly: '#e4ecf3', fin: '#2a466b', bars: false, spot: false, shape: 'torpedo', weight: 5 },
     { id: 'sword',    name: 'Ocean Swordfish',     pts: 95, kg: '12.8kg',top: '#18253c', mid: '#6e87a1', belly: '#e9eff5', fin: '#2d4260', bars: false, spot: false, shape: 'sword',   weight: 2 },
+    { id: 'sakura_spirit', name: 'Sakura Spirit Fish 🌸', pts: 88, kg: '2.7kg', top: '#f472b6', mid: '#fbcfe8', belly: '#fff5f9', fin: '#f9a8d4', bars: false, spot: false, shape: 'sakura', weight: 6 },
     { id: 'giant_tuna',   name: 'Colossal Bluefin King', pts: 160, kg: '48kg', top: '#0b1e3d', mid: '#5885b8', belly: '#f4f8fc', fin: '#d4a72c', bars: true,  spot: false, shape: 'torpedo', weight: 0, isGiant: true, giantScale: 2.35 },
     { id: 'giant_marlin', name: 'Giant Golden Marlin',   pts: 220, kg: '64kg', top: '#0e3c5c', mid: '#e0b84c', belly: '#fef9e7', fin: '#1e6b8a', bars: false, spot: true,  shape: 'sword',   weight: 0, isGiant: true, giantScale: 2.55 }
   ];
@@ -1495,6 +1593,7 @@
 
   const fishMatCache = {};
   let sharedEyeIrisGeo, sharedEyePupilGeo, sharedEyeIrisMat, sharedEyePupilMat, sharedSwordGeo, sharedSwordMat;
+  let sharedSakuraPetalGeo, sharedSakuraPetalMat, sharedSakuraCenterMat, sharedBlushMat;
 
   // Anatomically Sculpted Real 3D Ocean Fish with Translucent Ray-Finned Membranes
   function createDetailedOceanFish(sp, scale) {
@@ -1506,6 +1605,10 @@
       sharedEyePupilMat = new THREE.MeshStandardMaterial({ color: 0x05080f, roughness: 0.08, metalness: 0.85 });
       sharedSwordGeo = new THREE.ConeGeometry(0.02, 0.62, 6);
       sharedSwordMat = new THREE.MeshStandardMaterial({ color: 0x26354d, roughness: 0.22, metalness: 0.52 });
+      sharedSakuraPetalGeo = new THREE.SphereGeometry(0.055, 7, 5);
+      sharedSakuraPetalMat = new THREE.MeshStandardMaterial({ color: 0xff85b3, emissive: 0x701a42, emissiveIntensity: 0.35, roughness: 0.3 });
+      sharedSakuraCenterMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xca8a04, emissiveIntensity: 0.4, roughness: 0.25 });
+      sharedBlushMat = new THREE.MeshBasicMaterial({ color: 0xff7eb3, transparent: true, opacity: 0.72 });
     }
     if (!fishMatCache[sp.id]) {
       fishMatCache[sp.id] = {
@@ -1529,6 +1632,7 @@
     else if (sp.shape === 'sword') { sx = 1.62 * sc; sy = 0.88 * sc; sz = 0.48 * sc; }
     else if (sp.shape === 'deep') { sx = 1.22 * sc; sy = 1.15 * sc; sz = 0.44 * sc; }
     else if (sp.shape === 'sleek') { sx = 1.48 * sc; sy = 0.80 * sc; sz = 0.42 * sc; }
+    else if (sp.shape === 'sakura') { sx = 1.18 * sc; sy = 1.14 * sc; sz = 0.62 * sc; }
     body.scale.set(sx, sy, sz);
     g.add(body);
 
@@ -1568,6 +1672,29 @@
       const bill = new THREE.Mesh(sharedSwordGeo, sharedSwordMat);
       bill.scale.setScalar(sc);
       bill.rotation.z = -Math.PI / 2; bill.position.set(0.52 * sx + 0.28 * sc, 0.02 * sy, 0); g.add(bill);
+    } else if (sp.shape === 'sakura') {
+      // Cute 5-petal cherry blossom crown + rosy blush cheeks inspired by NoorIQ Sakura Spirit
+      const flower = new THREE.Group();
+      flower.position.set(0.18 * sx, 0.24 * sy, 0.14 * sz);
+      flower.rotation.set(0.3, 0.25, -0.2);
+      for (let p = 0; p < 5; p++) {
+        const ang = (p / 5) * Math.PI * 2;
+        const pet = new THREE.Mesh(sharedSakuraPetalGeo, sharedSakuraPetalMat);
+        pet.scale.set(0.95 * sc, 0.42 * sc, 0.95 * sc);
+        pet.position.set(Math.cos(ang) * 0.055 * sc, 0, Math.sin(ang) * 0.055 * sc);
+        flower.add(pet);
+      }
+      const center = new THREE.Mesh(sharedEyePupilGeo, sharedSakuraCenterMat);
+      center.scale.setScalar(1.35 * sc);
+      center.position.y = 0.015 * sc;
+      flower.add(center);
+      g.add(flower);
+      [-1, 1].forEach(side => {
+        const blush = new THREE.Mesh(sharedEyeIrisGeo, sharedBlushMat);
+        blush.scale.set(1.15 * sc, 0.65 * sc, 0.45 * sc);
+        blush.position.set(0.30 * sx, -0.025 * sy, side * 0.20 * sz);
+        g.add(blush);
+      });
     }
 
     // Realistic Glossy Fish Eyes (Shared Geometry & Material for Zero Allocation Lag)
@@ -2354,10 +2481,11 @@
       });
     });
 
-    // Selective Realistic Ocean Fish (Only 5 visible at a time, each with unique organic paths & depths!)
+    // Selective Realistic Ocean Fish (Only 5 visible at a time, including the special Sakura Spirit Fish!)
+    const sakuraSp = OCEAN_SPECIES.find(s => s.id === 'sakura_spirit') || OCEAN_SPECIES[0];
     for (let i = 0; i < 5; i++) {
-      const sp = OCEAN_SPECIES[(i * 2) % OCEAN_SPECIES.length];
-      const mesh = createDetailedOceanFish(sp, 0.92 + Math.random() * 0.35);
+      const sp = i === 2 ? sakuraSp : OCEAN_SPECIES[(i * 2) % OCEAN_SPECIES.length];
+      const mesh = createDetailedOceanFish(sp, i === 2 ? 1.15 : (0.92 + Math.random() * 0.35));
       const sx = -10 + i * 5 + (Math.random() - 0.5) * 2;
       const sz = -2.2 - Math.random() * 6.5;
       mesh.position.set(sx, -0.42, sz);
@@ -2678,10 +2806,37 @@
     }
     unlockMobileSpeech();
     document.getElementById('genderOverlay').classList.remove('show');
+    if (!window._nyShownOnce) {
+      window._nyShownOnce = true;
+      setTimeout(() => {
+        const ny = document.getElementById('nyOverlay');
+        if (ny) ny.classList.add('show');
+      }, 350);
+    }
     syncRemoteAnglers();
     broadcastMySync();
     setTimeout(broadcastMySync, 400);
     setTimeout(broadcastMySync, 1400);
+  }
+
+  // Happy New Year 2027 Material 3 Popup controls
+  const nyOverlayEl = document.getElementById('nyOverlay');
+  const btnNewYearEl = document.getElementById('btnNewYear');
+  const btnNyThanksEl = document.getElementById('btnNyThanks');
+  if (btnNewYearEl && nyOverlayEl) {
+    btnNewYearEl.addEventListener('click', () => nyOverlayEl.classList.add('show'));
+  }
+  if (btnNyThanksEl && nyOverlayEl) {
+    btnNyThanksEl.addEventListener('click', () => {
+      nyOverlayEl.classList.remove('show');
+      playFx('catch');
+      showBanner('🎆 Happy New Year 2027! Thank you — Made by JAN NAT 💖');
+    });
+  }
+  if (nyOverlayEl) {
+    nyOverlayEl.addEventListener('click', (e) => {
+      if (e.target === nyOverlayEl) nyOverlayEl.classList.remove('show');
+    });
   }
 
   function setRoundDuration(secs) {
