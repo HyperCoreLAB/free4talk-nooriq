@@ -1595,50 +1595,124 @@
 
   const fishMatCache = {};
   let sharedEyeIrisGeo, sharedEyePupilGeo, sharedEyeIrisMat, sharedEyePupilMat, sharedSwordGeo, sharedSwordMat;
-  let sharedSakuraPetalGeo, sharedSakuraPetalMat, sharedSakuraCenterMat, sharedBlushMat;
-  let sharedSakuraSpriteMat = null;
+  let sharedSakuraGeo, sharedSakuraBodyMat, sharedSakuraFinMat, sharedSakuraPetalMat, sharedSakuraCenterMat, sharedBlushMat, sharedSparkleMat, sharedCuteEyeMat;
 
-  function getSakuraSpiritSpriteMat() {
-    if (sharedSakuraSpriteMat) return sharedSakuraSpriteMat;
-    const c = document.createElement('canvas');
-    c.width = 256; c.height = 256;
-    const ctx = c.getContext('2d');
-    const drawBadge = (img) => {
-      ctx.clearRect(0, 0, 256, 256);
-      // Soft glowing pink-gold aura behind the fish spirit
-      const aura = ctx.createRadialGradient(128, 128, 60, 128, 128, 126);
-      aura.addColorStop(0, 'rgba(255, 192, 224, 0.92)');
-      aura.addColorStop(0.72, 'rgba(255, 128, 179, 0.42)');
-      aura.addColorStop(1, 'rgba(255, 128, 179, 0)');
-      ctx.fillStyle = aura;
-      ctx.fillRect(0, 0, 256, 256);
-      if (img) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(128, 128, 96, 0, Math.PI * 2);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(img, 32, 32, 192, 192);
-        ctx.restore();
-        ctx.strokeStyle = 'rgba(255, 232, 244, 0.92)';
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.arc(128, 128, 96, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-    };
-    drawBadge(null);
-    const tex = new THREE.CanvasTexture(c);
-    sharedSakuraSpriteMat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => { drawBadge(img); tex.needsUpdate = true; };
-    img.src = 'icon.png';
-    return sharedSakuraSpriteMat;
+  function buildSakuraSpiritFish(sc) {
+    if (!sharedSakuraGeo) {
+      sharedSakuraGeo = {
+        sphere: new THREE.SphereGeometry(1, 14, 10),
+        tuft: new THREE.ConeGeometry(0.16, 0.42, 8),
+        petal: new THREE.SphereGeometry(0.055, 7, 5),
+        eye: new THREE.SphereGeometry(0.068, 10, 8),
+        sparkle: new THREE.SphereGeometry(0.022, 6, 5)
+      };
+      sharedSakuraBodyMat = new THREE.MeshStandardMaterial({
+        color: 0xfff0f5, emissive: 0xf472b6, emissiveIntensity: 0.28, roughness: 0.45, metalness: 0.05
+      });
+      sharedSakuraFinMat = new THREE.MeshStandardMaterial({
+        color: 0xfbcfe8, emissive: 0xec4899, emissiveIntensity: 0.30, roughness: 0.42, transparent: true, opacity: 0.92
+      });
+      sharedSakuraPetalMat = new THREE.MeshStandardMaterial({
+        color: 0xff7eb3, emissive: 0x9d174d, emissiveIntensity: 0.35, roughness: 0.32
+      });
+      sharedSakuraCenterMat = new THREE.MeshStandardMaterial({
+        color: 0xfef08a, emissive: 0xca8a04, emissiveIntensity: 0.45, roughness: 0.25
+      });
+      sharedBlushMat = new THREE.MeshBasicMaterial({ color: 0xff6b9d, transparent: true, opacity: 0.78 });
+      sharedCuteEyeMat = new THREE.MeshStandardMaterial({ color: 0x1a0b12, roughness: 0.06, metalness: 0.65 });
+      sharedSparkleMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    }
+    const g = new THREE.Group();
+    // Plump fluffy pearl-white & soft-pink 3D body oriented along +X (nose at +X, tail at -X)
+    const body = new THREE.Mesh(sharedSakuraGeo.sphere, sharedSakuraBodyMat);
+    body.scale.set(0.56 * sc, 0.44 * sc, 0.42 * sc);
+    g.add(body);
+
+    // Soft pink lower belly/tail taper blend
+    const lowerBody = new THREE.Mesh(sharedSakuraGeo.sphere, sharedSakuraFinMat);
+    lowerBody.scale.set(0.42 * sc, 0.28 * sc, 0.30 * sc);
+    lowerBody.position.set(-0.26 * sc, -0.06 * sc, 0);
+    g.add(lowerBody);
+
+    // Fluffy wispy flame-like head crest tufts sweeping gently upward & back
+    const tuftConfigs = [
+      { x: 0.06, y: 0.42, z: 0,    rz: 0.55, sx: 1.0,  sy: 1.15, sz: 0.85 },
+      { x: -0.14, y: 0.36, z: 0.08, rz: 0.92, sx: 0.85, sy: 1.0,  sz: 0.75 },
+      { x: -0.14, y: 0.36, z: -0.08,rz: 0.92, sx: 0.85, sy: 1.0,  sz: 0.75 }
+    ];
+    tuftConfigs.forEach(tc => {
+      const tf = new THREE.Mesh(sharedSakuraGeo.tuft, sharedSakuraBodyMat);
+      tf.scale.set(tc.sx * sc, tc.sy * sc, tc.sz * sc);
+      tf.position.set(tc.x * sc, tc.y * sc, tc.z * sc);
+      tf.rotation.z = tc.rz;
+      g.add(tf);
+    });
+
+    // Cute stubby rounded side fins / paws
+    [-1, 1].forEach(side => {
+      const fin = new THREE.Mesh(sharedSakuraGeo.sphere, sharedSakuraBodyMat);
+      fin.scale.set(0.16 * sc, 0.11 * sc, 0.14 * sc);
+      fin.position.set(0.18 * sc, -0.12 * sc, side * 0.36 * sc);
+      fin.rotation.y = side * 0.4;
+      g.add(fin);
+    });
+
+    // Big adorable glossy dark eyes with bright white sparkle catchlights + rosy cheeks
+    [-1, 1].forEach(side => {
+      const eye = new THREE.Mesh(sharedSakuraGeo.eye, sharedCuteEyeMat);
+      eye.scale.set(0.75 * sc, 1.05 * sc, 0.95 * sc);
+      eye.position.set(0.46 * sc, 0.06 * sc, side * 0.16 * sc);
+      g.add(eye);
+
+      const spk = new THREE.Mesh(sharedSakuraGeo.sparkle, sharedSparkleMat);
+      spk.scale.setScalar(sc);
+      spk.position.set(0.50 * sc, 0.095 * sc, side * 0.175 * sc);
+      g.add(spk);
+
+      const blush = new THREE.Mesh(sharedSakuraGeo.petal, sharedBlushMat);
+      blush.scale.set(0.7 * sc, 0.55 * sc, 1.15 * sc);
+      blush.position.set(0.42 * sc, -0.05 * sc, side * 0.25 * sc);
+      g.add(blush);
+    });
+
+    // Sculpted 3D 5-petal pink Sakura blossom tucked on its head
+    const flower = new THREE.Group();
+    flower.position.set(0.18 * sc, 0.32 * sc, 0.24 * sc);
+    flower.rotation.set(0.55, 0.4, -0.25);
+    for (let p = 0; p < 5; p++) {
+      const ang = (p / 5) * Math.PI * 2;
+      const pet = new THREE.Mesh(sharedSakuraGeo.petal, sharedSakuraPetalMat);
+      pet.scale.set(1.25 * sc, 0.45 * sc, 1.25 * sc);
+      pet.position.set(Math.cos(ang) * 0.075 * sc, 0, Math.sin(ang) * 0.075 * sc);
+      flower.add(pet);
+    }
+    const center = new THREE.Mesh(sharedSakuraGeo.sparkle, sharedSakuraCenterMat);
+    center.scale.setScalar(1.9 * sc);
+    center.position.y = 0.02 * sc;
+    flower.add(center);
+    g.add(flower);
+
+    // Articulated wispy curved pink-white tail that wags smoothly while swimming
+    const tailPivot = new THREE.Group();
+    tailPivot.position.set(-0.46 * sc, -0.04 * sc, 0);
+    const tailUpper = new THREE.Mesh(sharedSakuraGeo.tuft, sharedSakuraFinMat);
+    tailUpper.scale.set(1.1 * sc, 1.45 * sc, 0.65 * sc);
+    tailUpper.rotation.z = Math.PI * 0.62;
+    tailUpper.position.set(-0.22 * sc, 0.08 * sc, 0);
+    tailPivot.add(tailUpper);
+    const tailLower = new THREE.Mesh(sharedSakuraGeo.tuft, sharedSakuraFinMat);
+    tailLower.scale.set(0.95 * sc, 1.3 * sc, 0.60 * sc);
+    tailLower.rotation.z = Math.PI * 0.38;
+    tailLower.position.set(-0.20 * sc, -0.10 * sc, 0);
+    tailPivot.add(tailLower);
+    g.add(tailPivot);
+    g.userData.tailPivot = tailPivot;
+    return g;
   }
 
   // Anatomically Sculpted Real 3D Ocean Fish with Translucent Ray-Finned Membranes
   function createDetailedOceanFish(sp, scale) {
+    if (sp && sp.shape === 'sakura') return buildSakuraSpiritFish(scale || 1.0);
     ensureRealFishGeos();
     if (!sharedEyeIrisGeo) {
       sharedEyeIrisGeo = new THREE.SphereGeometry(0.036, 8, 6);
@@ -1647,10 +1721,6 @@
       sharedEyePupilMat = new THREE.MeshStandardMaterial({ color: 0x05080f, roughness: 0.08, metalness: 0.85 });
       sharedSwordGeo = new THREE.ConeGeometry(0.02, 0.62, 6);
       sharedSwordMat = new THREE.MeshStandardMaterial({ color: 0x26354d, roughness: 0.22, metalness: 0.52 });
-      sharedSakuraPetalGeo = new THREE.SphereGeometry(0.055, 7, 5);
-      sharedSakuraPetalMat = new THREE.MeshStandardMaterial({ color: 0xff85b3, emissive: 0x701a42, emissiveIntensity: 0.35, roughness: 0.3 });
-      sharedSakuraCenterMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xca8a04, emissiveIntensity: 0.4, roughness: 0.25 });
-      sharedBlushMat = new THREE.MeshBasicMaterial({ color: 0xff7eb3, transparent: true, opacity: 0.72 });
     }
     if (!fishMatCache[sp.id]) {
       fishMatCache[sp.id] = {
@@ -1714,34 +1784,6 @@
       const bill = new THREE.Mesh(sharedSwordGeo, sharedSwordMat);
       bill.scale.setScalar(sc);
       bill.rotation.z = -Math.PI / 2; bill.position.set(0.52 * sx + 0.28 * sc, 0.02 * sy, 0); g.add(bill);
-    } else if (sp.shape === 'sakura') {
-      // Cute 5-petal cherry blossom crown + rosy blush cheeks inspired by NoorIQ Sakura Spirit
-      const flower = new THREE.Group();
-      flower.position.set(0.18 * sx, 0.24 * sy, 0.14 * sz);
-      flower.rotation.set(0.3, 0.25, -0.2);
-      for (let p = 0; p < 5; p++) {
-        const ang = (p / 5) * Math.PI * 2;
-        const pet = new THREE.Mesh(sharedSakuraPetalGeo, sharedSakuraPetalMat);
-        pet.scale.set(0.95 * sc, 0.42 * sc, 0.95 * sc);
-        pet.position.set(Math.cos(ang) * 0.055 * sc, 0, Math.sin(ang) * 0.055 * sc);
-        flower.add(pet);
-      }
-      const center = new THREE.Mesh(sharedEyePupilGeo, sharedSakuraCenterMat);
-      center.scale.setScalar(1.35 * sc);
-      center.position.y = 0.015 * sc;
-      flower.add(center);
-      g.add(flower);
-      [-1, 1].forEach(side => {
-        const blush = new THREE.Mesh(sharedEyeIrisGeo, sharedBlushMat);
-        blush.scale.set(1.15 * sc, 0.65 * sc, 0.45 * sc);
-        blush.position.set(0.30 * sx, -0.025 * sy, side * 0.20 * sz);
-        g.add(blush);
-      });
-      // Visible glowing Sakura Spirit portrait floating right on the ocean with the fish
-      const spiritSprite = new THREE.Sprite(getSakuraSpiritSpriteMat());
-      spiritSprite.scale.set(1.55 * sc, 1.55 * sc, 1);
-      spiritSprite.position.set(0, 0.45 * sc, 0);
-      g.add(spiritSprite);
     }
 
     // Realistic Glossy Fish Eyes (Shared Geometry & Material for Zero Allocation Lag)
@@ -2574,7 +2616,7 @@
       const mesh = createDetailedOceanFish(sp, isSakura ? 1.15 : (0.92 + Math.random() * 0.35));
       const sx = isSakura ? (i === 1 ? -2.8 : 3.2) : (-10 + i * 5 + (Math.random() - 0.5) * 2);
       const sz = isSakura ? (i === 1 ? -3.4 : -5.2) : (-2.2 - Math.random() * 6.5);
-      mesh.position.set(sx, isSakura ? 0.08 : -0.42, sz);
+      mesh.position.set(sx, isSakura ? -0.14 : -0.42, sz);
       scene.add(mesh);
       seaFish.push({
         sp, mesh,
@@ -3813,9 +3855,9 @@
     for (const sf of seaFish) {
       sf.visibleCycle += dt;
       if (sf.sp && sf.sp.shape === 'sakura') {
-        // Keep the glowing Sakura Spirit Fish always gracefully visible right on the ocean waves!
+        // Real 3D Sakura Spirit Fish swimming naturally right at the ocean surface
         sf.mesh.visible = true;
-        sf.mesh.position.y = 0.08 + Math.sin(t * 2.2 + sf.depthPhase) * 0.09;
+        sf.mesh.position.y = -0.14 + Math.sin(t * 2.0 + sf.depthPhase) * 0.08;
       } else {
         // Smoothly surface into clear view then dive deeper so NOT all fish are visible at once
         const depthWave = Math.sin(sf.visibleCycle * 0.28 + sf.depthPhase);
