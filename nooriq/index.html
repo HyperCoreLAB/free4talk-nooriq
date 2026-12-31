@@ -1596,6 +1596,46 @@
   const fishMatCache = {};
   let sharedEyeIrisGeo, sharedEyePupilGeo, sharedEyeIrisMat, sharedEyePupilMat, sharedSwordGeo, sharedSwordMat;
   let sharedSakuraPetalGeo, sharedSakuraPetalMat, sharedSakuraCenterMat, sharedBlushMat;
+  let sharedSakuraSpriteMat = null;
+
+  function getSakuraSpiritSpriteMat() {
+    if (sharedSakuraSpriteMat) return sharedSakuraSpriteMat;
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    const drawBadge = (img) => {
+      ctx.clearRect(0, 0, 256, 256);
+      // Soft glowing pink-gold aura behind the fish spirit
+      const aura = ctx.createRadialGradient(128, 128, 60, 128, 128, 126);
+      aura.addColorStop(0, 'rgba(255, 192, 224, 0.92)');
+      aura.addColorStop(0.72, 'rgba(255, 128, 179, 0.42)');
+      aura.addColorStop(1, 'rgba(255, 128, 179, 0)');
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, 256, 256);
+      if (img) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(128, 128, 96, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(img, 32, 32, 192, 192);
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(255, 232, 244, 0.92)';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(128, 128, 96, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    };
+    drawBadge(null);
+    const tex = new THREE.CanvasTexture(c);
+    sharedSakuraSpriteMat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => { drawBadge(img); tex.needsUpdate = true; };
+    img.src = 'icon.png';
+    return sharedSakuraSpriteMat;
+  }
 
   // Anatomically Sculpted Real 3D Ocean Fish with Translucent Ray-Finned Membranes
   function createDetailedOceanFish(sp, scale) {
@@ -1697,6 +1737,11 @@
         blush.position.set(0.30 * sx, -0.025 * sy, side * 0.20 * sz);
         g.add(blush);
       });
+      // Visible glowing Sakura Spirit portrait floating right on the ocean with the fish
+      const spiritSprite = new THREE.Sprite(getSakuraSpiritSpriteMat());
+      spiritSprite.scale.set(1.55 * sc, 1.55 * sc, 1);
+      spiritSprite.position.set(0, 0.45 * sc, 0);
+      g.add(spiritSprite);
     }
 
     // Realistic Glossy Fish Eyes (Shared Geometry & Material for Zero Allocation Lag)
@@ -2285,17 +2330,24 @@
     if (typeof THREE === 'undefined') return;
     scene = new THREE.Scene();
     const skyC = document.createElement('canvas');
-    skyC.width = 16; skyC.height = 256;
+    skyC.width = 256; skyC.height = 256;
     const skyG = skyC.getContext('2d');
     const grad = skyG.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0.0, '#1a66b8');
-    grad.addColorStop(0.38, '#4fa3e3');
-    grad.addColorStop(0.72, '#a7d6f2');
-    grad.addColorStop(0.92, '#e4eff5');
-    grad.addColorStop(1.0, '#f8ecd4');
-    skyG.fillStyle = grad; skyG.fillRect(0, 0, 16, 256);
+    grad.addColorStop(0.0, '#070b22');
+    grad.addColorStop(0.32, '#171a4a');
+    grad.addColorStop(0.64, '#3d1f5c');
+    grad.addColorStop(0.86, '#923d74');
+    grad.addColorStop(1.0, '#f094b8');
+    skyG.fillStyle = grad; skyG.fillRect(0, 0, 256, 256);
+    // Twinkling New Year night stars
+    for (let st = 0; st < 95; st++) {
+      const sx = Math.random() * 256, sy = Math.random() * 150;
+      const sr = 0.6 + Math.random() * 1.4;
+      skyG.fillStyle = st % 4 === 0 ? 'rgba(255, 226, 158, 0.92)' : (st % 5 === 0 ? 'rgba(255, 182, 217, 0.88)' : 'rgba(255, 255, 255, 0.85)');
+      skyG.beginPath(); skyG.arc(sx, sy, sr, 0, Math.PI * 2); skyG.fill();
+    }
     scene.background = new THREE.CanvasTexture(skyC);
-    scene.fog = new THREE.FogExp2(0xb8dcf0, 0.0085);
+    scene.fog = new THREE.FogExp2(0x1f1942, 0.0068);
 
     camera = new THREE.PerspectiveCamera(46, 16 / 9, 0.1, 220);
     camera.position.set(0, 6.7, 11.4);
@@ -2304,12 +2356,35 @@
     renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 1.12;
 
-    scene.add(new THREE.HemisphereLight(0xe6f3ff, 0x0a3d5c, 1.15));
-    const sunLight = new THREE.DirectionalLight(0xfff5e0, 1.35);
+    scene.add(new THREE.HemisphereLight(0xf3d8ff, 0x0b1d3a, 1.08));
+    const sunLight = new THREE.DirectionalLight(0xffe6cc, 1.28);
     sunLight.position.set(14, 16, -22);
     scene.add(sunLight);
+
+    // Festive New Year Sky Banner floating above the ocean horizon
+    const nySkyC = document.createElement('canvas');
+    nySkyC.width = 512; nySkyC.height = 128;
+    const nyCtx = nySkyC.getContext('2d');
+    nyCtx.clearRect(0, 0, 512, 128);
+    nyCtx.textAlign = 'center';
+    nyCtx.textBaseline = 'middle';
+    nyCtx.shadowColor = 'rgba(255, 128, 179, 0.95)';
+    nyCtx.shadowBlur = 18;
+    nyCtx.font = 'bold 42px system-ui, -apple-system, sans-serif';
+    nyCtx.fillStyle = '#fff5d6';
+    nyCtx.fillText('✨ HAPPY NEW YEAR 2027 ✨', 256, 52);
+    nyCtx.shadowColor = 'rgba(255, 215, 102, 0.85)';
+    nyCtx.shadowBlur = 12;
+    nyCtx.font = '700 22px system-ui, -apple-system, sans-serif';
+    nyCtx.fillStyle = '#ffd9e8';
+    nyCtx.fillText('JAN NAT', 256, 96);
+    const nySkySprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(nySkyC), transparent: true, depthWrite: false }));
+    nySkySprite.position.set(0, 6.4, -34);
+    nySkySprite.scale.set(16.5, 4.1, 1);
+    scene.add(nySkySprite);
+    window._nySkyBanner = nySkySprite;
 
     const sunMat = new THREE.SpriteMaterial({
       map: makeSunGlowTexture(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
@@ -2411,11 +2486,17 @@
     const bulbMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4 });
     const sharedPostGeo = new THREE.CylinderGeometry(0.082, 0.098, 0.86, 8);
     const sharedCapGeo = new THREE.CylinderGeometry(0.092, 0.092, 0.05, 8);
+    const sharedLanternGeo = new THREE.SphereGeometry(0.11, 7, 6);
+    const lanternGoldMat = new THREE.MeshBasicMaterial({ color: 0xffe082 });
+    const lanternPinkMat = new THREE.MeshBasicMaterial({ color: 0xff80ab });
     for (let x = -65; x <= 65; x += 5) {
       const post = new THREE.Mesh(sharedPostGeo, postMat);
       post.position.set(x, 0.86, 1.52); scene.add(post);
       const pCap = new THREE.Mesh(sharedCapGeo, capMetalMat);
       pCap.position.set(x, 1.30, 1.52); scene.add(pCap);
+      // Glowing New Year celebratory lantern perched on each pier post
+      const lantern = new THREE.Mesh(sharedLanternGeo, ((x / 5) % 2 === 0) ? lanternGoldMat : lanternPinkMat);
+      lantern.position.set(x, 1.44, 1.52); scene.add(lantern);
       if (x < 65) {
         const curve = new THREE.QuadraticBezierCurve3(
           new THREE.Vector3(x, 1.14, 1.52),
@@ -2485,14 +2566,15 @@
       });
     });
 
-    // Selective Realistic Ocean Fish (Only 5 visible at a time, including the special Sakura Spirit Fish!)
+    // Selective Realistic Ocean Fish (Only 5 visible at a time, including 2 glowing Sakura Spirit Fish on the ocean!)
     const sakuraSp = OCEAN_SPECIES.find(s => s.id === 'sakura_spirit') || OCEAN_SPECIES[0];
     for (let i = 0; i < 5; i++) {
-      const sp = i === 2 ? sakuraSp : OCEAN_SPECIES[(i * 2) % OCEAN_SPECIES.length];
-      const mesh = createDetailedOceanFish(sp, i === 2 ? 1.15 : (0.92 + Math.random() * 0.35));
-      const sx = -10 + i * 5 + (Math.random() - 0.5) * 2;
-      const sz = -2.2 - Math.random() * 6.5;
-      mesh.position.set(sx, -0.42, sz);
+      const isSakura = (i === 1 || i === 3);
+      const sp = isSakura ? sakuraSp : OCEAN_SPECIES[(i * 2) % OCEAN_SPECIES.length];
+      const mesh = createDetailedOceanFish(sp, isSakura ? 1.15 : (0.92 + Math.random() * 0.35));
+      const sx = isSakura ? (i === 1 ? -2.8 : 3.2) : (-10 + i * 5 + (Math.random() - 0.5) * 2);
+      const sz = isSakura ? (i === 1 ? -3.4 : -5.2) : (-2.2 - Math.random() * 6.5);
+      mesh.position.set(sx, isSakura ? 0.08 : -0.42, sz);
       scene.add(mesh);
       seaFish.push({
         sp, mesh,
@@ -3730,11 +3812,17 @@
     // 8. Selective Realistic Ocean Fish (Organic Curves, Tail Wag, Surfacing/Diving, Lure Toward Bait!)
     for (const sf of seaFish) {
       sf.visibleCycle += dt;
-      // Smoothly surface into clear view then dive deeper so NOT all fish are visible at once
-      const depthWave = Math.sin(sf.visibleCycle * 0.28 + sf.depthPhase);
-      const yDepth = -0.68 + depthWave * 0.42; // ranges -1.10 (hidden deep) to -0.26 (clearly visible)
-      sf.mesh.visible = yDepth > -0.82;
-      sf.mesh.position.y = yDepth;
+      if (sf.sp && sf.sp.shape === 'sakura') {
+        // Keep the glowing Sakura Spirit Fish always gracefully visible right on the ocean waves!
+        sf.mesh.visible = true;
+        sf.mesh.position.y = 0.08 + Math.sin(t * 2.2 + sf.depthPhase) * 0.09;
+      } else {
+        // Smoothly surface into clear view then dive deeper so NOT all fish are visible at once
+        const depthWave = Math.sin(sf.visibleCycle * 0.28 + sf.depthPhase);
+        const yDepth = -0.68 + depthWave * 0.42; // ranges -1.10 (hidden deep) to -0.26 (clearly visible)
+        sf.mesh.visible = yDepth > -0.82;
+        sf.mesh.position.y = yDepth;
+      }
 
       if (sf === fishState.luredFish && fishState.phase === 'waiting' && myAngler && myAngler.bobber.visible) {
         // Swim directly toward the player's bait!
@@ -3896,6 +3984,57 @@
     if (window._sunGlint) {
       window._sunGlint.material.opacity = 0.56 + Math.sin(t * 1.8) * 0.12;
       window._sunGlint.position.x = 10.5 + Math.sin(t * 0.9) * 0.35;
+    }
+    if (window._nySkyBanner && myAngler) {
+      window._nySkyBanner.position.x += (myAngler.group.position.x - window._nySkyBanner.position.x) * Math.min(1, dt * 3);
+      window._nySkyBanner.position.y = 6.4 + Math.sin(t * 1.2) * 0.18;
+    }
+    // Lightweight 3D New Year Fireworks in the twilight sky over the ocean
+    if (!window._fwSparks) {
+      window._fwSparks = [];
+      window._fwNext = 0.8;
+      window._fwGeo = new THREE.SphereGeometry(0.12, 5, 4);
+      window._fwMats = [0xffd54f, 0xff80ab, 0x4dd0e1, 0xce93d8, 0xfff8e1].map(
+        col => new THREE.MeshBasicMaterial({ color: col })
+      );
+    }
+    window._fwNext -= dt;
+    if (window._fwNext <= 0 && window._fwSparks.length < 75) {
+      window._fwNext = 2.0 + Math.random() * 1.4;
+      const cx = (myAngler ? myAngler.group.position.x : 0) + (Math.random() - 0.5) * 20;
+      const cy = 5.6 + Math.random() * 3.8;
+      const cz = -26 - Math.random() * 8;
+      const mat = window._fwMats[Math.floor(Math.random() * window._fwMats.length)];
+      for (let k = 0; k < 16; k++) {
+        const theta = (k / 16) * Math.PI * 2 + Math.random() * 0.2;
+        const elev = (Math.random() - 0.45) * Math.PI * 0.7;
+        const spd = 2.4 + Math.random() * 2.2;
+        const m = new THREE.Mesh(window._fwGeo, mat);
+        m.position.set(cx, cy, cz);
+        scene.add(m);
+        window._fwSparks.push({
+          mesh: m,
+          vx: Math.cos(theta) * Math.cos(elev) * spd,
+          vy: Math.sin(elev) * spd + 1.0,
+          vz: Math.sin(theta) * Math.cos(elev) * spd * 0.5,
+          age: 0,
+          life: 1.15 + Math.random() * 0.45
+        });
+      }
+    }
+    for (let i = window._fwSparks.length - 1; i >= 0; i--) {
+      const fw = window._fwSparks[i];
+      fw.age += dt;
+      fw.vy -= 2.2 * dt;
+      fw.mesh.position.x += fw.vx * dt;
+      fw.mesh.position.y += fw.vy * dt;
+      fw.mesh.position.z += fw.vz * dt;
+      const sc = Math.max(0.01, 1 - fw.age / fw.life);
+      fw.mesh.scale.setScalar(sc);
+      if (fw.age >= fw.life) {
+        scene.remove(fw.mesh);
+        window._fwSparks.splice(i, 1);
+      }
     }
     // Dynamic multi-player pitch camera pullback so 2-5 anglers & buckets all fit spaciously
     const extraPlayers = Math.min(4, Object.keys(remoteAnglers).length);
