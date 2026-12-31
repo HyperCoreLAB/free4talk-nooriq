@@ -764,6 +764,20 @@
       font-family: inherit; font-size: 13.5px; font-weight: 600;
     }
     .m3-btn-tonal:hover { background: #eadbe3; }
+    .bp-lvl {
+      display: inline-flex; align-items: center; gap: 5px;
+      color: #f9a8d4; font-weight: 800;
+    }
+    .lvl-xp-track {
+      width: 34px; height: 5px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22); overflow: hidden;
+    }
+    .lvl-xp-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, #f472b6, #fde047);
+      transition: width 0.28s ease;
+    }
+    .overhead-tag, .angler-fab { will-change: transform; }
 
     @media (max-width: 720px), (max-height: 520px) {
       .top-stack { top: 8px; gap: 4px; width: calc(100% - 14px); }
@@ -872,8 +886,10 @@
         <!-- Center Split Capsule: Primary iOS 27 Cast / Lift Action -->
         <button id="btnCast" type="button" class="cast-btn"><svg class="sf-ico" viewBox="0 0 24 24"><path d="M12 2v12a4 4 0 0 0 8 0v-2"/><path d="M18 14l2-2 2 2"/></svg><span id="castLabel">Cast Rod</span></button>
 
-        <!-- Right Split Capsule: Bucket & Best Trophy -->
-        <div class="glass-capsule bucket-pill tabular" title="Fish in Bucket &amp; Best Score">
+        <!-- Right Split Capsule: Level, Bucket & Best Trophy -->
+        <div class="glass-capsule bucket-pill tabular" title="Angler Level, Fish in Bucket &amp; Best Score">
+          <span class="bp-stat bp-lvl"><span id="lvlNum">⭐ Lv.1</span><span class="lvl-xp-track"><span id="lvlXpFill" class="lvl-xp-fill"></span></span></span>
+          <div class="cap-sep"></div>
           <span class="bp-stat"><svg class="sf-ico-sm" style="color:#7dd3fc" viewBox="0 0 24 24"><path d="M5 9h14l-1.5 11h-11L5 9z"/><path d="M8 9a4 4 0 0 1 8 0"/></svg><span id="bucketNum">0</span></span>
           <div class="cap-sep"></div>
           <span class="bp-stat bp-gold"><svg class="sf-ico-sm" viewBox="0 0 24 24"><path d="M6 9H4a2 2 0 0 1-2-2V5h4m12 4h2a2 2 0 0 0 2-2V5h-4M6 4h12v6a6 6 0 0 1-12 0V4z"/><path d="M12 16v5m-4 0h8"/></svg><span id="bestNum">0</span></span>
@@ -1182,10 +1198,40 @@
   try { bestScore = Number(localStorage.getItem('nooriq_3dfish_best') || '0') || 0; } catch (_) {}
   let savedScore = 0;
   let savedCatches = 0;
+  let playerLevel = 1;
+  let playerXp = 0;
   try {
     savedScore = Math.max(0, parseInt(localStorage.getItem('nooriq_3dfish_score') || '0', 10) || 0);
     savedCatches = Math.max(0, parseInt(localStorage.getItem('nooriq_3dfish_catches') || '0', 10) || 0);
+    playerLevel = Math.max(1, parseInt(localStorage.getItem('nooriq_3dfish_lvl') || '1', 10) || 1);
+    playerXp = Math.max(0, parseInt(localStorage.getItem('nooriq_3dfish_xp') || '0', 10) || 0);
   } catch (_) {}
+  function xpForNextLevel(lv) { return 100 + (lv - 1) * 60; }
+  function updateLevelUI() {
+    const ln = document.getElementById('lvlNum');
+    const xf = document.getElementById('lvlXpFill');
+    if (ln) ln.textContent = `⭐ Lv.${playerLevel}`;
+    if (xf) xf.style.width = `${Math.min(100, Math.round((playerXp / xpForNextLevel(playerLevel)) * 100))}%`;
+  }
+  function addPlayerXp(amount) {
+    playerXp += Math.max(5, Math.round(amount));
+    let leveled = false;
+    while (playerXp >= xpForNextLevel(playerLevel)) {
+      playerXp -= xpForNextLevel(playerLevel);
+      playerLevel += 1;
+      leveled = true;
+    }
+    try {
+      localStorage.setItem('nooriq_3dfish_lvl', String(playerLevel));
+      localStorage.setItem('nooriq_3dfish_xp', String(playerXp));
+    } catch (_) {}
+    updateLevelUI();
+    if (leveled) {
+      playFx('catch');
+      showBanner(`⭐ LEVEL UP! You reached Level ${playerLevel}! Faster Bites Unlocked!`);
+    }
+  }
+  updateLevelUI();
   function saveProgress(score, catches) {
     savedScore = Math.max(0, score | 0);
     savedCatches = Math.max(0, catches | 0);
@@ -2479,8 +2525,8 @@
     camera.position.set(0, 6.7, 11.4);
     camera.lookAt(0, 0.85, -3.5);
 
-    renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+    renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: window.innerWidth >= 720, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.innerWidth < 768 ? 1.25 : 1.5, window.devicePixelRatio || 1));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
 
@@ -3336,15 +3382,16 @@
       bx = tgt.x; bz = tgt.z;
     }
 
+    const lvlSpeedBoost = Math.max(0.62, 1 - (playerLevel - 1) * 0.025);
     const near = findNearbyVisibleFish(bx, bz);
     if (near) {
       fishState.nearFish = true;
       fishState.luredFish = near;
       fishState.pendingCatch = near.sp;
-      fishState.waitTarget = frenzyState.active ? 0.42 + Math.random() * 0.35 : 1.3 + Math.random() * 0.9;
+      fishState.waitTarget = (frenzyState.active ? 0.42 + Math.random() * 0.35 : 1.3 + Math.random() * 0.9) * lvlSpeedBoost;
     } else {
       fishState.pendingCatch = rollLuckyFish();
-      fishState.waitTarget = frenzyState.active ? 1.05 + Math.random() * 0.65 : 4.0 + Math.random() * 5.0;
+      fishState.waitTarget = (frenzyState.active ? 1.05 + Math.random() * 0.65 : 4.0 + Math.random() * 5.0) * lvlSpeedBoost;
     }
 
     myAngler.bobber.position.set(bx, 0.04, bz);
@@ -3399,6 +3446,7 @@
     me.catches += 1;
     saveProgress(me.score, me.catches);
     if (me.score > bestScore) saveBest(me.score);
+    addPlayerXp(earned);
 
     if (compMult > 1) {
       showBanner(`🌸 2x Sakura Competition Bonus! +${earned} pts!`);
@@ -3641,20 +3689,53 @@
     }
   }
 
-  // === HIGH-PERFORMANCE 60 FPS RENDER LOOP ===
+  // === HIGH-PERFORMANCE 60 FPS RENDER LOOP (ZERO PER-FRAME ALLOCATIONS) ===
   let lastTs = 0;
+  let frameTick = 0;
   const fabEl = document.getElementById('anglerFab');
+
+  function animateAnglerLife(ang, seed, t) {
+    if (!ang) return;
+    if (ang.headGrp) {
+      ang.headGrp.position.y = 1.79 + Math.sin(t * 2.1 + seed) * 0.012;
+      ang.headGrp.rotation.y = Math.sin(t * 0.85 + seed) * 0.07;
+    }
+    if (!ang.bucketHolders) return;
+    for (let b = 0; b < ang.bucketHolders.length; b++) {
+      const kids = ang.bucketHolders[b].children;
+      for (let i = 0; i < kids.length; i++) {
+        const mf = kids[i];
+        const ph = mf.userData.bucketPhase || (i * 1.4 + b * 2.1);
+        const r = mf.userData.bucketRadius || 0.065;
+        const spd = mf.userData.bucketSpeed || 1.3;
+        const baseY = mf.userData.baseY || 0.05;
+        const orb = (mf.userData.baseAng || 0) + t * spd;
+        const flop = Math.max(0, Math.sin(t * 2.6 + ph * 1.7) - 0.72) * 0.16;
+        mf.position.set(
+          Math.cos(orb) * r,
+          baseY + Math.sin(t * 5.2 + ph) * 0.022 + flop,
+          Math.sin(orb) * r
+        );
+        mf.rotation.set(
+          0.34 + Math.cos(t * 6.5 + ph) * 0.22 + flop * 1.8,
+          -orb + Math.sin(t * 10.5 + ph) * 0.36,
+          0.55 + Math.sin(t * 8.8 + ph) * 0.30
+        );
+      }
+    }
+  }
 
   function animate(ts) {
     requestAnimationFrame(animate);
     if (!renderer || !scene || !camera || minimized) return;
     if (!lastTs) lastTs = ts;
-    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    const dt = Math.min(0.033, (ts - lastTs) / 1000);
     lastTs = ts;
     const t = ts / 1000;
+    frameTick = (frameTick + 1) & 1023;
 
-    // 1. Ocean Waves & High Gliding Seabirds
-    if (waterGeo) {
+    // 1. Ocean Waves (every 2nd frame for ultra-smooth 60 FPS CPU budget) & High Gliding Seabirds
+    if (waterGeo && (frameTick & 1) === 0) {
       const pos = waterGeo.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         const vx = pos.getX(i);
@@ -3696,8 +3777,8 @@
         const prevX = myAngler.group.position.x;
         let nextX = Math.max(-MAX_ANGLER_X, Math.min(MAX_ANGLER_X, prevX + moveDir * 5.0 * dt));
         // Enforce safe distance from every remote angler so humans NEVER merge!
-        for (const ra of Object.values(remoteAnglers)) {
-          const rx = ra.group.position.x;
+        for (const rid in remoteAnglers) {
+          const rx = remoteAnglers[rid].group.position.x;
           if (Math.abs(nextX - rx) < MIN_ANGLER_GAP) {
             nextX = prevX < rx ? Math.min(prevX, rx - MIN_ANGLER_GAP) : Math.max(prevX, rx + MIN_ANGLER_GAP);
           }
@@ -3777,7 +3858,10 @@
     }
 
     // 3. Remote Free4Talk Anglers — Smooth Non-Overlapping Move + Full Rod-Lift & Bucket Animations!
-    Object.entries(remoteAnglers).forEach(([id, ra]) => {
+    let remoteCount = 0;
+    for (const id in remoteAnglers) {
+      const ra = remoteAnglers[id];
+      remoteCount++;
       const st = f4t.players[id];
       if (st && typeof st.targetX === 'number') {
         let tx = st.targetX;
@@ -3825,7 +3909,8 @@
           pts.needsUpdate = true;
         }
       }
-    });
+      animateAnglerLife(ra, remoteCount * 1.7, t);
+    }
 
     // 4. Competition Timer
     if (!derby.finished) {
@@ -4126,40 +4211,8 @@
       }
     }
 
-    // 11. Live Moving Fish Inside ALL Buckets (Balties) + Natural Human Breathing + Water Droplet VFX + Multi-Player Wide Camera
-    const animateAnglerLife = (ang, seed) => {
-      if (!ang) return;
-      // Subtle natural human breathing & gentle coastal stance sway
-      if (ang.headGrp) {
-        ang.headGrp.position.y = 1.79 + Math.sin(t * 2.1 + seed) * 0.012;
-        ang.headGrp.rotation.y = Math.sin(t * 0.85 + seed) * 0.07;
-      }
-      if (!ang.bucketHolders) return;
-      for (let b = 0; b < ang.bucketHolders.length; b++) {
-        const kids = ang.bucketHolders[b].children;
-        for (let i = 0; i < kids.length; i++) {
-          const mf = kids[i];
-          const ph = mf.userData.bucketPhase || (i * 1.4 + b * 2.1);
-          const r = mf.userData.bucketRadius || 0.065;
-          const spd = mf.userData.bucketSpeed || 1.3;
-          const baseY = mf.userData.baseY || 0.05;
-          const orb = (mf.userData.baseAng || 0) + t * spd;
-          const flop = Math.max(0, Math.sin(t * 2.6 + ph * 1.7) - 0.72) * 0.16;
-          mf.position.set(
-            Math.cos(orb) * r,
-            baseY + Math.sin(t * 5.2 + ph) * 0.022 + flop,
-            Math.sin(orb) * r
-          );
-          mf.rotation.set(
-            0.34 + Math.cos(t * 6.5 + ph) * 0.22 + flop * 1.8,
-            -orb + Math.sin(t * 10.5 + ph) * 0.36,
-            0.55 + Math.sin(t * 8.8 + ph) * 0.30
-          );
-        }
-      }
-    };
-    animateAnglerLife(myAngler, 0);
-    Object.values(remoteAnglers).forEach((ra, idx) => animateAnglerLife(ra, (idx + 1) * 1.7));
+    // 11. Live Moving Fish Inside Local Bucket + Natural Human Breathing
+    animateAnglerLife(myAngler, 0, t);
 
     // Animate 3D sparkling water spray droplets with realistic gravity
     for (let i = waterDrops.length - 1; i >= 0; i--) {
@@ -4230,7 +4283,7 @@
       }
     }
     // Dynamic multi-player pitch camera pullback so 2-5 anglers & buckets all fit spaciously
-    const extraPlayers = Math.min(4, Object.keys(remoteAnglers).length);
+    const extraPlayers = Math.min(4, remoteCount);
     const targetCamZ = camProfile.z + extraPlayers * 1.25;
     const targetCamY = camProfile.y + extraPlayers * 0.42;
     camera.position.z += (targetCamZ - camera.position.z) * Math.min(1, dt * 3.5);
