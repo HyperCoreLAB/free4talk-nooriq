@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NoorIQ 3D Ocean Fishing — Free4Talk</title>
+  <meta name="description" content="Unlimited multiplayer 3D Ocean Fishing Derby for Free4Talk on mobile and desktop. Cast your line, catch realistic 3D fish, compete in live tournaments, and level up together." />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
@@ -1247,12 +1248,35 @@
   }
   document.getElementById('bestNum').textContent = String(Math.max(bestScore, savedScore));
 
-  // === FREE4TALK REAL-TIME MULTI-USER SDK (ZERO OVERLAP SPAWNING) ===
+  // === FREE4TALK REAL-TIME MULTI-USER SDK (UNLIMITED PLAYERS, UNIQUE APPEARANCE & ZERO OVERLAP) ===
   const SHIRT_COLORS = [0x0284c7, 0xd97706, 0x059669, 0x7c3aed, 0xe11d48, 0xea580c, 0x0d9488, 0x2563eb];
   const HEX_STR = ['#38bdf8', '#f5c962', '#34d399', '#a78bfa', '#fb7185', '#fb923c', '#2dd4bf', '#60a5fa'];
-  const MIN_ANGLER_GAP = 2.25; // Wide spacious pitch so up to 50 anglers & multiple buckets never crowd!
-  const MAX_ANGLER_X = 62;     // 50+ dedicated fishing places (-62 to +62)
-  const MAX_BOBBER_X = 64;
+  const MIN_ANGLER_GAP = 2.55;  // Spacious pitch so unlimited anglers & buckets never overlap or mix!
+  const ANGLER_SLOT_STEP = 2.85;
+  let hasManuallyMoved = false;
+
+  function hashUserId(id) {
+    const s = String(id || 'local_me');
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function getUserShirtHex(id) {
+    const h = hashUserId(id);
+    const hue = ((h * 137.508) % 360) / 360;
+    const sat = 0.68 + ((h >> 8) % 22) / 100;
+    const lit = 0.42 + ((h >> 16) % 14) / 100;
+    return new THREE.Color().setHSL(hue, sat, lit).getHex();
+  }
+
+  function getUserShirtCss(id) {
+    return '#' + getUserShirtHex(id).toString(16).padStart(6, '0');
+  }
+
   let parentOrigin = 'https://www.free4talk.com';
   const f4t = {
     isEmbedded: Boolean(window.parent && window.parent !== window),
@@ -1267,19 +1291,37 @@
     const taken = Object.entries(f4t.players)
       .filter(([id]) => id !== excludeId)
       .map(([, p]) => p.x);
-    for (let step = 0; step < 52; step++) {
-      const cand = step === 0 ? 0 : ((step % 2 === 1 ? 1 : -1) * Math.ceil(step / 2) * 2.45);
-      if (Math.abs(cand) > MAX_ANGLER_X) continue;
+    for (let step = 0; step < 10000; step++) {
+      const cand = step === 0 ? 0 : ((step % 2 === 1 ? 1 : -1) * Math.ceil(step / 2) * ANGLER_SLOT_STEP);
       if (taken.every(tx => Math.abs(tx - cand) >= MIN_ANGLER_GAP)) return cand;
     }
-    return 0;
+    return (taken.length + 1) * ANGLER_SLOT_STEP;
+  }
+  function getDeterministicSlotX(id) {
+    const ids = new Set();
+    if (f4t.me && f4t.me.id) ids.add(f4t.me.id);
+    f4t.participants.forEach(p => { if (p && p.id) ids.add(p.id); });
+    Object.keys(f4t.players).forEach(pid => { if (pid !== 'local_me') ids.add(pid); });
+    if (id && id !== 'local_me') ids.add(id);
+    const ordered = Array.from(ids).sort();
+    const idx = ordered.indexOf(id);
+    if (idx === -1) return findFreeAnglerX(id);
+    return idx === 0 ? 0 : ((idx % 2 === 1 ? 1 : -1) * Math.ceil(idx / 2) * ANGLER_SLOT_STEP);
   }
   function ensurePlayer(id) {
     if (!f4t.players[id]) {
-      const idx = Object.keys(f4t.players).length;
-      const sx = id === getMyId() ? 0 : findFreeAnglerX(id);
+      const sx = id === 'local_me' ? 0 : getDeterministicSlotX(id);
       const isLocalInit = id === getMyId() || id === 'local_me';
-      f4t.players[id] = { score: isLocalInit ? savedScore : 0, catches: isLocalInit ? savedCatches : 0, x: sx, targetX: sx, colorIdx: idx % SHIRT_COLORS.length, gender: isLocalInit ? myGender : 'male' };
+      const shirtHex = getUserShirtHex(id);
+      f4t.players[id] = {
+        score: isLocalInit ? savedScore : 0,
+        catches: isLocalInit ? savedCatches : 0,
+        x: sx,
+        targetX: sx,
+        colorIdx: hashUserId(id) % SHIRT_COLORS.length,
+        shirtHex,
+        gender: isLocalInit ? myGender : 'male'
+      };
     }
     return f4t.players[id];
   }
@@ -1362,7 +1404,7 @@
 
         const av = document.createElement('div');
         av.className = 'p-av';
-        av.style.background = HEX_STR[p.colorIdx % HEX_STR.length];
+        av.style.background = getUserShirtCss(p.id);
         if (p.id !== 'local_me') {
           av.appendChild(makeClientIframe('avatar', p.id, { width: '16px', height: '16px', overflow: 'hidden' }));
         } else {
@@ -1434,7 +1476,7 @@
 
           const av = document.createElement('div');
           av.className = 'rr-av';
-          av.style.background = HEX_STR[p.colorIdx % HEX_STR.length];
+          av.style.background = getUserShirtCss(p.id);
           const avSz = compact ? '11px' : '14px';
           if (p.id !== 'local_me') {
             av.appendChild(makeClientIframe('avatar', p.id, { width: avSz, height: avSz, overflow: 'hidden' }));
@@ -2650,7 +2692,7 @@
     const curb = new THREE.Mesh(new THREE.BoxGeometry(156, 0.88, 0.24), new THREE.MeshStandardMaterial({ color: 0xb8c0c8, roughness: 0.86 }));
     curb.position.set(0, 0.18, 3.76); scene.add(curb);
 
-    // Weathered Timber Pier Posts + Curved Catenary Hanging Hemp Ropes + Iron Caps across all 50 fishing spots
+    // Weathered Timber Pier Posts + Curved Catenary Hanging Hemp Ropes + Iron Caps (infinite repeating promenade)
     const postMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.88 });
     const capMetalMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.38 });
     const ropeMat = new THREE.MeshStandardMaterial({ color: 0xc2a373, roughness: 0.92 });
@@ -2661,14 +2703,15 @@
     const sharedLanternGeo = new THREE.SphereGeometry(0.11, 7, 6);
     const lanternGoldMat = new THREE.MeshBasicMaterial({ color: 0xffe082 });
     const lanternPinkMat = new THREE.MeshBasicMaterial({ color: 0xff80ab });
+    const pierPostsGroup = new THREE.Group();
     for (let x = -65; x <= 65; x += 5) {
       const post = new THREE.Mesh(sharedPostGeo, postMat);
-      post.position.set(x, 0.86, 1.52); scene.add(post);
+      post.position.set(x, 0.86, 1.52); pierPostsGroup.add(post);
       const pCap = new THREE.Mesh(sharedCapGeo, capMetalMat);
-      pCap.position.set(x, 1.30, 1.52); scene.add(pCap);
+      pCap.position.set(x, 1.30, 1.52); pierPostsGroup.add(pCap);
       // Glowing New Year celebratory lantern perched on each pier post
       const lantern = new THREE.Mesh(sharedLanternGeo, ((x / 5) % 2 === 0) ? lanternGoldMat : lanternPinkMat);
-      lantern.position.set(x, 1.44, 1.52); scene.add(lantern);
+      lantern.position.set(x, 1.44, 1.52); pierPostsGroup.add(lantern);
       if (x < 65) {
         const curve = new THREE.QuadraticBezierCurve3(
           new THREE.Vector3(x, 1.14, 1.52),
@@ -2676,9 +2719,11 @@
           new THREE.Vector3(x + 5.0, 1.14, 1.52)
         );
         const rope = new THREE.Mesh(new THREE.TubeGeometry(curve, 10, 0.024, 5, false), ropeMat);
-        scene.add(rope);
+        pierPostsGroup.add(rope);
       }
     }
+    scene.add(pierPostsGroup);
+    window._infiniteWorld = { seabed, waterMesh, foamMesh: window._foamMesh, bank, seaWall, road, curb, pierPostsGroup };
 
     // Lush 3D Coastal Palm Trees Framing the Extended 50-Spot Promenade
     const palmLeafMat = new THREE.MeshStandardMaterial({ color: 0x265c34, roughness: 0.82, side: THREE.DoubleSide });
@@ -2759,7 +2804,7 @@
       });
     }
 
-    myAngler = createAnglerMesh(0x0284c7, true, myGender);
+    myAngler = createAnglerMesh(getUserShirtHex(getMyId()), true, myGender);
     myAngler.group.position.set(0, 0.58, 2.35);
     scene.add(myAngler.group);
     for (let bi = 0; bi < Math.min(savedCatches, 24); bi++) addFishToBucket(myAngler, rollLuckyFish());
@@ -2807,7 +2852,7 @@
         const oldLineVis = prev && prev.lineObj ? prev.lineObj.visible : false;
         const oldYaw = prev && prev.rodPivot ? prev.rodPivot.rotation.y : 0;
         if (prev) scene.remove(prev.group);
-        const ang = createAnglerMesh(SHIRT_COLORS[p.colorIdx % SHIRT_COLORS.length], true, targetGender);
+        const ang = createAnglerMesh(getUserShirtHex(p.id), true, targetGender);
         ang.gender = targetGender;
         if (oldPos) ang.group.position.copy(oldPos);
         else ang.group.position.set(p.x, 0.58, 2.35);
@@ -3269,7 +3314,7 @@
     if (!myAngler) return { x: 0, z: -3.5 };
     const x = myAngler.group.position.x - Math.sin(fishState.rodYaw) * fishState.castDist;
     const z = myAngler.group.position.z - Math.cos(fishState.rodYaw) * fishState.castDist - 1.6;
-    return { x: Math.max(-MAX_BOBBER_X, Math.min(MAX_BOBBER_X, x)), z: Math.max(-9.5, Math.min(-1.5, z)) };
+    return { x, z: Math.max(-9.5, Math.min(-1.5, z)) };
   }
 
   function findNearbyVisibleFish(bx, bz) {
@@ -3371,7 +3416,7 @@
 
     let bx, bz;
     if (customTarget) {
-      bx = Math.max(-MAX_BOBBER_X, Math.min(MAX_BOBBER_X, customTarget.x));
+      bx = customTarget.x;
       bz = Math.max(-9.5, Math.min(-1.5, customTarget.z));
       const dx = myAngler.group.position.x - bx;
       const dz = Math.max(1.2, myAngler.group.position.z - bz - 1.6);
@@ -3525,7 +3570,7 @@
       if (fishState.phase === 'idle') {
         startCast(hit);
       } else if (fishState.phase === 'waiting') {
-        const bx = Math.max(-MAX_BOBBER_X, Math.min(MAX_BOBBER_X, hit.x));
+        const bx = hit.x;
         const bz = Math.max(-9.5, Math.min(-1.5, hit.z));
         const dx = myAngler.group.position.x - bx;
         const dz = Math.max(1.2, myAngler.group.position.z - bz - 1.6);
@@ -3635,6 +3680,12 @@
           realMe.catches = Math.max(realMe.catches, savedCatches);
         }
         realMe.gender = myGender;
+        if (!hasManuallyMoved) {
+          const mySlot = getDeterministicSlotX(f4t.me.id);
+          realMe.x = mySlot;
+          realMe.targetX = mySlot;
+          if (myAngler) myAngler.group.position.x = mySlot;
+        }
         clearOverheadTag('local_me');
         clearOverheadTag(f4t.me.id);
         const nw = document.getElementById('nameInputWrap');
@@ -3657,6 +3708,13 @@
           if (id !== 'local_me' && !activeIds.has(id)) clearOverheadTag(id);
         });
         f4t.participants.forEach(p => ensurePlayer(p.id));
+        if (f4t.me && f4t.me.id && !hasManuallyMoved) {
+          const mySlot = getDeterministicSlotX(f4t.me.id);
+          const mySt = ensurePlayer(f4t.me.id);
+          mySt.x = mySlot;
+          mySt.targetX = mySlot;
+          if (myAngler) myAngler.group.position.x = mySlot;
+        }
         const box = document.getElementById('boardScroll'); if (box) box.dataset.sig = '';
         renderLeaderboard();
         syncRemoteAnglers();
@@ -3770,12 +3828,13 @@
       sb.obj.g.rotation.x = Math.sin(t * 0.8 + sb.phase) * 0.08;
     }
 
-    // 2. Player Movement WITH HARD COLLISION PREVENTION (Never merge with other anglers!)
+    // 2. Player Movement WITH HARD COLLISION PREVENTION (Unlimited Pier + Never merge with other anglers!)
     if (myAngler) {
       const moveDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
       if (moveDir !== 0 && fishState.phase !== 'lifting') {
+        hasManuallyMoved = true;
         const prevX = myAngler.group.position.x;
-        let nextX = Math.max(-MAX_ANGLER_X, Math.min(MAX_ANGLER_X, prevX + moveDir * 5.0 * dt));
+        let nextX = prevX + moveDir * 5.0 * dt;
         // Enforce safe distance from every remote angler so humans NEVER merge!
         for (const rid in remoteAnglers) {
           const rx = remoteAnglers[rid].group.position.x;
@@ -3787,7 +3846,7 @@
         myAngler.group.position.x = nextX;
         if (Math.abs(actualDx) > 0.0005) {
           if (myAngler.bobber.visible) {
-            myAngler.bobber.position.x = Math.max(-MAX_BOBBER_X, Math.min(MAX_BOBBER_X, myAngler.bobber.position.x + actualDx));
+            myAngler.bobber.position.x += actualDx;
             checkSmartFishLure();
           }
           myAngler.legL.rotation.x = Math.sin(t * 11) * 0.45;
@@ -3814,6 +3873,19 @@
       camera.position.y += (camProfile.y - camera.position.y) * camLerp;
       camera.position.z += (camProfile.z - camera.position.z) * camLerp;
       camera.lookAt(myAngler.group.position.x, camProfile.lookY, camProfile.lookZ);
+
+      if (window._infiniteWorld) {
+        const snapX = Math.round(camera.position.x / 5) * 5;
+        const iw = window._infiniteWorld;
+        iw.seabed.position.x = snapX;
+        iw.waterMesh.position.x = snapX;
+        iw.foamMesh.position.x = snapX;
+        iw.bank.position.x = snapX;
+        iw.seaWall.position.x = snapX;
+        iw.road.position.x = snapX;
+        iw.curb.position.x = snapX;
+        iw.pierPostsGroup.position.x = snapX;
+      }
 
       myAngler.rodPivot.rotation.y += (fishState.rodYaw - myAngler.rodPivot.rotation.y) * Math.min(1, dt * 10);
       let targetRodRot = 0;
@@ -3857,16 +3929,27 @@
       updateOverheadTagPosition(getMyId(), myAngler, true, myAct, myMode, myP.score);
     }
 
-    // 3. Remote Free4Talk Anglers — Smooth Non-Overlapping Move + Full Rod-Lift & Bucket Animations!
+    // 3. Remote Free4Talk Anglers — Smooth Non-Overlapping Move + Pairwise Separation + Full Rod-Lift & Bucket Animations!
     let remoteCount = 0;
-    for (const id in remoteAnglers) {
+    const remoteIds = Object.keys(remoteAnglers).sort();
+    for (let rIdx = 0; rIdx < remoteIds.length; rIdx++) {
+      const id = remoteIds[rIdx];
       const ra = remoteAnglers[id];
       remoteCount++;
       const st = f4t.players[id];
       if (st && typeof st.targetX === 'number') {
         let tx = st.targetX;
         if (myAngler && Math.abs(tx - myAngler.group.position.x) < MIN_ANGLER_GAP) {
-          tx = tx < myAngler.group.position.x ? myAngler.group.position.x - MIN_ANGLER_GAP : myAngler.group.position.x + MIN_ANGLER_GAP;
+          const dir = (tx === myAngler.group.position.x) ? ((hashUserId(id) % 2 === 0) ? 1 : -1) : (tx < myAngler.group.position.x ? -1 : 1);
+          tx = myAngler.group.position.x + dir * MIN_ANGLER_GAP;
+        }
+        for (let j = 0; j < rIdx; j++) {
+          const other = remoteAnglers[remoteIds[j]];
+          if (!other) continue;
+          const ox = other.group.position.x;
+          if (Math.abs(tx - ox) < MIN_ANGLER_GAP) {
+            tx = tx < ox ? ox - MIN_ANGLER_GAP : ox + MIN_ANGLER_GAP;
+          }
         }
         const diff = tx - ra.group.position.x;
         ra.group.position.x += diff * Math.min(1, dt * 8);
