@@ -1196,16 +1196,16 @@
 
   // === PERSISTED BEST SCORE ===
   let bestScore = 0;
-  try { bestScore = Number(localStorage.getItem('nooriq_3dfish_best') || '0') || 0; } catch (_) {}
+  try { bestScore = Number(localStorage.getItem('gamepro_3dfish_best') || '0') || 0; } catch (_) {}
   let savedScore = 0;
   let savedCatches = 0;
   let playerLevel = 1;
   let playerXp = 0;
   try {
-    savedScore = Math.max(0, parseInt(localStorage.getItem('nooriq_3dfish_score') || '0', 10) || 0);
-    savedCatches = Math.max(0, parseInt(localStorage.getItem('nooriq_3dfish_catches') || '0', 10) || 0);
-    playerLevel = Math.max(1, parseInt(localStorage.getItem('nooriq_3dfish_lvl') || '1', 10) || 1);
-    playerXp = Math.max(0, parseInt(localStorage.getItem('nooriq_3dfish_xp') || '0', 10) || 0);
+    savedScore = Math.max(0, parseInt(localStorage.getItem('gamepro_3dfish_score') || '0', 10) || 0);
+    savedCatches = Math.max(0, parseInt(localStorage.getItem('gamepro_3dfish_catches') || '0', 10) || 0);
+    playerLevel = Math.max(1, parseInt(localStorage.getItem('gamepro_3dfish_lvl') || '1', 10) || 1);
+    playerXp = Math.max(0, parseInt(localStorage.getItem('gamepro_3dfish_xp') || '0', 10) || 0);
   } catch (_) {}
   function xpForNextLevel(lv) { return 100 + (lv - 1) * 60; }
   function updateLevelUI() {
@@ -1223,8 +1223,8 @@
       leveled = true;
     }
     try {
-      localStorage.setItem('nooriq_3dfish_lvl', String(playerLevel));
-      localStorage.setItem('nooriq_3dfish_xp', String(playerXp));
+      localStorage.setItem('gamepro_3dfish_lvl', String(playerLevel));
+      localStorage.setItem('gamepro_3dfish_xp', String(playerXp));
     } catch (_) {}
     updateLevelUI();
     if (leveled) {
@@ -1237,14 +1237,14 @@
     savedScore = Math.max(0, score | 0);
     savedCatches = Math.max(0, catches | 0);
     try {
-      localStorage.setItem('nooriq_3dfish_score', String(savedScore));
-      localStorage.setItem('nooriq_3dfish_catches', String(savedCatches));
+      localStorage.setItem('gamepro_3dfish_score', String(savedScore));
+      localStorage.setItem('gamepro_3dfish_catches', String(savedCatches));
     } catch (_) {}
   }
   function saveBest(v) {
     bestScore = v;
     document.getElementById('bestNum').textContent = String(v);
-    try { localStorage.setItem('nooriq_3dfish_best', String(v)); } catch (_) {}
+    try { localStorage.setItem('gamepro_3dfish_best', String(v)); } catch (_) {}
   }
   document.getElementById('bestNum').textContent = String(Math.max(bestScore, savedScore));
 
@@ -2916,7 +2916,7 @@
   const frenzyState = { active: false, timeLeft: 0, nextIn: 20, extraFish: [] };
 
   let customPlayerName = '';
-  try { customPlayerName = (localStorage.getItem('nooriq_username') || '').trim(); } catch (_) {}
+  try { customPlayerName = (localStorage.getItem('gamepro_username') || '').trim(); } catch (_) {}
   function getMyDisplayName() {
     if (customPlayerName) return customPlayerName;
     return 'Angler';
@@ -3098,7 +3098,7 @@
     const inp = document.getElementById('playerNameInput');
     if (inp && inp.value.trim()) {
       customPlayerName = inp.value.trim().slice(0, 16);
-      try { localStorage.setItem('nooriq_username', customPlayerName); } catch (_) {}
+      try { localStorage.setItem('gamepro_username', customPlayerName); } catch (_) {}
       clearOverheadTag(getMyId());
       const box = document.getElementById('boardScroll'); if (box) box.dataset.sig = '';
       renderLeaderboard();
